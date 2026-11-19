@@ -4,6 +4,7 @@ import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
+import { assertUuidParam, parsePageQuery } from "../../middleware/queryParams.js";
 import { AppError } from "../../middleware/errors.js";
 import { canManageEvents, missingEvent } from "./eventRepository.js";
 import {
@@ -14,16 +15,6 @@ import {
   rescheduleInput,
 } from "./eventSchema.js";
 
-function page(c) {
-  const result = z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(100000)
-    .safeParse(c.req.query("page") ?? 1);
-  if (!result.success) throw new AppError(422, "INVALID_PAGE", "Página inválida.");
-  return result.data;
-}
 function scope(c) {
   const result = z
     .enum(["all", "published", "drafts", "past"])
@@ -33,7 +24,9 @@ function scope(c) {
 }
 export function createPublicEventRoutes(events) {
   const routes = new Hono();
-  routes.get("/", noStore, async (c) => c.json({ data: await events.list(page(c), true) }));
+  routes.get("/", noStore, async (c) =>
+    c.json({ data: await events.list(parsePageQuery(c), true) }),
+  );
   return routes;
 }
 
@@ -52,12 +45,14 @@ export function createAdminEventRoutes(events, auth, config) {
     ...jsonBody(),
   );
   routes.use("/:id/*", async (c, next) => {
-    if (!z.uuid().safeParse(c.req.param("id")).success) throw missingEvent();
+    assertUuidParam(c, "id", missingEvent);
     await next();
   });
-  routes.get("/", async (c) => c.json({ data: await events.list(page(c), false, scope(c)) }));
+  routes.get("/", async (c) =>
+    c.json({ data: await events.list(parsePageQuery(c), false, scope(c)) }),
+  );
   routes.get("/:id/history", async (c) =>
-    c.json({ data: await events.history(c.req.param("id"), page(c)) }),
+    c.json({ data: await events.history(c.req.param("id"), parsePageQuery(c)) }),
   );
   for (const action of ["reschedule", "postpone", "cancel"]) {
     routes.post("/:id/" + action, requireCsrf, async (c) => {

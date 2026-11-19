@@ -13,11 +13,18 @@ export function createImageMaintenanceRepository(db) {
         await tx.$queryRaw`SELECT id FROM images WHERE id = ${id}::uuid FOR UPDATE`;
         const image = await tx.image.findUnique({ where: { id } });
         if (!image) return null;
-        const reference = await tx.event.findFirst({
-          where: { imageUrl: "/api/v1/media/" + id },
-          select: { id: true },
-        });
-        if (reference) {
+        const mediaUrl = "/api/v1/media/" + id;
+        const [eventRef, campaignRef] = await Promise.all([
+          tx.event.findFirst({
+            where: { imageUrl: mediaUrl },
+            select: { id: true },
+          }),
+          tx.admissionCampaign.findFirst({
+            where: { bannerUrl: mediaUrl },
+            select: { id: true },
+          }),
+        ]);
+        if (eventRef || campaignRef) {
           if (image.orphanedAt)
             await tx.image.update({ where: { id }, data: { orphanedAt: null } });
           return null;

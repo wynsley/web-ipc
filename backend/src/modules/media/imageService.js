@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { z } from "zod";
-import { canManageEvents } from "../events/eventRepository.js";
 import { AppError } from "../../middleware/errors.js";
+
+const canUploadImages = (role) => role === "admin" || role === "events" || role === "admissions";
 
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 function matchesEtag(header, etag) {
@@ -41,7 +42,7 @@ export async function normalizeImage(file) {
 
 export function createImageService(repository, auth, storage) {
   function assertCanUpload(actor) {
-    if (!canManageEvents(actor.admin.role))
+    if (!canUploadImages(actor.admin.role))
       throw new AppError(403, "FORBIDDEN", "No tienes permisos para subir imágenes.");
   }
   return {
@@ -68,7 +69,7 @@ export function createImageService(repository, auth, storage) {
       if (!isPublic) {
         if (!accessToken) throw missing();
         const actor = await auth.authenticate(accessToken);
-        if (!canManageEvents(actor.admin.role)) throw missing();
+        if (!canUploadImages(actor.admin.role)) throw missing();
       }
       const image = await repository.findById(id);
       if (!image || image.deletedAt) throw missing();

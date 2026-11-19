@@ -70,6 +70,10 @@ export function AdminApp() {
         }
       >
         <Route index element={<WorkspaceDashboard admin={session.admin} />} />
+        <Route
+          path="/admision"
+          element={<Navigate to="/admision/consultas" replace />}
+        />
         {WORKSPACE_AREAS.map((area) => (
           <Route
             key={area.slug}

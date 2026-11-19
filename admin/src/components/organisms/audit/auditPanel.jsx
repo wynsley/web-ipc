@@ -1,4 +1,5 @@
 import { FiDownload, FiRefreshCw } from "react-icons/fi";
+import { AUDIT_CATEGORY_TABS } from "../../../helpers/auditMeta";
 import { useAuditManager } from "../../../hooks/useAuditManager";
 import { useClockTick } from "../../../hooks/useClockTick";
 import { Button } from "../../atoms/button";
@@ -6,9 +7,9 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { AuditEntryRow } from "../../molecules/audit/auditEntryRow";
 import { AuditFiltersBar } from "../../molecules/audit/auditFiltersBar";
-import { AuditTabs } from "../../molecules/audit/auditTabs";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { TabsBar } from "../../molecules/tabsBar";
 
 export function AuditPanel() {
   const {
@@ -78,10 +79,12 @@ export function AuditPanel() {
         </div>
       </div>
 
-      <AuditTabs
+      <TabsBar
+        tabs={AUDIT_CATEGORY_TABS}
         active={category}
         counts={counts}
         disabled={exporting}
+        ariaLabel="Módulos de auditoría"
         onChange={selectCategory}
       />
 

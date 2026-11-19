@@ -10,6 +10,8 @@ import { createImageMaintenanceService } from "./modules/media/imageMaintenanceS
 import { startImageCleanup } from "./jobs/imageCleanup.js";
 import { createInquiryMaintenanceService } from "./modules/inquiries/inquiryMaintenanceService.js";
 import { startInquiryAutoArchive } from "./jobs/inquiryAutoArchive.js";
+import { createAdmissionCampaignMaintenanceService } from "./modules/admissions/admissionCampaignMaintenanceService.js";
+import { startAdmissionCampaignAutoFinish } from "./jobs/admissionCampaignAutoFinish.js";
 
 const config = loadConfig();
 const db = createDatabase(config.databaseUrl);
@@ -30,6 +32,9 @@ const stopCleanup = startImageCleanup(
 const stopInquiryArchive = startInquiryAutoArchive(
   createInquiryMaintenanceService(db, config.inquiryArchiveDays),
 );
+const stopCampaignAutoFinish = startAdmissionCampaignAutoFinish(
+  createAdmissionCampaignMaintenanceService(db),
+);
 const server = serve(
   {
     fetch: app.fetch,
@@ -42,7 +47,7 @@ const server = serve(
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
     server.close(async () => {
-      await Promise.all([stopCleanup(), stopInquiryArchive()]);
+      await Promise.all([stopCleanup(), stopInquiryArchive(), stopCampaignAutoFinish()]);
       await db.$disconnect();
       process.exit(0);
     });

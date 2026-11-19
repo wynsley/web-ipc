@@ -39,7 +39,9 @@ test("Imágenes: validación, permisos, vista privada y publicación", async () 
     assert.equal((await upload("<svg/>")).status, 422);
     assert.equal((await upload(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 422);
     await ctx.db.admin.update({ where: { id: session.admin.id }, data: { role: "admissions" } });
-    assert.equal((await upload(pixels)).status, 403);
+    const admissionsUpload = await upload(pixels);
+    assert.equal(admissionsUpload.status, 201);
+    ids.push((await admissionsUpload.json()).data.imageUrl.split("/").pop());
     await ctx.db.admin.update({ where: { id: session.admin.id }, data: { role: "events" } });
     const result = await upload(pixels);
     assert.equal(result.status, 201);

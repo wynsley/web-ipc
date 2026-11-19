@@ -3,10 +3,17 @@ import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { EventCard } from "../../molecules/events/eventCard";
-import { EventTabs } from "../../molecules/events/eventTabs";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { TabsBar } from "../../molecules/tabsBar";
 import { EventForm } from "./eventForm";
+
+const EVENT_TABS = [
+  { id: "published", label: "Publicados" },
+  { id: "drafts", label: "Borradores" },
+  { id: "past", label: "Finalizados" },
+  { id: "all", label: "Todos" },
+];
 
 const EMPTY_MESSAGES = {
   published: "No hay eventos publicados vigentes en este momento.",
@@ -78,10 +85,12 @@ export function EventsPanel() {
         />
       )}
 
-      <EventTabs
+      <TabsBar
+        tabs={EVENT_TABS}
         active={scope}
         counts={counts}
         disabled={busy}
+        ariaLabel="Organización de eventos"
         onChange={selectTab}
       />
 

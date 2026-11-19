@@ -1,9 +1,9 @@
 import { Hono } from "hono";
-import { z } from "zod";
 import { authenticate, requireAdmin, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
+import { assertUuidParam } from "../../middleware/queryParams.js";
 import { AppError } from "../../middleware/errors.js";
 import { digest } from "../auth/authCrypto.js";
 import { formatInquiriesCsv } from "./inquiryCsv.js";
@@ -34,11 +34,7 @@ function parseListQuery(c) {
   return result.data;
 }
 
-function assertInquiryId(c) {
-  const id = c.req.param("id");
-  if (!z.uuid().safeParse(id).success) throw missingInquiry();
-  return id;
-}
+const assertInquiryId = (c) => assertUuidParam(c, "id", missingInquiry);
 
 export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
   const routes = new Hono();

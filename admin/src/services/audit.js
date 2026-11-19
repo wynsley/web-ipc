@@ -1,8 +1,6 @@
-import { authenticated } from "./postAuthenticatedAuth";
-import { sendApiRequest } from "./authRequest";
+import { createAdminClient, downloadAdminFile } from "./adminClient";
 
-const exportUnavailable =
-  "No se pudo descargar el archivo CSV de auditoría. Inténtalo de nuevo.";
+const request = createAdminClient("admin/audit");
 
 function buildQuery(params = {}, { includePage = true } = {}) {
   const search = new URLSearchParams();
@@ -17,57 +15,13 @@ function buildQuery(params = {}, { includePage = true } = {}) {
   return query ? "?" + query : "";
 }
 
-function request(path) {
-  return authenticated((session) =>
-    sendApiRequest(
-      "admin/audit" + path,
-      {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer " + session.accessToken,
-          "X-IPC-Client": "admin",
-        },
-      },
-      200,
-    ),
-  );
-}
-
 export const listAuditLogs = (params) => request(buildQuery(params));
 
 export const listAuditActors = () => request("/actors");
 
-function extractFilename(disposition) {
-  const match = disposition?.match(/filename="([^"]+)"/i);
-  return match?.[1] || "auditoria-ipc.csv";
-}
-
-export function exportAuditCsv(params) {
-  const query = buildQuery(params, { includePage: false });
-  return authenticated(async (session) => {
-    let response;
-    try {
-      response = await fetch("/api/v1/admin/audit/export" + query, {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer " + session.accessToken,
-          "X-IPC-Client": "admin",
-        },
-        credentials: "same-origin",
-      });
-    } catch {
-      throw new Error(exportUnavailable);
-    }
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      const error = new Error(body?.error?.message || exportUnavailable);
-      error.status = response.status;
-      error.code = body?.error?.code;
-      throw error;
-    }
-    return {
-      blob: await response.blob(),
-      filename: extractFilename(response.headers.get("Content-Disposition")),
-    };
-  });
-}
+export const exportAuditCsv = (params) =>
+  downloadAdminFile(
+    "admin/audit/export" + buildQuery(params, { includePage: false }),
+    "auditoria-ipc.csv",
+    "No se pudo descargar el archivo CSV de auditoría. Inténtalo de nuevo.",
+  );

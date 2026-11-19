@@ -187,3 +187,20 @@ export function inquiryStatusNotice(previousStatus, nextStatus) {
   }
   return `Estado actualizado a «${inquiryStatusInfo(nextStatus).label}».`;
 }
+
+export function matchesInquiryView(inquiry, filters, currentAdminId) {
+  if (filters.status !== "all" && inquiry.status !== filters.status)
+    return false;
+  if (filters.assigned === "unassigned" && inquiry.assignedToId !== null)
+    return false;
+  if (filters.assigned === "mine" && inquiry.assignedToId !== currentAdminId)
+    return false;
+  if (
+    filters.assigned !== "all" &&
+    filters.assigned !== "unassigned" &&
+    filters.assigned !== "mine" &&
+    inquiry.assignedToId !== filters.assigned
+  )
+    return false;
+  return true;
+}

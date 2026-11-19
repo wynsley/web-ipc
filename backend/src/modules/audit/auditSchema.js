@@ -1,6 +1,15 @@
 import { z } from "zod";
 
-export const AUDIT_CATEGORIES = ["auth", "admin", "event", "image", "inquiry", "audit", "content"];
+export const AUDIT_CATEGORIES = [
+  "auth",
+  "admin",
+  "event",
+  "image",
+  "inquiry",
+  "admission",
+  "audit",
+  "content",
+];
 
 const isoDateDay = z
   .string()

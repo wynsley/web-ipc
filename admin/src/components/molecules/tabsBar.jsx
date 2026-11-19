@@ -1,33 +1,41 @@
 import { useRef } from "react";
-import { INQUIRY_STATUS_TABS } from "../../../helpers/inquiryMeta";
 
-export function InquiryTabs({ active, counts, disabled, onChange }) {
+export function TabsBar({
+  tabs,
+  active,
+  counts,
+  disabled = false,
+  ariaLabel,
+  onChange,
+  className = "mt-5",
+}) {
   const buttonRefs = useRef([]);
 
   function handleKeyDown(event, index) {
     let next = null;
-    if (event.key === "ArrowRight")
-      next = (index + 1) % INQUIRY_STATUS_TABS.length;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
     else if (event.key === "ArrowLeft")
-      next =
-        (index - 1 + INQUIRY_STATUS_TABS.length) % INQUIRY_STATUS_TABS.length;
+      next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = INQUIRY_STATUS_TABS.length - 1;
+    else if (event.key === "End") next = tabs.length - 1;
     if (next === null) return;
     event.preventDefault();
     buttonRefs.current[next]?.focus();
-    onChange(INQUIRY_STATUS_TABS[next].id);
+    onChange(tabs[next].id);
   }
 
   return (
     <div
       role="tablist"
-      aria-label="Estado de consultas"
-      className="mt-5 flex flex-wrap gap-2 rounded-xl border border-line bg-card p-1.5"
+      aria-label={ariaLabel}
+      className={`flex flex-wrap gap-2 rounded-xl border border-line bg-card p-1.5 ${className}`.trim()}
     >
-      {INQUIRY_STATUS_TABS.map((tab, index) => {
+      {tabs.map((tab, index) => {
         const selected = active === tab.id;
-        const count = counts?.[tab.id];
+        const count =
+          typeof tab.count === "number" ? tab.count : counts?.[tab.id];
+        const Icon = tab.Icon;
+
         return (
           <button
             key={tab.id}
@@ -47,6 +55,7 @@ export function InquiryTabs({ active, counts, disabled, onChange }) {
                 : "border border-transparent text-muted hover:bg-soft hover:text-ink"
             }`}
           >
+            {Icon && <Icon aria-hidden="true" />}
             <span>{tab.label}</span>
             {typeof count === "number" && (
               <span

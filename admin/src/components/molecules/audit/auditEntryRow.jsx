@@ -1,10 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import {
-  FiCheck,
   FiChevronDown,
   FiChevronUp,
   FiClock,
-  FiCopy,
   FiCpu,
   FiUser,
 } from "react-icons/fi";
@@ -15,52 +12,9 @@ import { formatRelativeElapsed } from "../../../helpers/inquiryElapsedTime";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Code } from "../../atoms/code";
-
-function CopyIdButton({ value, label, copiedKey, activeKey, onCopy }) {
-  const copied = copiedKey === activeKey;
-  return (
-    <button
-      type="button"
-      onClick={() => onCopy(activeKey, value)}
-      aria-label={`Copiar ${label}`}
-      className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-md border border-line bg-soft px-2 py-0.5 font-poppins text-xs text-muted transition-colors hover:border-blue-light/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-    >
-      {copied ? (
-        <>
-          <FiCheck aria-hidden="true" className="text-[#6ee7b7]" />
-          <span className="text-[#6ee7b7]">Copiado</span>
-        </>
-      ) : (
-        <>
-          <FiCopy aria-hidden="true" />
-          <span>Copiar</span>
-        </>
-      )}
-    </button>
-  );
-}
+import { CopyButton } from "../copyButton";
 
 export function AuditEntryRow({ entry, nowMs, isExpanded, onToggle }) {
-  const [copiedKey, setCopiedKey] = useState("");
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function handleCopy(key, text) {
-    try {
-      await navigator.clipboard?.writeText(text);
-      setCopiedKey(key);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopiedKey(""), 2000);
-    } catch {
-      // Sin permiso de portapapeles en contextos restringidos.
-    }
-  }
-
   const meta = auditActionInfo(entry.action, entry.category);
   const createdMs = Date.parse(entry.createdAt);
   const relative = Number.isFinite(createdMs)
@@ -170,13 +124,7 @@ export function AuditEntryRow({ entry, nowMs, isExpanded, onToggle }) {
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <Code text={entry.requestId} className="text-xs" />
-              <CopyIdButton
-                value={entry.requestId}
-                label="ID de solicitud"
-                copiedKey={copiedKey}
-                activeKey="requestId"
-                onCopy={handleCopy}
-              />
+              <CopyButton value={entry.requestId} label="ID de solicitud" compact />
             </div>
           </div>
 
@@ -187,13 +135,7 @@ export function AuditEntryRow({ entry, nowMs, isExpanded, onToggle }) {
             {entry.targetId ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Code text={entry.targetId} className="text-xs" />
-                <CopyIdButton
-                  value={entry.targetId}
-                  label="ID de recurso"
-                  copiedKey={copiedKey}
-                  activeKey="targetId"
-                  onCopy={handleCopy}
-                />
+                <CopyButton value={entry.targetId} label="ID de recurso" compact />
               </div>
             ) : (
               <span className="font-poppins text-xs text-muted">

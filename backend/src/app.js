@@ -13,6 +13,11 @@ import {
   createPublicInquiryRoutes,
   createAdminInquiryRoutes,
 } from "./modules/inquiries/inquiryRoutes.js";
+import { createAdmissionCampaignRepository } from "./modules/admissions/admissionCampaignRepository.js";
+import {
+  createPublicAdmissionRoutes,
+  createAdminAdmissionRoutes,
+} from "./modules/admissions/admissionCampaignRoutes.js";
 import { createAuditRepository } from "./modules/audit/auditRepository.js";
 import { createAdminAuditRoutes } from "./modules/audit/auditRoutes.js";
 
@@ -52,6 +57,12 @@ export async function createApp({
   app.route("/api/v1/inquiries", publicInquiries);
   app.route("/contact", publicInquiries);
   app.route("/api/v1/admin/inquiries", createAdminInquiryRoutes(inquiries, service, config));
+  const admissionCampaigns = createAdmissionCampaignRepository(db);
+  app.route("/api/v1/admissions", createPublicAdmissionRoutes(admissionCampaigns));
+  app.route(
+    "/api/v1/admin/admissions/campaigns",
+    createAdminAdmissionRoutes(admissionCampaigns, service, config),
+  );
   const audit = createAuditRepository(db);
   app.route("/api/v1/admin/audit", createAdminAuditRoutes(audit, service, config));
   app.get("/", (c) =>

@@ -4,6 +4,7 @@ export const AUDIT_CATEGORY_TABS = [
   { id: "admin", label: "Cuentas" },
   { id: "event", label: "Eventos" },
   { id: "inquiry", label: "Admisión" },
+  { id: "admission", label: "Convocatorias" },
   { id: "image", label: "Medios" },
   { id: "audit", label: "Auditoría" },
   { id: "content", label: "Contenido" },
@@ -14,6 +15,7 @@ export const AUDIT_CATEGORY_LABELS = {
   admin: "Cuentas",
   event: "Eventos",
   inquiry: "Admisión",
+  admission: "Convocatorias",
   image: "Medios",
   audit: "Auditoría",
   content: "Contenido",
@@ -160,6 +162,36 @@ export const AUDIT_ACTION_META = {
   "inquiry.auto_archived": {
     label: "Consulta archivada automáticamente (30 días)",
     severity: "neutral",
+  },
+
+  // Convocatorias de admisión
+  "admission.campaign_created": {
+    label: "Borrador de convocatoria creado",
+    severity: "institutional",
+  },
+  "admission.campaign_edited": {
+    label: "Borrador de convocatoria editado",
+    severity: "neutral",
+  },
+  "admission.campaign_published": {
+    label: "Convocatoria de admisión publicada",
+    severity: "success",
+  },
+  "admission.campaign_withdrawn": {
+    label: "Convocatoria de admisión retirada",
+    severity: "warning",
+  },
+  "admission.campaign_finished": {
+    label: "Convocatoria finalizada y archivada",
+    severity: "warning",
+  },
+  "admission.campaign_auto_finished": {
+    label: "Convocatoria finalizada automáticamente tras el examen",
+    severity: "neutral",
+  },
+  "admission.campaign_deleted": {
+    label: "Borrador de convocatoria eliminado",
+    severity: "danger",
   },
 
   // Auditoría

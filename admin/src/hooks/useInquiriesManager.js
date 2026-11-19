@@ -1,35 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { useUnsavedChanges } from "../context/unsavedChangesContext";
 import { triggerFileDownload } from "../helpers/fileDownload";
-import { inquiryStatusNotice } from "../helpers/inquiryMeta";
+import {
+  inquiryStatusNotice,
+  matchesInquiryView,
+} from "../helpers/inquiryMeta";
 import {
   addInquiryNote,
   assignInquiry,
   claimInquiry,
   exportInquiriesCsv,
-  getInquiry,
   listInquiries,
   listInquiryAssignees,
   updateInquiryStatus,
 } from "../services/inquiries";
 import { useAutoRefresh } from "./useAutoRefresh";
-
-function matchesActiveView(inquiry, filters, currentAdminId) {
-  if (filters.status !== "all" && inquiry.status !== filters.status)
-    return false;
-  if (filters.assigned === "unassigned" && inquiry.assignedToId !== null)
-    return false;
-  if (filters.assigned === "mine" && inquiry.assignedToId !== currentAdminId)
-    return false;
-  if (
-    filters.assigned !== "all" &&
-    filters.assigned !== "unassigned" &&
-    filters.assigned !== "mine" &&
-    inquiry.assignedToId !== filters.assigned
-  )
-    return false;
-  return true;
-}
+import { useInquiryDetail } from "./useInquiryDetail";
 
 export function useInquiriesManager(admin) {
   const { confirmExit } = useUnsavedChanges();
@@ -58,15 +44,8 @@ export function useInquiriesManager(admin) {
   });
   const [counts, setCounts] = useState(null);
   const [assignees, setAssignees] = useState([]);
-
   const [expandedId, setExpandedId] = useState(null);
   const [detailRevision, setDetailRevision] = useState(0);
-  const detailKey = expandedId ? `${expandedId}:${detailRevision}` : "";
-  const [detailFetched, setDetailFetched] = useState({
-    key: "",
-    inquiry: null,
-    error: "",
-  });
 
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -108,26 +87,10 @@ export function useInquiriesManager(admin) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!expandedId) return;
-    let current = true;
-    getInquiry(expandedId)
-      .then((data) => {
-        if (current)
-          setDetailFetched({ key: detailKey, inquiry: data, error: "" });
-      })
-      .catch((failure) => {
-        if (current)
-          setDetailFetched({
-            key: detailKey,
-            inquiry: null,
-            error: failure.message,
-          });
-      });
-    return () => {
-      current = false;
-    };
-  }, [expandedId, detailKey]);
+  const { detail, detailLoading, detailError } = useInquiryDetail(
+    expandedId,
+    detailRevision,
+  );
 
   const silentRefresh = useCallback(() => {
     setRefreshTick((value) => value + 1);
@@ -144,14 +107,16 @@ export function useInquiriesManager(admin) {
     isSameQuery && list && fetched.refreshTick !== refreshTick,
   );
   const error = actionError || (isSameQuery ? fetched.error : "");
-  const detail =
-    detailKey && detailFetched.key === detailKey ? detailFetched.inquiry : null;
-  const detailError =
-    detailKey && detailFetched.key === detailKey ? detailFetched.error : "";
-  const detailLoading = Boolean(expandedId && detailFetched.key !== detailKey);
   const hasActiveFilters = Boolean(
     career !== "all" || shift !== "all" || assigned !== "all" || query,
   );
+
+  function resetViewFeedback() {
+    setExpandedId(null);
+    setActionError("");
+    setNotice("");
+    setPage(1);
+  }
 
   function refresh() {
     setActionError("");
@@ -160,25 +125,18 @@ export function useInquiriesManager(admin) {
   }
 
   function retryDetail() {
-    if (!expandedId) return;
-    setDetailRevision((value) => value + 1);
+    if (expandedId) setDetailRevision((value) => value + 1);
   }
 
   function selectStatusTab(nextStatus) {
     if (busy || nextStatus === status || !confirmExit()) return;
-    setExpandedId(null);
-    setActionError("");
-    setNotice("");
-    setPage(1);
+    resetViewFeedback();
     setStatus(nextStatus);
   }
 
   function updateFilter(field, value) {
     if (busy || !confirmExit()) return;
-    setExpandedId(null);
-    setActionError("");
-    setNotice("");
-    setPage(1);
+    resetViewFeedback();
     if (field === "career") setCareer(value);
     else if (field === "shift") setShift(value);
     else if (field === "assigned") setAssigned(value);
@@ -188,24 +146,18 @@ export function useInquiriesManager(admin) {
     event.preventDefault();
     const trimmed = searchInput.trim();
     if (busy || trimmed === query || !confirmExit()) return;
-    setExpandedId(null);
-    setActionError("");
-    setNotice("");
-    setPage(1);
+    resetViewFeedback();
     setQuery(trimmed);
   }
 
   function resetFilters() {
     if (busy || !confirmExit()) return;
-    setExpandedId(null);
-    setActionError("");
-    setNotice("");
+    resetViewFeedback();
     setCareer("all");
     setShift("all");
     setAssigned("all");
     setSearchInput("");
     setQuery("");
-    setPage(1);
   }
 
   function goToPage(nextPage) {
@@ -219,29 +171,6 @@ export function useInquiriesManager(admin) {
     if (busy || !confirmExit()) return;
     setActionError("");
     setExpandedId((current) => (current === id ? null : id));
-  }
-
-  function syncAfterMutation(original, updated) {
-    const stays = matchesActiveView(updated, { status, assigned }, admin?.id);
-    if (!stays) {
-      if (expandedId === original.id) setExpandedId(null);
-      if (list?.inquiries.length === 1 && page > 1) {
-        setPage((current) => current - 1);
-        return;
-      }
-      setRefreshTick((value) => value + 1);
-      return;
-    }
-    setRefreshTick((value) => value + 1);
-    if (expandedId === original.id) setDetailRevision((value) => value + 1);
-  }
-
-  function handleMutationError(inquiry, failure) {
-    setActionError(failure.message);
-    if (failure.status === 409) {
-      setRefreshTick((value) => value + 1);
-      if (expandedId === inquiry.id) setDetailRevision((value) => value + 1);
-    }
   }
 
   function openInProgressFocus(inquiryId) {
@@ -258,12 +187,40 @@ export function useInquiriesManager(admin) {
     setRefreshTick((value) => value + 1);
   }
 
-  async function claim(inquiry) {
+  function syncAfterMutation(original, updated) {
+    if (!matchesInquiryView(updated, { status, assigned }, admin?.id)) {
+      if (expandedId === original.id) setExpandedId(null);
+      if (list?.inquiries.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+        return;
+      }
+      setRefreshTick((value) => value + 1);
+      return;
+    }
+    setRefreshTick((value) => value + 1);
+    if (expandedId === original.id) setDetailRevision((value) => value + 1);
+  }
+
+  async function mutateInquiry(inquiry, task) {
     if (busy || !confirmExit()) return;
     setBusy(true);
     setActionError("");
     setNotice("");
     try {
+      await task();
+    } catch (failure) {
+      setActionError(failure.message);
+      if (failure.status === 409) {
+        setRefreshTick((value) => value + 1);
+        if (expandedId === inquiry.id) setDetailRevision((value) => value + 1);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function claim(inquiry) {
+    return mutateInquiry(inquiry, async () => {
       const updated = await claimInquiry(inquiry);
       if (inquiry.status === "new") {
         setNotice(
@@ -274,43 +231,25 @@ export function useInquiriesManager(admin) {
         setNotice("Consulta asignada a tu cuenta.");
         syncAfterMutation(inquiry, updated);
       }
-    } catch (failure) {
-      handleMutationError(inquiry, failure);
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
-  async function assign(inquiry, nextAssigneeId) {
+  function assign(inquiry, nextAssigneeId) {
     const assigneeId = nextAssigneeId || null;
-    if (busy || assigneeId === (inquiry.assignedToId ?? null) || !confirmExit())
-      return;
-    setBusy(true);
-    setActionError("");
-    setNotice("");
-    try {
+    if (assigneeId === (inquiry.assignedToId ?? null)) return;
+    return mutateInquiry(inquiry, async () => {
       const updated = await assignInquiry(inquiry, assigneeId);
-      if (!assigneeId) {
-        setNotice("Responsable retirado de la consulta.");
-      } else if (inquiry.status === "new" && updated.status === "in_progress") {
+      if (!assigneeId) setNotice("Responsable retirado de la consulta.");
+      else if (inquiry.status === "new" && updated.status === "in_progress")
         setNotice("Responsable asignado. La consulta pasó a En seguimiento.");
-      } else {
-        setNotice("Responsable actualizado.");
-      }
+      else setNotice("Responsable actualizado.");
       syncAfterMutation(inquiry, updated);
-    } catch (failure) {
-      handleMutationError(inquiry, failure);
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
-  async function changeStatus(inquiry, nextStatus) {
-    if (busy || nextStatus === inquiry.status || !confirmExit()) return;
-    setBusy(true);
-    setActionError("");
-    setNotice("");
-    try {
+  function changeStatus(inquiry, nextStatus) {
+    if (nextStatus === inquiry.status) return;
+    return mutateInquiry(inquiry, async () => {
       const updated = await updateInquiryStatus(inquiry, nextStatus);
       setNotice(inquiryStatusNotice(inquiry.status, updated.status));
       if (
@@ -321,11 +260,7 @@ export function useInquiriesManager(admin) {
       } else {
         syncAfterMutation(inquiry, updated);
       }
-    } catch (failure) {
-      handleMutationError(inquiry, failure);
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   function runAction(inquiry, action) {
@@ -345,9 +280,7 @@ export function useInquiriesManager(admin) {
           ? "Nota guardada. La consulta pasó automáticamente a En seguimiento y quedó asignada a tu cuenta."
           : "Nota guardada. La consulta pasó automáticamente a En seguimiento.",
       );
-      const leavesCurrentView =
-        status === "new" || (assigned === "unassigned" && note.autoAssigned);
-      if (leavesCurrentView) {
+      if (status === "new" || (assigned === "unassigned" && note.autoAssigned)) {
         setExpandedId(null);
         if (list?.inquiries.length === 1 && page > 1) {
           setPage((current) => current - 1);

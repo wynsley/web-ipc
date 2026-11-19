@@ -12,6 +12,7 @@ const CATEGORY_LABELS = {
   event: "Eventos",
   image: "Medios",
   inquiry: "Admisión",
+  admission: "Convocatorias",
   audit: "Auditoría",
   content: "Contenido",
 };

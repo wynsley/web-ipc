@@ -222,3 +222,35 @@ model InquiryNote {
   @@index([inquiryId, createdAt])
   @@map("inquiry_notes")
 }
+
+enum AdmissionCampaignStatus {
+  draft
+  published
+  finished
+}
+
+model AdmissionCampaign {
+  id            String                  @id @default(uuid()) @db.Uuid
+  eyebrow       String                  @db.VarChar(80)
+  title         String                  @db.VarChar(140)
+  examDate      DateTime?               @db.Timestamptz(3)
+  examDateLabel String                  @db.VarChar(80)
+  introduction  String                  @db.VarChar(400)
+  description   String                  @db.VarChar(1000)
+  guidanceTitle String                  @db.VarChar(120)
+  guidance      String                  @db.VarChar(400)
+  ctaLabel      String                  @db.VarChar(60)
+  bannerUrl     String?                 @db.VarChar(2048)
+  bannerAlt     String                  @default("") @db.VarChar(200)
+  status        AdmissionCampaignStatus @default(draft)
+  published     Boolean                 @default(false)
+  publishedAt   DateTime?               @db.Timestamptz(3)
+  finishedAt    DateTime?               @db.Timestamptz(3)
+  version       Int                     @default(1)
+  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([status, updatedAt])
+  @@index([published, updatedAt])
+  @@map("admission_campaigns")
+}

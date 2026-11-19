@@ -1,8 +1,6 @@
-import { authenticated } from "./postAuthenticatedAuth";
-import { sendApiRequest } from "./authRequest";
+import { createAdminClient, downloadAdminFile } from "./adminClient";
 
-const exportUnavailable =
-  "No se pudo descargar el archivo CSV. Inténtalo de nuevo.";
+const request = createAdminClient("admin/inquiries");
 
 function buildQuery(params = {}, { includePage = true } = {}) {
   const search = new URLSearchParams();
@@ -17,27 +15,6 @@ function buildQuery(params = {}, { includePage = true } = {}) {
   if (params.q?.trim()) search.set("q", params.q.trim());
   const query = search.toString();
   return query ? "?" + query : "";
-}
-
-function request(path, method = "GET", data, status = 200) {
-  return authenticated((session) =>
-    sendApiRequest(
-      "admin/inquiries" + path,
-      {
-        method,
-        headers: {
-          Authorization: "Bearer " + session.accessToken,
-          "X-IPC-Client": "admin",
-          ...(data !== undefined && {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": session.csrfToken,
-          }),
-        },
-        ...(data !== undefined && { body: JSON.stringify(data) }),
-      },
-      status,
-    ),
-  );
 }
 
 export const listInquiries = (params) => request(buildQuery(params));
@@ -64,37 +41,9 @@ export const updateInquiryStatus = (inquiry, status) =>
 export const addInquiryNote = (id, body) =>
   request("/" + id + "/notes", "POST", { body }, 201);
 
-function extractFilename(disposition) {
-  const match = disposition?.match(/filename="([^"]+)"/i);
-  return match?.[1] || "consultas-ipc.csv";
-}
-
-export function exportInquiriesCsv(params) {
-  const query = buildQuery(params, { includePage: false });
-  return authenticated(async (session) => {
-    let response;
-    try {
-      response = await fetch("/api/v1/admin/inquiries/export" + query, {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer " + session.accessToken,
-          "X-IPC-Client": "admin",
-        },
-        credentials: "same-origin",
-      });
-    } catch {
-      throw new Error(exportUnavailable);
-    }
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      const error = new Error(body?.error?.message || exportUnavailable);
-      error.status = response.status;
-      error.code = body?.error?.code;
-      throw error;
-    }
-    return {
-      blob: await response.blob(),
-      filename: extractFilename(response.headers.get("Content-Disposition")),
-    };
-  });
-}
+export const exportInquiriesCsv = (params) =>
+  downloadAdminFile(
+    "admin/inquiries/export" + buildQuery(params, { includePage: false }),
+    "consultas-ipc.csv",
+    "No se pudo descargar el archivo CSV. Inténtalo de nuevo.",
+  );

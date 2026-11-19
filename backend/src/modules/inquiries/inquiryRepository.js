@@ -1,6 +1,6 @@
 import { AppError } from "../../middleware/errors.js";
 import { recordAudit } from "../audit/auditRepository.js";
-import { isSessionActive, unauthorized } from "../auth/sessionPolicy.js";
+import { runAuditedWrite } from "../auth/auditedWrite.js";
 import { buildInquiryWhere, inquiryOrderBy } from "./inquiryFilters.js";
 import {
   assertCanClaim,
@@ -52,24 +52,20 @@ function mapSummary(row) {
 }
 
 export function createInquiryRepository(db) {
-  async function write(actor, requestId, action, operation, { adminOnly = false } = {}) {
-    return db.$transaction(async (tx) => {
-      const session = await tx.session.findUnique({
-        where: { id: actor.sessionId },
-        include: { admin: true },
-      });
-      if (!isSessionActive(session)) throw unauthorized();
-      if (adminOnly) {
-        if (session.admin.role !== "admin") {
-          throw new AppError(403, "FORBIDDEN", "Solo administración puede asignar responsables.");
-        }
-      } else if (!canManageInquiries(session.admin.role)) {
-        throw new AppError(403, "FORBIDDEN", "No tienes permisos para gestionar consultas.");
-      }
-      const { result, targetId } = await operation(tx, session.admin);
-      await recordAudit(tx, action, session.admin.id, targetId, requestId);
-      return result;
-    });
+  function write(actor, requestId, action, operation, { adminOnly = false } = {}) {
+    return runAuditedWrite(
+      db,
+      {
+        actor,
+        requestId,
+        action,
+        authorize: adminOnly ? (role) => role === "admin" : canManageInquiries,
+        forbiddenMessage: adminOnly
+          ? "Solo administración puede asignar responsables."
+          : "No tienes permisos para gestionar consultas.",
+      },
+      operation,
+    );
   }
 
   return {

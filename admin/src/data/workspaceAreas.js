@@ -1,6 +1,7 @@
 import {
   FiCalendar,
   FiFileText,
+  FiImage,
   FiInbox,
   FiShield,
   FiUsers,
@@ -25,10 +26,20 @@ export const WORKSPACE_AREAS = [
   },
   {
     slug: "admision",
-    path: "/admision",
+    path: "/admision/consultas",
     Icon: FiInbox,
-    title: "Admisión",
-    description: "Consultas recibidas desde el sitio web, notas y seguimiento.",
+    title: "Consultas de admisión",
+    description:
+      "Solicitudes recibidas desde los formularios web, seguimiento y respuestas.",
+    roles: ["admin", "admissions"],
+  },
+  {
+    slug: "convocatoria",
+    path: "/admision/convocatoria",
+    Icon: FiImage,
+    title: "Convocatoria y afiche",
+    description:
+      "Afiche diseñado de la convocatoria vigente, fecha del examen e información pública.",
     roles: ["admin", "admissions"],
   },
   {

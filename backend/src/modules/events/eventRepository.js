@@ -2,8 +2,8 @@ import { assertEventDates, eventConflict, scheduleChanges } from "./eventSchedul
 import { recordScheduleChange } from "./eventChangeRepository.js";
 import { adminEventScope, defaultEventOrder } from "./eventFilters.js";
 import { AppError } from "../../middleware/errors.js";
-import { recordAudit } from "../audit/auditRepository.js";
-import { isSessionActive, unauthorized } from "../auth/sessionPolicy.js";
+import { runAuditedWrite } from "../auth/auditedWrite.js";
+import { claimMediaImage } from "../media/imageReference.js";
 
 const visible = {
   status: true,
@@ -26,31 +26,21 @@ export const canManageEvents = (role) => role === "events" || role === "admin";
 export const missingEvent = () => new AppError(404, "EVENT_NOT_FOUND", "Evento no encontrado.");
 
 export function createEventRepository(db) {
-  async function assertImage(tx, imageUrl) {
-    if (!imageUrl?.startsWith("/api/v1/media/")) return;
-    const imageId = imageUrl.split("/").pop();
-    await tx.$queryRaw`SELECT id FROM images WHERE id = ${imageId}::uuid FOR UPDATE`;
-    const image = await tx.image.findUnique({
-      where: { id: imageUrl.split("/").pop() },
-      select: { id: true, deletedAt: true },
-    });
-    if (!image || image.deletedAt)
-      throw new AppError(422, "INVALID_IMAGE", "La imagen subida ya no está disponible.");
-    await tx.image.update({ where: { id: imageId }, data: { orphanedAt: null } });
-  }
-  async function write(actor, requestId, action, operation) {
-    return db.$transaction(async (tx) => {
-      const session = await tx.session.findUnique({
-        where: { id: actor.sessionId },
-        include: { admin: true },
-      });
-      if (!isSessionActive(session)) throw unauthorized();
-      if (!canManageEvents(session.admin.role))
-        throw new AppError(403, "FORBIDDEN", "No tienes permisos para gestionar eventos.");
-      const event = await operation(tx);
-      await recordAudit(tx, action, actor.admin.id, event.id, requestId);
-      return event;
-    });
+  function write(actor, requestId, action, operation) {
+    return runAuditedWrite(
+      db,
+      {
+        actor,
+        requestId,
+        action,
+        authorize: canManageEvents,
+        forbiddenMessage: "No tienes permisos para gestionar eventos.",
+      },
+      async (tx) => {
+        const event = await operation(tx);
+        return { result: event, targetId: event.id };
+      },
+    );
   }
   return {
     async list(page, publicOnly, scope = "all") {
@@ -133,7 +123,7 @@ export function createEventRepository(db) {
     create(actor, requestId, data) {
       return write(actor, requestId, "event.created", async (tx) => {
         assertEventDates(data);
-        await assertImage(tx, data.imageUrl);
+        await claimMediaImage(tx, data.imageUrl);
         return tx.event.create({ data });
       });
     },
@@ -142,7 +132,7 @@ export function createEventRepository(db) {
         const current = await tx.event.findUnique({ where: { id } });
         if (!current) throw missingEvent();
         assertEventDates({ ...current, ...changes });
-        await assertImage(tx, changes.imageUrl);
+        await claimMediaImage(tx, changes.imageUrl);
         const [event] = await tx.event.updateManyAndReturn({
           where: { id, version, published: changes.published === false },
           data: { ...changes, version: { increment: 1 } },

@@ -2,6 +2,7 @@ import { FiDownload, FiRefreshCw } from "react-icons/fi";
 import { inquiryElapsedInfo } from "../../../helpers/inquiryElapsedTime";
 import {
   INQUIRY_EMPTY_MESSAGES,
+  INQUIRY_STATUS_TABS,
   INQUIRY_TAB_HINTS,
 } from "../../../helpers/inquiryMeta";
 import { useClockTick } from "../../../hooks/useClockTick";
@@ -12,9 +13,9 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { InquiryCard } from "../../molecules/admissions/inquiryCard";
 import { InquiryFiltersBar } from "../../molecules/admissions/inquiryFiltersBar";
-import { InquiryTabs } from "../../molecules/admissions/inquiryTabs";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { TabsBar } from "../../molecules/tabsBar";
 
 export function AdmissionsPanel({ admin }) {
   const {
@@ -101,10 +102,12 @@ export function AdmissionsPanel({ admin }) {
         </div>
       </div>
 
-      <InquiryTabs
+      <TabsBar
+        tabs={INQUIRY_STATUS_TABS}
         active={status}
         counts={counts}
         disabled={busy}
+        ariaLabel="Estado de consultas"
         onChange={selectStatusTab}
       />
 

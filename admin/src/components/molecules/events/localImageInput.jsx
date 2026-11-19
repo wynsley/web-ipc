@@ -4,7 +4,14 @@ import { Input } from "../../atoms/input";
 import { Label } from "../../atoms/label";
 import { Paragraph } from "../../atoms/paragraph";
 
-export function LocalImageInput({ file, saved, disabled, onSelect, onError }) {
+export function LocalImageInput({
+  file,
+  saved,
+  savedLabel = "Imagen guardada del evento",
+  disabled,
+  onSelect,
+  onError,
+}) {
   const id = useId();
   function select(event) {
     const chosen = event.target.files[0];
@@ -44,7 +51,7 @@ export function LocalImageInput({ file, saved, disabled, onSelect, onError }) {
           file
             ? file.name
             : saved
-              ? "Imagen guardada del evento"
+              ? savedLabel
               : "JPG, PNG o WebP · Máximo 5 MB"
         }
       />
