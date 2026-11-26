@@ -1,4 +1,6 @@
 
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAlumniGraduates } from "@/helpers/siteContentStage2";
 import { FEATURED_GRADUATES } from "../../../data/alumni/featuredGraduates";
 import { GraduateCard } from "../../molecules/alumni/graduateCard";
 import { Dost } from "../../molecules/shared/dots";
@@ -10,7 +12,10 @@ import { staggerContainer } from "../../animations/animation";
 import { Paragraph } from "../../atoms/paragraph";
 
 function FeaturedGraduatesSection() {
-
+  const { intro, items } = resolveAlumniGraduates(
+    useSiteBlock("alumni.graduates"),
+    FEATURED_GRADUATES,
+  );
   const cardsPerView = useCardsPerView();
 
   const {
@@ -22,7 +27,7 @@ function FeaturedGraduatesSection() {
     setUserPaused,
     withTransition,
   } = useCarousel({
-    slides: FEATURED_GRADUATES,
+    slides: items,
     cardsPerView,
     getSrc: (grad) => grad.photo,
   });
@@ -44,8 +49,7 @@ function FeaturedGraduatesSection() {
         />
 
         <Paragraph
-          text="Conoce a quienes hoy destacan en el mundo laboral gracias a la
-          formación que recibieron con nosotros."
+          text={intro}
           variant="secondary"
           align="center"
         />
@@ -83,7 +87,7 @@ function FeaturedGraduatesSection() {
 
         <div className="mt-8">
           <Dost
-            dots={FEATURED_GRADUATES}
+            dots={items}
             next={null}
             current={activeDot}
             goTo={goTo}

@@ -5,6 +5,16 @@ import { LanguageTranslationLearning } from "@/components/organisms/careers/lang
 import { LanguageTranslationWorkplaces } from "@/components/organisms/careers/languageTranslation/languageTranslationWorkplaces";
 import { CareerBenefits } from "@/components/organisms/careers/shared/careerBenefits";
 import { CareerDocuments } from "@/components/organisms/careers/shared/careerDocuments";
+import {
+  usePublishedCareer,
+  usePublishedDocuments,
+} from "@/context/siteContent/siteContentContext";
+import {
+  applyPublishedDocuments,
+  mergeCareerBenefits,
+  mergeCareerLearning,
+  mergeCareerWorkplaces,
+} from "@/helpers/siteContentStage3";
 import { careers } from "@/data/careers";
 import { translationImages } from "@/data/careers/languageTranslation/images";
 import { translationLearning } from "@/data/careers/languageTranslation/learning";
@@ -18,22 +28,36 @@ const career = careers.find(
 );
 
 function LanguageTranslationPage() {
+  const publishedCareer = usePublishedCareer("language-translation");
+  const publishedDocs = usePublishedDocuments();
+
+  const title = publishedCareer?.title || career.title;
+  const heroImage = publishedCareer?.coverImageUrl || translationImages.hero;
+  const learning = mergeCareerLearning(translationLearning, publishedCareer);
+  const workplaces = mergeCareerWorkplaces(
+    translationWorkplaces,
+    publishedCareer,
+  );
+  const benefits = mergeCareerBenefits(translationBenefits, publishedCareer);
+  const documents = applyPublishedDocuments(
+    translationDocuments,
+    ["language_translation.study_plan", "language_translation.curriculum"],
+    publishedDocs,
+  );
+
   return (
     <MyTemplate className="[&_article]:rounded-sm [&_li]:rounded-sm [&_button]:rounded-sm [&_.rounded-xl]:rounded-sm [&_section[id]]:scroll-mt-28">
       <div className="pt-4 sm:pt-6 md:pt-0">
-        <LanguageTranslationHero
-          title={career.title}
-          image={translationImages.hero}
-        />
+        <LanguageTranslationHero title={title} image={heroImage} />
       </div>
-      <LanguageTranslationLearning topics={translationLearning} />
+      <LanguageTranslationLearning topics={learning} />
       <LanguageTranslationJourney steps={translationSteps} />
       <LanguageTranslationWorkplaces
-        workplaces={translationWorkplaces}
+        workplaces={workplaces}
         image={translationImages.workplaces}
       />
       <CareerBenefits
-        benefits={translationBenefits}
+        benefits={benefits}
         image={translationImages.benefits}
         imageAlt="Escena ilustrativa de dos personas descubriendo literatura y compartiendo perspectivas en una librería"
         eyebrow="03 / Lo que aporta esta disciplina"
@@ -41,7 +65,7 @@ function LanguageTranslationPage() {
         description="Habilidades que conectan el lenguaje con las personas, dentro y fuera del entorno profesional."
       />
       <CareerDocuments
-        documents={translationDocuments}
+        documents={documents}
         title="Tu formación, con una ruta clara"
       />
     </MyTemplate>

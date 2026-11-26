@@ -7,10 +7,13 @@ import { AccountInvitations } from "../organisms/admin/accountInvitations";
 import { AdmissionCampaignsPanel } from "../organisms/admissions/admissionCampaignsPanel";
 import { AdmissionsPanel } from "../organisms/admissions/admissionsPanel";
 import { AuditPanel } from "../organisms/audit/auditPanel";
+import { CareersPanel } from "../organisms/careers/careersPanel";
+import { ContentPanel } from "../organisms/content/contentPanel";
+import { DocumentsPanel } from "../organisms/documents/documentsPanel";
 import { EventsPanel } from "../organisms/events/eventsPanel";
 
 export function AreaPage({ area, admin }) {
-  const { Icon, title, description, slug } = area;
+  const { Icon, title, description, slug, scopeLabel, scopeVariant } = area;
   return (
     <section className="pt-5">
       <Link to="/" className="min-h-10">
@@ -21,6 +24,9 @@ export function AreaPage({ area, admin }) {
         <div className="flex flex-wrap items-center gap-3">
           <Icon aria-hidden="true" className="text-xl text-blue-light" />
           <Title level="h2" text={title} />
+          {admin?.role === "admin" && scopeLabel && (
+            <Badge variant={scopeVariant || "neutral"} text={scopeLabel} />
+          )}
           {area.pending && (
             <Badge
               variant="warning"
@@ -34,6 +40,9 @@ export function AreaPage({ area, admin }) {
       {slug === "admision" && <AdmissionsPanel admin={admin} />}
       {slug === "convocatoria" && <AdmissionCampaignsPanel />}
       {slug === "eventos" && <EventsPanel />}
+      {slug === "contenido" && <ContentPanel />}
+      {slug === "carreras" && <CareersPanel />}
+      {slug === "documentos" && <DocumentsPanel />}
       {slug === "auditoria" && <AuditPanel />}
     </section>
   );

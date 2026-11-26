@@ -15,6 +15,8 @@ const CATEGORY_LABELS = {
   admission: "Convocatorias",
   audit: "Auditoría",
   content: "Contenido",
+  document: "Documentos",
+  career: "Carreras",
 };
 
 export function formatAuditCsv(rows) {

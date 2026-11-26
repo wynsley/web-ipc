@@ -1,6 +1,8 @@
 import { staggerContainer } from "@/components/animations/animation";
 import { Paragraph } from "@/components/atoms/paragraph";
 import { Title } from "@/components/atoms/titles";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAboutTeam } from "@/helpers/siteContentStage2";
 import { motion as Motion } from "motion/react";
 import { OUR_TEAM } from "@/data/aboutUs/ourTeam";
 import { useCardsPerView } from "@/hooks/globals/useCardPowerView";
@@ -9,7 +11,10 @@ import { CardOurTeam } from "@/components/molecules/aboutUs/cardOurTeam";
 import { Dost } from "@/components/molecules/shared/dots";
 
 function OurTeam () {
-
+  const { intro, members } = resolveAboutTeam(
+    useSiteBlock("about.team"),
+    OUR_TEAM,
+  );
   const cardsPerView = useCardsPerView();
 
   const {
@@ -21,13 +26,11 @@ function OurTeam () {
     setUserPaused,
     withTransition,
   } = useCarousel({
-    slides: OUR_TEAM,
+    slides: members,
     cardsPerView,
     getSrc: (grad) => grad.photo,
   });
 
-  const description = `Docentes profesionales y apasionados, comprometidos con guiar e inspirar a 
-  cada estudiante hacia su máximo potencial.`
   return(
     <section
       className="mx-auto w-[92%] md:w-[90%] max-w-6xl py-0 md:py-10
@@ -48,7 +51,7 @@ function OurTeam () {
         />
         <Paragraph
           size="base"
-          text={description}
+          text={intro}
           className="w-full md:w-[70%]"
         />
       </Motion.div>
@@ -83,7 +86,7 @@ function OurTeam () {
 
         <div className="mt-8">
           <Dost
-            dots={OUR_TEAM}
+            dots={members}
             next={null}
             current={activeDot}
             goTo={goTo}

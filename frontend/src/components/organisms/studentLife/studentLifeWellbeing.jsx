@@ -1,6 +1,22 @@
+import {
+  FiCompass,
+  FiHeart,
+  FiSmile,
+  FiTrendingUp,
+  FiUsers,
+} from "react-icons/fi"
 import { Title } from "@/components/atoms/titles"
 import { ScrollReveal } from "@/components/layouts/scrollReveal"
-import { wellbeingItems } from "@/data/studentLife/wellbeingItems"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext"
+import { resolveStudentLifeWellbeing } from "@/helpers/siteContentStage2"
+
+const WELLBEING_ICONS = {
+  heart: FiHeart,
+  compass: FiCompass,
+  users: FiUsers,
+  trending: FiTrendingUp,
+  smile: FiSmile,
+}
 
 // Rejilla de 6 columnas en lg: 3 ítems por fila (span 2). La última fila,
 // si queda incompleta, reparte el ancho (2 ítems → span 3, 1 ítem → span 6).
@@ -18,6 +34,12 @@ function getSpanClasses(i, total) {
 }
 
 function StudentLifeWellbeing() {
+  const { title, intro, items } = resolveStudentLifeWellbeing(
+    useSiteBlock("studentLife.wellbeing"),
+    WELLBEING_ICONS,
+    FiHeart,
+  )
+
   return (
     <section aria-labelledby="wellbeing-title" className="bg-white">
       <div className="mx-auto w-[92%] md:w-[90%] max-w-6xl pt-6 sm:pt-10 md:pt-14 pb-16 sm:pb-20 md:pb-24">
@@ -25,7 +47,8 @@ function StudentLifeWellbeing() {
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
           <ScrollReveal y={30}>
             <Title
-              text="ACOMPACÑAMOS TU FORMACIÓN"
+              id="wellbeing-title"
+              text={title}
               level="h2"
               weight="bold"
               className="font-hani"
@@ -34,17 +57,14 @@ function StudentLifeWellbeing() {
 
           <ScrollReveal y={30} delay={0.15}>
             <p className="max-w-2xl font-poppins text-base leading-relaxed text-neutral-600">
-              Sabemos que una buena experiencia educativa también depende del
-              bienestar y la convivencia. Por ello, buscamos generar un entorno
-              donde nuestros estudiantes puedan desarrollarse de manera integral
-              durante su etapa de formación.
+              {intro}
             </p>
           </ScrollReveal>
         </div>
 
         <div className="mt-10 overflow-hidden md:mt-14">
           <ul className="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
-            {wellbeingItems.map((item, i) => {
+            {items.map((item, i) => {
               const Icon = item.icon
 
               return (
@@ -52,7 +72,7 @@ function StudentLifeWellbeing() {
                   key={item.id}
                   className={`group flex border-b border-r border-blue-deep/40 bg-white ${getSpanClasses(
                     i,
-                    wellbeingItems.length
+                    items.length
                   )}`}
                 >
                   <ScrollReveal

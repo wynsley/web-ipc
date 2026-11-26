@@ -9,6 +9,8 @@ export const AUDIT_CATEGORIES = [
   "admission",
   "audit",
   "content",
+  "document",
+  "career",
 ];
 
 const isoDateDay = z

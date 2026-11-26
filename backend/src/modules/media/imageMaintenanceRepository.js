@@ -14,17 +14,32 @@ export function createImageMaintenanceRepository(db) {
         const image = await tx.image.findUnique({ where: { id } });
         if (!image) return null;
         const mediaUrl = "/api/v1/media/" + id;
-        const [eventRef, campaignRef] = await Promise.all([
-          tx.event.findFirst({
-            where: { imageUrl: mediaUrl },
-            select: { id: true },
-          }),
-          tx.admissionCampaign.findFirst({
-            where: { bannerUrl: mediaUrl },
-            select: { id: true },
-          }),
-        ]);
-        if (eventRef || campaignRef) {
+        const [eventRef, campaignRef, contentBlockRef, contentRevisionRef, careerRef] =
+          await Promise.all([
+            tx.event.findFirst({
+              where: { imageUrl: mediaUrl },
+              select: { id: true },
+            }),
+            tx.admissionCampaign.findFirst({
+              where: { bannerUrl: mediaUrl },
+              select: { id: true },
+            }),
+            tx.contentBlock.findFirst({
+              where: {
+                OR: [{ draftMediaIds: { has: id } }, { publishedMediaIds: { has: id } }],
+              },
+              select: { id: true },
+            }),
+            tx.contentRevision.findFirst({
+              where: { mediaIds: { has: id } },
+              select: { id: true },
+            }),
+            tx.career.findFirst({
+              where: { coverImageUrl: mediaUrl },
+              select: { id: true },
+            }),
+          ]);
+        if (eventRef || campaignRef || contentBlockRef || contentRevisionRef || careerRef) {
           if (image.orphanedAt)
             await tx.image.update({ where: { id }, data: { orphanedAt: null } });
           return null;

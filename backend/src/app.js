@@ -20,18 +20,36 @@ import {
 } from "./modules/admissions/admissionCampaignRoutes.js";
 import { createAuditRepository } from "./modules/audit/auditRepository.js";
 import { createAdminAuditRoutes } from "./modules/audit/auditRoutes.js";
+import { createContentRepository } from "./modules/content/contentRepository.js";
+import {
+  createPublicContentRoutes,
+  createAdminContentRoutes,
+} from "./modules/content/contentRoutes.js";
+import { createDocumentRepository } from "./modules/documents/documentRepository.js";
+import { createDocumentService } from "./modules/documents/documentService.js";
+import {
+  createPublicDocumentRoutes,
+  createAdminDocumentRoutes,
+} from "./modules/documents/documentRoutes.js";
+import { createCareerRepository } from "./modules/careers/careerRepository.js";
+import {
+  createPublicCareerRoutes,
+  createAdminCareerRoutes,
+} from "./modules/careers/careerRoutes.js";
 
 import { createImageRepository } from "./modules/media/imageRepository.js";
 import { createImageService } from "./modules/media/imageService.js";
 import { createImageRoutes, createImageUploadRoutes } from "./modules/media/imageRoutes.js";
 
 import { createLocalImageStorage } from "./infrastructure/storage/localImageStorage.js";
+import { createLocalDocumentStorage } from "./infrastructure/storage/localDocumentStorage.js";
 
 export async function createApp({
   db,
   config,
   clientIp,
   storage = createLocalImageStorage(config.mediaDirectory),
+  documentStorage = createLocalDocumentStorage(config.documentDirectory),
 }) {
   const app = new Hono();
   const service = await createAuthService(createAuthRepository(db), config);
@@ -65,6 +83,18 @@ export async function createApp({
   );
   const audit = createAuditRepository(db);
   app.route("/api/v1/admin/audit", createAdminAuditRoutes(audit, service, config));
+  const content = createContentRepository(db);
+  app.route("/api/v1/content", createPublicContentRoutes(content));
+  app.route("/api/v1/admin/content", createAdminContentRoutes(content, service, config));
+  const documents = createDocumentService(createDocumentRepository(db), service, documentStorage);
+  app.route("/api/v1/documents", createPublicDocumentRoutes(documents));
+  app.route(
+    "/api/v1/admin/documents",
+    createAdminDocumentRoutes(documents, service, config, clientIp),
+  );
+  const careers = createCareerRepository(db);
+  app.route("/api/v1/careers", createPublicCareerRoutes(careers));
+  app.route("/api/v1/admin/careers", createAdminCareerRoutes(careers, service, config));
   app.get("/", (c) =>
     c.json({
       message: "Backend del IPC iniciado",

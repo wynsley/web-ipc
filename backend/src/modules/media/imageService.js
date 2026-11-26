@@ -47,6 +47,10 @@ export function createImageService(repository, auth, storage) {
   }
   return {
     assertCanUpload,
+    list(actor, page) {
+      assertCanUpload(actor);
+      return repository.list(page);
+    },
     async upload(file, actor, requestId) {
       assertCanUpload(actor);
       const data = await normalizeImage(file);

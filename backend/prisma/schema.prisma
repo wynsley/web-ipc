@@ -254,3 +254,90 @@ model AdmissionCampaign {
   @@index([published, updatedAt])
   @@map("admission_campaigns")
 }
+
+model ContentBlock {
+  id                String    @id @default(uuid()) @db.Uuid
+  key               String    @unique @db.VarChar(64)
+  draftData         Json
+  publishedData     Json?
+  publishedVersion  Int       @default(0)
+  hasDraftChanges   Boolean   @default(false)
+  draftMediaIds     String[]  @default([])
+  publishedMediaIds String[]  @default([])
+  version           Int       @default(1)
+  publishedAt       DateTime? @db.Timestamptz(3)
+  publishedById     String?   @db.Uuid
+  publishedByName   String?   @db.VarChar(100)
+  updatedById       String?   @db.Uuid
+  updatedByName     String?   @db.VarChar(100)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+
+  revisions ContentRevision[]
+
+  @@index([updatedAt])
+  @@map("content_blocks")
+}
+
+model ContentRevision {
+  id                   String       @id @default(uuid()) @db.Uuid
+  blockId              String       @db.Uuid
+  block                ContentBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  revisionNumber       Int
+  data                 Json
+  mediaIds             String[]     @default([])
+  summary              String?      @db.VarChar(300)
+  restoredFromRevision Int?
+  actorId              String?      @db.Uuid
+  actorName            String       @db.VarChar(100)
+  createdAt            DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([blockId, revisionNumber])
+  @@index([blockId, createdAt])
+  @@map("content_revisions")
+}
+
+model Document {
+  id             String    @id @default(uuid()) @db.Uuid
+  slotKey        String    @unique @db.VarChar(64)
+  title          String    @db.VarChar(140)
+  description    String    @db.VarChar(400)
+  fileName       String    @db.VarChar(160)
+  storageKey     String    @unique @db.VarChar(80)
+  sizeBytes      Int
+  sha256         String    @db.Char(64)
+  published      Boolean   @default(false)
+  publishedAt    DateTime? @db.Timestamptz(3)
+  version        Int       @default(1)
+  uploadedById   String?   @db.Uuid
+  uploadedByName String    @db.VarChar(100)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([published, updatedAt])
+  @@map("documents")
+}
+
+model Career {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            String    @unique @db.VarChar(64)
+  title           String    @db.VarChar(120)
+  shortSummary    String    @db.VarChar(500)
+  duration        String    @db.VarChar(60)
+  modality        String    @db.VarChar(60)
+  degreeTitle     String    @db.VarChar(120)
+  coverImageUrl   String?   @db.VarChar(2048)
+  draftData       Json
+  publishedData   Json?
+  hasDraftChanges Boolean   @default(false)
+  published       Boolean   @default(false)
+  publishedAt     DateTime? @db.Timestamptz(3)
+  version         Int       @default(1)
+  updatedById     String?   @db.Uuid
+  updatedByName   String?   @db.VarChar(100)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([published, slug])
+  @@map("careers")
+}

@@ -1,0 +1,117 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import {
+  AGREEMENT_ICON_OPTIONS,
+  fieldErrorFor,
+} from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { SelectField } from "../../selectField";
+import { TextareaField } from "../../textareaField";
+
+export function AgreementsBlockEditor({
+  data,
+  onChange,
+  fieldErrors,
+  disabled,
+}) {
+  const updateItem = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      items: current.items.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item,
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    if (data.items.length >= 12) return;
+    onChange((current) => ({
+      ...current,
+      items: [
+        ...current.items,
+        { title: "", description: "", iconKey: "buildings" },
+      ],
+    }));
+  };
+
+  const removeItem = (index) => {
+    if (data.items.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      items: current.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Title level="h4" text="Convenios e instituciones aliadas (1 a 12)" />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || data.items.length >= 12}
+          onClick={addItem}
+        >
+          <FiPlus aria-hidden="true" />
+          Añadir convenio
+        </Button>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {data.items.map((item, index) => (
+          <section
+            key={index}
+            className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Title level="h5" text={`Convenio ${index + 1}`} />
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                aria-label={`Quitar convenio ${index + 1}`}
+                disabled={disabled || data.items.length <= 1}
+                onClick={() => removeItem(index)}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            </div>
+            <Field
+              label="Institución aliada"
+              value={item.title}
+              onChange={(event) =>
+                updateItem(index, "title", event.target.value)
+              }
+              disabled={disabled}
+              errorMessage={fieldErrorFor(fieldErrors, `items.${index}.title`)}
+            />
+            <SelectField
+              label="Ícono representativo"
+              options={AGREEMENT_ICON_OPTIONS}
+              value={item.iconKey}
+              onChange={(event) =>
+                updateItem(index, "iconKey", event.target.value)
+              }
+              disabled={disabled}
+            />
+            <TextareaField
+              label="Descripción breve"
+              rows={2}
+              value={item.description}
+              onChange={(event) =>
+                updateItem(index, "description", event.target.value)
+              }
+              disabled={disabled}
+              errorMessage={fieldErrorFor(
+                fieldErrors,
+                `items.${index}.description`,
+              )}
+            />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

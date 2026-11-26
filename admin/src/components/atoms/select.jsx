@@ -44,7 +44,7 @@ export function Select({
                 disabled={opt.disabled}
                 className="bg-[#121824] font-poppins font-normal text-ink"
               >
-                {opt.text}
+                {opt.text ?? opt.label}
               </option>
             ))
           : children}

@@ -68,6 +68,8 @@ export function CampaignForm({
         bannerUrl = file
           ? (await uploadImage(file)).imageUrl
           : form.savedLocalUrl || null;
+      } else if (form.imageMode === "library") {
+        bannerUrl = form.savedLocalUrl || null;
       } else {
         bannerUrl = form.externalUrl.trim() || null;
       }
@@ -239,6 +241,11 @@ export function CampaignForm({
         }}
         onFileSelect={(chosen) => {
           setFile(chosen);
+          setFieldErrors((prev) => ({ ...prev, bannerUrl: "" }));
+        }}
+        onLibrarySelect={(selectedUrl) => {
+          setFile(null);
+          setField("savedLocalUrl", selectedUrl);
           setFieldErrors((prev) => ({ ...prev, bannerUrl: "" }));
         }}
         onUrlChange={(nextUrl) => setField("externalUrl", nextUrl)}

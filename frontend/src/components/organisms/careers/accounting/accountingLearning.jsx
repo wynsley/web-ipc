@@ -3,8 +3,15 @@ import { CareerSectionHeading } from "@/components/molecules/careers/shared/care
 import { learningTopics } from "@/data/careers/accounting/learning";
 import { ContinuousCarousel } from "@/components/molecules/shared/continuousCarousel";
 import { ScrollReveal } from "@/components/layouts/scrollReveal";
+import { usePublishedCareer } from "@/context/siteContent/siteContentContext";
+import { mergeCareerLearning } from "@/helpers/siteContentStage3";
 
 function AccountingLearning() {
+  const topics = mergeCareerLearning(
+    learningTopics,
+    usePublishedCareer("accounting"),
+  );
+
   return (
     <section
       aria-labelledby="accounting-learning"
@@ -24,7 +31,7 @@ function AccountingLearning() {
           className="mt-8 rounded-2xl bg-blue-dark/5 px-4 sm:px-6"
         >
           <ContinuousCarousel
-            items={learningTopics}
+            items={topics}
             draggable
             label="Competencias de Contabilidad"
             className="accounting-learning-carousel [&::before]:hidden [&::after]:hidden"

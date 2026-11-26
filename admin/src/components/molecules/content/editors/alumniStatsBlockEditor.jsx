@@ -1,0 +1,109 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import {
+  ALUMNI_STAT_ICON_OPTIONS,
+  fieldErrorFor,
+} from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { SelectField } from "../../selectField";
+
+export function AlumniStatsBlockEditor({
+  data,
+  onChange,
+  fieldErrors,
+  disabled,
+}) {
+  const updateItem = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      items: current.items.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item,
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    if (data.items.length >= 6) return;
+    onChange((current) => ({
+      ...current,
+      items: [...current.items, { number: "", label: "", iconKey: "graduation" }],
+    }));
+  };
+
+  const removeItem = (index) => {
+    if (data.items.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      items: current.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Title level="h4" text="Indicadores de egresados (1 a 6)" />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || data.items.length >= 6}
+          onClick={addItem}
+        >
+          <FiPlus aria-hidden="true" />
+          Añadir indicador
+        </Button>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {data.items.map((item, index) => (
+          <section
+            key={index}
+            className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Title level="h5" text={`Indicador ${index + 1}`} />
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                aria-label={`Quitar indicador ${index + 1}`}
+                disabled={disabled || data.items.length <= 1}
+                onClick={() => removeItem(index)}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            </div>
+            <Field
+              label="Cifra destacada (ej. 96% o 150+)"
+              value={item.number}
+              onChange={(event) =>
+                updateItem(index, "number", event.target.value)
+              }
+              disabled={disabled}
+              errorMessage={fieldErrorFor(fieldErrors, `items.${index}.number`)}
+            />
+            <Field
+              label="Etiqueta visible"
+              value={item.label}
+              onChange={(event) =>
+                updateItem(index, "label", event.target.value)
+              }
+              disabled={disabled}
+              errorMessage={fieldErrorFor(fieldErrors, `items.${index}.label`)}
+            />
+            <SelectField
+              label="Ícono"
+              options={ALUMNI_STAT_ICON_OPTIONS}
+              value={item.iconKey}
+              onChange={(event) =>
+                updateItem(index, "iconKey", event.target.value)
+              }
+              disabled={disabled}
+            />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

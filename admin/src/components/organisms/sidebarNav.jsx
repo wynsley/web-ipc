@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FiGrid, FiLogOut } from "react-icons/fi";
 import { ROLE_LABELS, WORKSPACE_AREAS } from "../../data/workspaceAreas";
+import { groupAreasForRole } from "../../helpers/workspaceNavigation";
 import { Badge } from "../atoms/badge";
 import { Button } from "../atoms/button";
 import { Link } from "../atoms/links";
@@ -10,8 +11,9 @@ import { Brand } from "../molecules/brand";
 export function SidebarNav({ admin, busy, onLogout }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const visibleAreas = WORKSPACE_AREAS.filter((area) =>
-    area.roles.includes(admin.role),
+  const { groups, showGroupHeadings } = groupAreasForRole(
+    WORKSPACE_AREAS,
+    admin.role,
   );
 
   return (
@@ -46,28 +48,50 @@ export function SidebarNav({ admin, busy, onLogout }) {
             <FiGrid aria-hidden="true" className="shrink-0 text-[17px]" />
             <Paragraph as="span" text="Escritorio" />
           </Link>
-          {visibleAreas.map(({ slug, path, Icon, title, pending }) => (
-            <Link
-              nav
-              onClick={close}
-              key={slug}
-              to={path}
-              className="min-h-11 justify-between"
+
+          {groups.map((group) => (
+            <div
+              key={group.id}
+              className={
+                showGroupHeadings
+                  ? "mt-3 border-t border-line/70 pt-3 first-of-type:mt-2"
+                  : "flex flex-col gap-1"
+              }
             >
-              <Paragraph as="span" className="flex items-center gap-3">
-                <Icon aria-hidden="true" className="shrink-0 text-[17px]" />
-                <Paragraph as="span" text={title} />
-              </Paragraph>
-              {pending && (
-                <Paragraph
-                  as="span"
-                  size="small"
-                  weight="normal"
-                  text="En preparación"
-                  className="text-[11px] opacity-75"
-                />
+              {showGroupHeadings && (
+                <p className="mb-1.5 px-3 font-poppins text-[11px] font-semibold tracking-wider text-muted/80 uppercase">
+                  {group.navLabel}
+                </p>
               )}
-            </Link>
+              <div className="flex flex-col gap-1">
+                {group.areas.map(({ slug, path, Icon, title, pending }) => (
+                  <Link
+                    nav
+                    onClick={close}
+                    key={slug}
+                    to={path}
+                    className="min-h-11 justify-between"
+                  >
+                    <Paragraph as="span" className="flex items-center gap-3">
+                      <Icon
+                        aria-hidden="true"
+                        className="shrink-0 text-[17px]"
+                      />
+                      <Paragraph as="span" text={title} />
+                    </Paragraph>
+                    {pending && (
+                      <Paragraph
+                        as="span"
+                        size="small"
+                        weight="normal"
+                        text="En preparación"
+                        className="text-[11px] opacity-75"
+                      />
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 

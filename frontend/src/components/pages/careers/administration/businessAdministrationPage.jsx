@@ -8,6 +8,16 @@ import { CareerBenefits } from "@/components/organisms/careers/shared/careerBene
 import { administrationBenefits } from "@/data/careers/administration/administrationBenefits";
 import { CareerDocuments } from "@/components/organisms/careers/shared/careerDocuments";
 import { administrationDocuments } from "@/data/careers/administration/administrationDocuments";
+import {
+  usePublishedCareer,
+  usePublishedDocuments,
+} from "@/context/siteContent/siteContentContext";
+import {
+  applyPublishedDocuments,
+  mergeCareerBenefits,
+  mergeCareerLearning,
+  mergeCareerWorkplaces,
+} from "@/helpers/siteContentStage3";
 import { careers } from "@/data/careers";
 
 const administration = careers.find(
@@ -15,30 +25,52 @@ const administration = careers.find(
 );
 
 function AdministrationPage() {
+  const publishedCareer = usePublishedCareer("administration");
+  const publishedDocs = usePublishedDocuments();
+
+  const title = publishedCareer?.title || administration.title;
+  const coverImage = publishedCareer?.coverImageUrl || administration.img;
+  const description =
+    publishedCareer?.shortSummary || administration.hero.description;
+  const highlights = publishedCareer?.highlights?.length
+    ? publishedCareer.highlights
+    : administration.hero.highlights;
+  const learning = mergeCareerLearning(administrationLearning, publishedCareer);
+  const workplaces = mergeCareerWorkplaces(
+    administrationWorkplaces,
+    publishedCareer,
+  );
+  const benefits = mergeCareerBenefits(administrationBenefits, publishedCareer);
+  const documents = applyPublishedDocuments(
+    administrationDocuments,
+    ["administration.study_plan", "administration.curriculum"],
+    publishedDocs,
+  );
+
   return (
     <MyTemplate>
       <div className="pt-4 sm:pt-6 md:pt-0">
         <AdministrationHero
-          title={administration.title}
-          image={administration.img}
-          description={administration.hero.description}
-          highlights={administration.hero.highlights}
+          title={title}
+          image={coverImage}
+          description={description}
+          highlights={highlights}
         />
       </div>
       <CareerLearning
-        topics={administrationLearning}
-        label="Áreas de aprendizaje de Administración de Empresas"
+        topics={learning}
+        label={`Áreas de aprendizaje de ${title}`}
       />
 
-      <CareerWorkplaces workplaces={administrationWorkplaces} />
+      <CareerWorkplaces workplaces={workplaces} />
 
       <CareerBenefits
-        benefits={administrationBenefits}
+        benefits={benefits}
         imageAlt="Presentación de gestión empresarial en un entorno de trabajo"
-        image={administration.img}
+        image={coverImage}
       />
       <CareerDocuments
-        documents={administrationDocuments}
+        documents={documents}
         title="Conoce tu formación en Administración"
       />
     </MyTemplate>

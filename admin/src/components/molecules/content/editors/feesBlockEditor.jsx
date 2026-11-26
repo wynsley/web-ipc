@@ -1,0 +1,146 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Paragraph } from "../../../atoms/paragraph";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+
+export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const setField = (name) => (event) => {
+    const value = event.target.value;
+    onChange((current) => ({ ...current, [name]: value }));
+  };
+
+  const updateItem = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      items: current.items.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item,
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    if (data.items.length >= 6) return;
+    onChange((current) => ({
+      ...current,
+      items: [...current.items, { label: "", amount: 0 }],
+    }));
+  };
+
+  const removeItem = (index) => {
+    if (data.items.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      items: current.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-4 md:grid-cols-3">
+        <Field
+          label="Título en portada de Admisión"
+          value={data.sectionTitle}
+          onChange={setField("sectionTitle")}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "sectionTitle")}
+        />
+        <Field
+          label="Título en tarjeta de Inicio"
+          value={data.homeCardTitle}
+          onChange={setField("homeCardTitle")}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "homeCardTitle")}
+        />
+        <Field
+          label="Símbolo de moneda"
+          value={data.currency}
+          onChange={setField("currency")}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "currency")}
+        />
+      </div>
+
+      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <Title level="h4" text="Conceptos e importes (1 a 6)" />
+            <Paragraph
+              size="sm"
+              text="Ingresa montos enteros en soles sin decimales."
+            />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled || data.items.length >= 6}
+            onClick={addItem}
+          >
+            <FiPlus aria-hidden="true" />
+            Añadir concepto
+          </Button>
+        </div>
+
+        <div className="grid gap-3">
+          {data.items.map((item, index) => (
+            <div
+              key={index}
+              className="grid items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
+            >
+              <Field
+                label={`Concepto ${index + 1}`}
+                value={item.label}
+                onChange={(event) =>
+                  updateItem(index, "label", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `items.${index}.label`,
+                )}
+              />
+              <Field
+                label={`Monto (${data.currency || "S/"})`}
+                type="number"
+                min="0"
+                max="100000"
+                step="1"
+                value={item.amount}
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  updateItem(index, "amount", raw === "" ? "" : Number(raw));
+                }}
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `items.${index}.amount`,
+                )}
+              />
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                aria-label={`Quitar concepto ${index + 1}`}
+                disabled={disabled || data.items.length <= 1}
+                onClick={() => removeItem(index)}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Field
+        label="Nota aclaratoria al pie de la tarjeta (opcional)"
+        value={data.footnote}
+        onChange={setField("footnote")}
+        disabled={disabled}
+        placeholder="Ej. Consulta facilidades de pago y becas en secretaría."
+        errorMessage={fieldErrorFor(fieldErrors, "footnote")}
+      />
+    </div>
+  );
+}

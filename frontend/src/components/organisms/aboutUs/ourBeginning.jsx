@@ -1,16 +1,31 @@
+import {
+  FaChartLine,
+  FaGraduationCap,
+  FaLandmark,
+  FaRocket,
+} from "react-icons/fa";
 import { staggerContainer } from "@/components/animations/animation";
 import { Paragraph } from "@/components/atoms/paragraph";
 import { Title } from "@/components/atoms/titles";
 import { ScrollReveal } from "@/components/layouts/scrollReveal";
 import { Beginning } from "@/components/molecules/aboutUs/beginning";
-import { beginning } from "@/data/aboutUs/beginning";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAboutTimeline } from "@/helpers/siteContentStage2";
 import { motion as Motion } from "motion/react";
 
-function OurBeginning() {
+const TIMELINE_ICONS = {
+  landmark: FaLandmark,
+  growth: FaChartLine,
+  graduation: FaGraduationCap,
+  rocket: FaRocket,
+};
 
-  const desciption = `Desde sus inicios, el Instituto Privado Celendín se ha caracterizado por su
-            compromiso con la formación integral de sus estudiantes y con las necesidades
-            educativas y laborales de la región.`
+function OurBeginning() {
+  const { intro, milestones } = resolveAboutTimeline(
+    useSiteBlock("about.timeline"),
+    TIMELINE_ICONS,
+    FaLandmark,
+  );
 
   return (
     <section className="w-full bg-white px-6 py-10 lg:px-16  mb-10 md:mb-20">
@@ -40,7 +55,7 @@ function OurBeginning() {
           </Title>
 
           <Paragraph
-            text={desciption}
+            text={intro}
             variant="secondary"
             size="base"
             className="font-poppins max-w-2xl"
@@ -49,10 +64,10 @@ function OurBeginning() {
 
         <ol className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {
-          beginning.map((item, i) => {
-            const isLast = i === beginning.length - 1;
+          milestones.map((item, i) => {
+            const isLast = i === milestones.length - 1;
             return (
-              <ScrollReveal key={i} delay={0.3 * i} y={60}>
+              <ScrollReveal key={item.number} delay={0.3 * i} y={60}>
               <Beginning 
                 item={item}
                 isLast={isLast}

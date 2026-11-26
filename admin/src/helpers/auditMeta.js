@@ -8,6 +8,8 @@ export const AUDIT_CATEGORY_TABS = [
   { id: "image", label: "Medios" },
   { id: "audit", label: "Auditoría" },
   { id: "content", label: "Contenido" },
+  { id: "career", label: "Carreras" },
+  { id: "document", label: "Documentos" },
 ];
 
 export const AUDIT_CATEGORY_LABELS = {
@@ -19,6 +21,8 @@ export const AUDIT_CATEGORY_LABELS = {
   image: "Medios",
   audit: "Auditoría",
   content: "Contenido",
+  career: "Carreras",
+  document: "Documentos",
   other: "Otros",
 };
 
@@ -197,6 +201,60 @@ export const AUDIT_ACTION_META = {
   // Auditoría
   "audit.exported": {
     label: "Exportación CSV de auditoría",
+    severity: "warning",
+  },
+
+  // Contenido institucional
+  "content.draft_saved": {
+    label: "Borrador de contenido guardado",
+    severity: "neutral",
+  },
+  "content.draft_discarded": {
+    label: "Borrador de contenido descartado",
+    severity: "warning",
+  },
+  "content.published": {
+    label: "Bloque de contenido publicado",
+    severity: "success",
+  },
+  "content.restored": {
+    label: "Revisión de contenido restaurada",
+    severity: "warning",
+  },
+
+  // Documentos PDF oficiales
+  "document.uploaded": {
+    label: "Documento PDF subido o reemplazado",
+    severity: "institutional",
+  },
+  "document.edited": {
+    label: "Metadatos de documento PDF editados",
+    severity: "neutral",
+  },
+  "document.published": {
+    label: "Documento PDF publicado en la web",
+    severity: "success",
+  },
+  "document.unpublished": {
+    label: "Documento PDF retirado a borrador",
+    severity: "warning",
+  },
+  "document.deleted": {
+    label: "Borrador de documento PDF eliminado",
+    severity: "danger",
+  },
+
+  // Carreras
+  "career.draft_saved": {
+    label: "Borrador de carrera guardado",
+    severity: "neutral",
+  },
+  "career.published": {
+    label: "Información de carrera publicada",
+    severity: "success",
+  },
+  "career.draft_discarded": {
+    label: "Borrador de carrera descartado",
     severity: "warning",
   },
 };

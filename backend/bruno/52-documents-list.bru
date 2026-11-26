@@ -1,0 +1,13 @@
+meta {
+  name: Listar ranuras de documentos PDF (admin)
+  type: http
+  seq: 52
+}
+get {
+  url: http://127.0.0.1:3000/api/v1/admin/documents?category=all
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

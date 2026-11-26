@@ -19,8 +19,8 @@ test("auditActionInfo devuelve etiquetas en español y severidad correcta", () =
 });
 
 test("auditActionInfo maneja acciones futuras desconocidas sin fallar", () => {
-  const future = auditActionInfo("content.published", "content");
-  assert.equal(future.label, "content.published");
+  const future = auditActionInfo("content.future_action", "content");
+  assert.equal(future.label, "content.future_action");
   assert.equal(future.severity, "neutral");
   assert.equal(future.categoryLabel, "Contenido");
 });

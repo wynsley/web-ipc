@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolvePrivacyPolicy } from "@/helpers/siteContentStage2";
 import { MyTemplate } from "../templates/myTemplate";
 import { Title } from "../atoms/titles";
 import { Paragraph } from "../atoms/paragraph";
-import { privacyDraft } from "../../data/privacy";
 
 function PrivacyPage() {
+  const policy = resolvePrivacyPolicy(useSiteBlock("privacy.policy"));
+
   return (
     <MyTemplate>
       <article className="mx-auto max-w-4xl px-6 py-12 font-poppins text-black sm:py-16">
@@ -20,24 +23,28 @@ function PrivacyPage() {
           weight="bold"
           className="mt-6 font-hani"
         >
-          Política de privacidad
+          {policy.title}
         </Title>
-        <div className="my-8 border-l-4 border-blue bg-blue-dark/5 p-5">
-          <Paragraph size="base" variant="inherit" weight="bold">
-            Borrador para revisión institucional
-          </Paragraph>
-          <Paragraph
-            size="small"
-            variant="inherit"
-            className="mt-2 leading-relaxed"
-          >
-            Esta propuesta aún no es una política definitiva. El correo de
-            privacidad está pendiente de habilitación y confirmación. No
-            utilices esta versión como autorización para recoger datos.
-          </Paragraph>
-        </div>
-        <div className="space-y-8">
-          {privacyDraft.map(({ id, title, text }) => (
+        {(policy.noticeTitle || policy.noticeBody) && (
+          <div className="my-8 border-l-4 border-blue bg-blue-dark/5 p-5">
+            {policy.noticeTitle && (
+              <Paragraph size="base" variant="inherit" weight="bold">
+                {policy.noticeTitle}
+              </Paragraph>
+            )}
+            {policy.noticeBody && (
+              <Paragraph
+                size="small"
+                variant="inherit"
+                className="mt-2 leading-relaxed"
+              >
+                {policy.noticeBody}
+              </Paragraph>
+            )}
+          </div>
+        )}
+        <div className="mt-8 space-y-8">
+          {policy.sections.map(({ id, title, text }) => (
             <section key={id} aria-labelledby={`privacy-${id}`}>
               <Title
                 id={`privacy-${id}`}

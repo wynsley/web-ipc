@@ -3,14 +3,15 @@ import { AdmissionsStudyMode } from "@/components/molecules/admissions/admission
 import { AdmissionsPreparation } from "@/components/molecules/admissions/admissionsPreparation";
 import { BannerBgCurve } from "@/components/molecules/shared/curvePath";
 import { AdmissionsProcessSteps } from "@/components/molecules/admissions/admissionsProcessSteps";
-import {
-  admissionRequirements,
-  admissionSteps,
-  admissionStudy,
-  admissionProcessImages,
-} from "@/data/admissions/process";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAdmissionsProcess } from "@/helpers/siteContent";
+import { admissionProcessImages } from "@/data/admissions/process";
 
 function AdmissionsProcess() {
+  const { requirements, steps, study } = resolveAdmissionsProcess(
+    useSiteBlock("admissions.process"),
+  );
+
   return (
     <section
       aria-labelledby="admissions-process-title"
@@ -22,13 +23,13 @@ function AdmissionsProcess() {
 
           <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24">
             <AdmissionsPreparation
-              requirements={admissionRequirements}
+              requirements={requirements}
               image={admissionProcessImages.preparation}
             />
-            <AdmissionsProcessSteps items={admissionSteps} />
+            <AdmissionsProcessSteps items={steps} />
           </div>
 
-          <AdmissionsStudyMode study={admissionStudy} />
+          <AdmissionsStudyMode study={study} />
         </div>
       </div>
       <BannerBgCurve

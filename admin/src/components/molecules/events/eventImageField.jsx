@@ -1,39 +1,40 @@
-import { useId, useRef, useState } from "react";
-import { FiLink, FiMonitor } from "react-icons/fi";
-import { ImageCropEditor } from "./imageCropEditor";
-import { Field } from "../field";
-import { Button } from "../../atoms/button";
-import { Input } from "../../atoms/input";
-import { Label } from "../../atoms/label";
-import { Paragraph } from "../../atoms/paragraph";
-import { LocalImageInput } from "./localImageInput";
+import { useRef, useState } from "react";
 import { useImagePreview } from "../../../hooks/useImagePreview";
-
-const options = [
-  { value: "link", label: "URL", Icon: FiLink },
-  { value: "file", label: "Desde el equipo", Icon: FiMonitor },
-];
+import { Button } from "../../atoms/button";
+import { Paragraph } from "../../atoms/paragraph";
+import { Field } from "../field";
+import { LocalImageInput } from "../media/localImageInput";
+import { MediaLibraryBrowser } from "../media/mediaLibraryBrowser";
+import { MediaSourceTabs } from "../media/mediaSourceTabs";
+import { ImageCropEditor } from "./imageCropEditor";
 
 export function EventImageField({ value, onChange, disabled, errorMessage }) {
-  const group = useId();
   const [mode, setMode] = useState(
     value.file || value.url?.startsWith("/api/") ? "file" : "link",
   );
   const sources = useRef({
     link: { url: "", file: null },
     file: { url: "", file: null },
+    library: { url: "", file: null },
   });
   const [error, setError] = useState("");
   const preview = useImagePreview(value);
+
   function change(next) {
     setError("");
-    onChange(next);
+    onChange({ ...value, ...next });
   }
+
   function switchMode(next) {
-    sources.current[mode] = value;
+    sources.current[mode] = { url: value.url ?? "", file: value.file ?? null };
     setMode(next);
+    if (next === "library" && value.url?.startsWith("/api/v1/media/")) {
+      change({ url: value.url, file: null });
+      return;
+    }
     change(sources.current[next]);
   }
+
   return (
     <fieldset
       disabled={disabled}
@@ -42,29 +43,11 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
       <legend className="px-2 text-base font-bold text-blue-light">
         Foto del evento
       </legend>
-      <div className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-surface p-1.5">
-        {options.map(({ value: option, label, Icon }) => (
-          <Label key={option} className="relative min-w-0 cursor-pointer">
-            <Input
-              type="radio"
-              name={group}
-              value={option}
-              checked={mode === option}
-              onChange={() => switchMode(option)}
-              className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
-            />
-            <Paragraph
-              as="span"
-              className="flex h-full items-center justify-center gap-2 rounded-md border border-transparent px-2 py-3 text-sm font-bold text-muted transition-colors peer-checked:border-blue-light/30 peer-checked:bg-soft peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
-            >
-              <Icon aria-hidden="true" className="shrink-0 text-lg" />
-              {label}
-            </Paragraph>
-          </Label>
-        ))}
-      </div>
+
+      <MediaSourceTabs mode={mode} disabled={disabled} onChange={switchMode} />
+
       <div className="mt-4 grid gap-3">
-        {mode === "link" ? (
+        {mode === "link" && (
           <>
             <Field
               label="Enlace de la imagen"
@@ -85,15 +68,27 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
               className="text-muted"
             />
           </>
-        ) : (
+        )}
+
+        {mode === "file" && (
           <LocalImageInput
             file={value.file}
-            saved={Boolean(value.url)}
+            saved={Boolean(value.url?.startsWith("/api/v1/media/"))}
+            savedLabel="Imagen guardada del evento"
             disabled={disabled}
             onSelect={(file) => change({ file, url: "" })}
             onError={setError}
           />
         )}
+
+        {mode === "library" && (
+          <MediaLibraryBrowser
+            selectedUrl={value.url ?? ""}
+            disabled={disabled}
+            onSelect={(url) => change({ url, file: null })}
+          />
+        )}
+
         {(value.file || value.url) && (
           <div className="mt-1">
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -123,10 +118,12 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
             />
           </div>
         )}
+
         {preview.loading && (
           <Paragraph size="small" role="status" text="Cargando vista previa…" />
         )}
-        {(error || preview.error || (mode === "file" && errorMessage)) && (
+
+        {(error || preview.error || (mode !== "link" && errorMessage)) && (
           <Paragraph
             size="small"
             role="alert"

@@ -1,11 +1,14 @@
 import { Image } from "@/components/atoms/image";
 import { AdmissionsHeroContent } from "@/components/molecules/admissions/admissionsHeroContent";
-import { services } from "@/data/ServicesAcademic";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAdmissionsFees } from "@/helpers/siteContent";
 
 import { PriceSummaryCard } from "@/components/molecules/shared/priceSummaryCard";
 import admissionsImage from "@assets/images/admissions/admissions-classroom-teacher.webp";
 
 function AdmissionsHero({ onRegister }) {
+  const fees = resolveAdmissionsFees(useSiteBlock("admissions.fees"));
+
   return (
     <div className="bg-neutral-white pb-8 sm:pb-10">
       <section
@@ -24,8 +27,10 @@ function AdmissionsHero({ onRegister }) {
         <AdmissionsHeroContent onRegister={onRegister} />
       </section>
       <PriceSummaryCard
-        title="Inversión en tu formación"
-        items={services}
+        title={fees.sectionTitle}
+        items={fees.items}
+        currency={fees.currency}
+        footer={fees.footnote || undefined}
         className="z-10 mx-auto -mt-12 w-[92%] max-w-5xl sm:-mt-16"
       />
     </div>

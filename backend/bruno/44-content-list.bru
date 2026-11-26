@@ -1,0 +1,13 @@
+meta {
+  name: Listar bloques de contenido (admin)
+  type: http
+  seq: 44
+}
+get {
+  url: http://127.0.0.1:3000/api/v1/admin/content?section=all
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

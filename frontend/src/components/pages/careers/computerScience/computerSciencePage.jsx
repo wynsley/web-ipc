@@ -5,6 +5,16 @@ import { CareerWorkplaces } from "@/components/organisms/careers/shared/careerWo
 import { CareerBenefits } from "@/components/organisms/careers/shared/careerBenefits";
 import { CareerDocuments } from "@/components/organisms/careers/shared/careerDocuments";
 import { MyTemplate } from "@/components/templates/myTemplate";
+import {
+  usePublishedCareer,
+  usePublishedDocuments,
+} from "@/context/siteContent/siteContentContext";
+import {
+  applyPublishedDocuments,
+  mergeCareerBenefits,
+  mergeCareerLearning,
+  mergeCareerWorkplaces,
+} from "@/helpers/siteContentStage3";
 import { careers } from "@/data/careers";
 import { computerScienceHero } from "@/data/careers/computerScience/computerScienceHero";
 import {
@@ -19,13 +29,35 @@ import {
 const career = careers.find(({ href }) => href === "/career/computer-science");
 
 function ComputerSciencePage() {
+  const publishedCareer = usePublishedCareer("computer-science");
+  const publishedDocs = usePublishedDocuments();
+
+  const title = publishedCareer?.title || career.title;
+  const heroContent = publishedCareer?.coverImageUrl
+    ? { ...computerScienceHero, background: publishedCareer.coverImageUrl }
+    : computerScienceHero;
+  const learning = mergeCareerLearning(computerScienceLearning, publishedCareer);
+  const workplaces = mergeCareerWorkplaces(
+    computerScienceWorkplaces,
+    publishedCareer,
+  );
+  const benefits = mergeCareerBenefits(
+    computerScienceBenefits,
+    publishedCareer,
+  );
+  const documents = applyPublishedDocuments(
+    computerScienceDocuments,
+    ["computer_science.study_plan", "computer_science.curriculum"],
+    publishedDocs,
+  );
+
   return (
     <MyTemplate className="computer-science-page overflow-x-clip">
       <div className="pt-3.5 sm:pt-5.5 md:pt-0">
-        <ComputerScienceHero title={career.title} content={computerScienceHero} />
+        <ComputerScienceHero title={title} content={heroContent} />
       </div>
       <CareerLearning
-        topics={computerScienceLearning}
+        topics={learning}
         {...computerScienceContent.learning}
         digital
         presentation="static"
@@ -35,14 +67,14 @@ function ComputerSciencePage() {
         steps={computerScienceJourney}
         heading={computerScienceContent.journey}
       />
-      <CareerWorkplaces workplaces={computerScienceWorkplaces} digital />
+      <CareerWorkplaces workplaces={workplaces} digital />
       <CareerBenefits
-        benefits={computerScienceBenefits}
-        image={computerScienceHero.background}
+        benefits={benefits}
+        image={heroContent.background}
         {...computerScienceContent.benefits}
       />
       <CareerDocuments
-        documents={computerScienceDocuments}
+        documents={documents}
         {...computerScienceContent.documents}
       />
     </MyTemplate>

@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { Image } from "@/components/atoms/image";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveSiteContact } from "@/helpers/siteContent";
 import { Link as ExternalLink } from "../../atoms/links";
 
 function FooterBrand() {
+  const contact = resolveSiteContact(useSiteBlock("site.contact"));
   return (
     <div className="flex max-w-lg items-center justify-between gap-4 rounded-xl bg-neutral-black px-4 py-4 sm:max-w-none sm:justify-start sm:gap-6 sm:px-5 lg:gap-3 lg:px-4 xl:gap-5 xl:px-5">
       <Link
@@ -19,7 +22,7 @@ function FooterBrand() {
       </Link>
 
       <ExternalLink
-        href="https://site2.q10.com/login?ReturnUrl=%2F&aplentId=14592cc7-5820-4c56-a61c-35fdc90579ed"
+        href={contact.q10Url}
         target="_blank"
         rel="noopener noreferrer"
         variant="plain"

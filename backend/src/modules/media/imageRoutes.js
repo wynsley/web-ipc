@@ -2,11 +2,16 @@ import { Hono } from "hono";
 import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
 import { limitBody } from "../../middleware/requestBody.js";
+import { parsePageQuery } from "../../middleware/queryParams.js";
 import { AppError } from "../../middleware/errors.js";
 import { IMAGE_MAX_BYTES } from "./imageService.js";
 
 export function createImageUploadRoutes(images, auth, config, clientIp) {
   const routes = new Hono();
+  routes.get("/", noStore, adminRequest(config), authenticate(auth), async (c) => {
+    const page = parsePageQuery(c);
+    return c.json({ data: await images.list(c.get("actor"), page) });
+  });
   routes.post(
     "/",
     noStore,

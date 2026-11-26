@@ -96,6 +96,92 @@ test("Imágenes: validación, permisos, vista privada y publicación", async () 
   }
 });
 
+test("Imágenes: biblioteca paginada con usos y exclusión de eliminadas", async () => {
+  const ctx = await createJwtContext();
+  const ids = [];
+  let eventId;
+  try {
+    const session = await ctx.login();
+    const headers = {
+      Authorization: "Bearer " + session.accessToken,
+      "X-IPC-Client": "admin",
+      "X-CSRF-Token": session.csrf,
+    };
+
+    assert.equal((await ctx.app.request("/api/v1/admin/images")).status, 401);
+    assert.equal((await ctx.app.request("/api/v1/admin/images?page=0", { headers })).status, 422);
+
+    const pixels = await sharp({
+      create: { width: 24, height: 24, channels: 3, background: "green" },
+    })
+      .png()
+      .toBuffer();
+
+    const upload = async () => {
+      const body = new FormData();
+      body.append("image", new File([pixels], "lib.png", { type: "image/png" }));
+      const res = await ctx.app.request("/api/v1/admin/images", {
+        method: "POST",
+        headers,
+        body,
+      });
+      assert.equal(res.status, 201);
+      const url = (await res.json()).data.imageUrl;
+      ids.push(url.split("/").pop());
+      return url;
+    };
+
+    const usedUrl = await upload();
+    const unusedUrl = await upload();
+    const deletedUrl = await upload();
+    const deletedId = deletedUrl.split("/").pop();
+    await ctx.db.image.update({
+      where: { id: deletedId },
+      data: { deletedAt: new Date() },
+    });
+
+    const created = await ctx.app.request("/api/v1/admin/events", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Evento Biblioteca",
+        location: "IPC",
+        description: "Prueba de biblioteca",
+        startsAt: "2030-05-01T10:00:00-05:00",
+        imageUrl: usedUrl,
+      }),
+    });
+    assert.equal(created.status, 201);
+    eventId = (await created.json()).data.id;
+
+    const listRes = await ctx.app.request("/api/v1/admin/images?page=1", { headers });
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.headers.get("cache-control"), "no-store");
+    const listData = (await listRes.json()).data;
+    assert.equal(listData.page, 1);
+    assert.equal(listData.pageSize, 12);
+    assert.ok(listData.total >= 2);
+    assert.equal(
+      listData.items.some((item) => item.id === deletedId),
+      false,
+    );
+
+    const usedEntry = listData.items.find((item) => item.imageUrl === usedUrl);
+    assert.ok(usedEntry);
+    assert.equal(usedEntry.usageCount, 1);
+    assert.equal(usedEntry.isPublished, false);
+    assert.equal(usedEntry.usages[0].label, "Evento Biblioteca");
+
+    const unusedEntry = listData.items.find((item) => item.imageUrl === unusedUrl);
+    assert.ok(unusedEntry);
+    assert.equal(unusedEntry.usageCount, 0);
+  } finally {
+    if (eventId) await ctx.db.event.deleteMany({ where: { id: eventId } });
+    await ctx.db.image.deleteMany({ where: { id: { in: ids } } });
+    await ctx.db.$disconnect();
+  }
+});
+
 test("Imágenes: límite de subidas es independiente del límite de autenticación", async () => {
   const ctx = await createJwtContext();
   const ids = [];

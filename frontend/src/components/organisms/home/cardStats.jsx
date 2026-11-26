@@ -31,28 +31,18 @@ function CardStats({ stats }) {
             >
               <Icon className="size-5 sm:size-6 lg:size-8 text-blue shrink-0" />
               <div className="min-w-0">
-                {item.id === 1 ? (
-                  <Paragraph
-                    weight="bold"
-                    variant="danger"
-                    size="xlarge"
-                    text={<><AnimatedNumber value={item.value} prefix={item.prefix} />+</>}
-                  />
-                ) : item.id === 2 ? (
-                  <Paragraph
-                    size="xlarge"
-                    weight="bold"
-                    variant="danger"
-                    text={<AnimatedNumber value={item.value} prefix={item.prefix} />}
-                  />
-                ) : (
-                  <Paragraph
-                    size="xlarge"
-                    weight="bold"
-                    variant="danger"
-                    text={<><AnimatedNumber value={item.value} prefix={item.prefix} />+</>}
-                  />
-                )}
+                <Paragraph
+                  weight="bold"
+                  variant="danger"
+                  size="xlarge"
+                  text={
+                    <AnimatedNumber
+                      value={item.value}
+                      prefix={item.prefix}
+                      suffix={item.suffix}
+                    />
+                  }
+                />
                 <small className="text-[10px] sm:text-xs lg:text-sm text-gray-500 block">
                   {item.description}
                 </small>

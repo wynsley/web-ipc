@@ -1,0 +1,13 @@
+meta {
+  name: Historial de revisiones de contenido
+  type: http
+  seq: 48
+}
+get {
+  url: http://127.0.0.1:3000/api/v1/admin/content/admissions.fees/revisions?page=1
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

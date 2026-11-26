@@ -1,12 +1,18 @@
+import { FaGraduationCap } from "react-icons/fa"
+import { MdSchool, MdTipsAndUpdates } from "react-icons/md"
 import { AnimatedNumber } from "@/components/atoms/animateNumber"
 import { ScrollReveal } from "@/components/layouts/scrollReveal"
-import { stats } from "@/data/home/statsCards"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext"
+import { resolveHomeStats } from "@/helpers/siteContent"
 
 // Entran después de que termina la secuencia del visual del hero.
 const BASE_DELAY = 1.3
 const STEP = 0.15
+const STAT_ICONS = [FaGraduationCap, MdSchool, MdTipsAndUpdates]
 
 function StudentLifeStats() {
+  const stats = resolveHomeStats(useSiteBlock("home.stats"), STAT_ICONS)
+
   return (
     <div className="relative z-30 mt-0 px-6 pb-10 sm:pb-14">
       <ul
@@ -16,8 +22,7 @@ function StudentLifeStats() {
         {stats.map((stat, i) => {
           const Icon = stat.icon
           const isHighlighted = stat.position === "middle"
-          // Las carreras (id 2) van sin "+"; el resto sí.
-          const prefix = stat.id === 2 ? "" : "+"
+          const prefix = stat.prefix ?? ""
 
           return (
             <li key={stat.id} className="flex">

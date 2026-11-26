@@ -1,5 +1,12 @@
+import { createAdminClient } from "./adminClient";
 import { authenticated } from "./postAuthenticatedAuth";
 import { sendApiRequest } from "./authRequest";
+
+const mediaRequest = createAdminClient("admin/images");
+
+export function listImages(page = 1) {
+  return mediaRequest(`?page=${encodeURIComponent(page)}`);
+}
 
 export function uploadImage(file) {
   return authenticated((session) => {

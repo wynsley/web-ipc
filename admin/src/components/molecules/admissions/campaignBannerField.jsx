@@ -3,8 +3,13 @@ import { useImagePreview } from "../../../hooks/useImagePreview";
 import { Button } from "../../atoms/button";
 import { Label } from "../../atoms/label";
 import { Paragraph } from "../../atoms/paragraph";
-import { LocalImageInput } from "../events/localImageInput";
 import { Field } from "../field";
+import { LocalImageInput } from "../media/localImageInput";
+import { MediaLibraryBrowser } from "../media/mediaLibraryBrowser";
+import { MediaSourceTabs } from "../media/mediaSourceTabs";
+
+const TAB_TO_MODE = { file: "upload", library: "library", link: "url" };
+const MODE_TO_TAB = { upload: "file", library: "library", url: "link" };
 
 export function CampaignBannerField({
   mode,
@@ -16,59 +21,44 @@ export function CampaignBannerField({
   errorMessage,
   onModeChange,
   onFileSelect,
+  onLibrarySelect,
   onUrlChange,
   onAltChange,
   onClear,
   onError,
 }) {
+  const isLocal = mode === "upload" || mode === "library";
   const preview = useImagePreview({
     file: mode === "upload" ? file : null,
-    url: mode === "upload" ? savedUrl : url,
+    url: isLocal ? savedUrl : url,
   });
 
   const hasImage = Boolean(
-    mode === "upload" ? file || savedUrl : url?.trim(),
+    mode === "upload"
+      ? file || savedUrl
+      : mode === "library"
+        ? savedUrl
+        : url?.trim(),
   );
 
   return (
     <fieldset className="space-y-3 rounded-xl border border-line bg-surface/55 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <Label as="legend" text="Afiche o banner diseñado (opcional)" />
-          <Paragraph
-            size="sm"
-            text="Se mostrará completo y sin recortes junto a la información de la convocatoria."
-            className="mt-0.5 text-xs"
-          />
-        </div>
-        <div
-          role="group"
-          aria-label="Origen del afiche"
-          className="inline-flex rounded-lg border border-line bg-card p-1"
-        >
-          {[
-            { id: "upload", label: "Desde el equipo" },
-            { id: "url", label: "URL HTTPS" },
-          ].map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              disabled={disabled}
-              aria-pressed={mode === option.id}
-              onClick={() => onModeChange(option.id)}
-              className={`min-h-9 cursor-pointer rounded-md px-3 py-1 font-poppins text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none ${
-                mode === option.id
-                  ? "bg-blue text-white"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+      <div>
+        <Label as="legend" text="Afiche o banner diseñado (opcional)" />
+        <Paragraph
+          size="sm"
+          text="Se mostrará completo y sin recortes junto a la información de la convocatoria."
+          className="mt-0.5 text-xs"
+        />
       </div>
 
-      {mode === "upload" ? (
+      <MediaSourceTabs
+        mode={MODE_TO_TAB[mode] || "file"}
+        disabled={disabled}
+        onChange={(tab) => onModeChange(TAB_TO_MODE[tab] || "upload")}
+      />
+
+      {mode === "upload" && (
         <LocalImageInput
           file={file}
           saved={Boolean(savedUrl)}
@@ -77,7 +67,17 @@ export function CampaignBannerField({
           onSelect={onFileSelect}
           onError={onError}
         />
-      ) : (
+      )}
+
+      {mode === "library" && (
+        <MediaLibraryBrowser
+          selectedUrl={savedUrl}
+          disabled={disabled}
+          onSelect={onLibrarySelect}
+        />
+      )}
+
+      {mode === "url" && (
         <Field
           label="Enlace del afiche (HTTPS)"
           type="url"
@@ -89,7 +89,7 @@ export function CampaignBannerField({
         />
       )}
 
-      {mode === "upload" && errorMessage && (
+      {isLocal && errorMessage && (
         <Paragraph size="sm" variant="danger" text={errorMessage} />
       )}
 

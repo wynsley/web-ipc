@@ -18,6 +18,7 @@ export async function createJwtContext() {
   const db = createDatabase(url.href);
   const config = {
     mediaDirectory: "/tmp/ipc-test-media",
+    documentDirectory: "/tmp/ipc-test-documents",
     origin: "http://localhost:3000",
     production: false,
     jwtSecret: randomBytes(32).toString("hex"),

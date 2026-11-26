@@ -1,0 +1,143 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { InlineImagePicker } from "../../media/inlineImagePicker";
+import { TextareaField } from "../../textareaField";
+
+export function GraduatesBlockEditor({
+  data,
+  onChange,
+  fieldErrors,
+  disabled,
+}) {
+  const updateItem = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      items: current.items.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item,
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    if (data.items.length >= 20) return;
+    onChange((current) => ({
+      ...current,
+      items: [
+        ...current.items,
+        { name: "", description: "", year: "2024", photoUrl: "" },
+      ],
+    }));
+  };
+
+  const removeItem = (index) => {
+    if (data.items.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      items: current.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-6">
+      <TextareaField
+        label="Descripción introductoria de Egresados destacados"
+        rows={2}
+        value={data.intro}
+        onChange={(event) =>
+          onChange((current) => ({ ...current, intro: event.target.value }))
+        }
+        disabled={disabled}
+        errorMessage={fieldErrorFor(fieldErrors, "intro")}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Title level="h4" text="Perfiles destacados (1 a 20)" />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || data.items.length >= 20}
+          onClick={addItem}
+        >
+          <FiPlus aria-hidden="true" />
+          Añadir egresado
+        </Button>
+      </div>
+
+      <div className="grid gap-4">
+        {data.items.map((item, index) => (
+          <section
+            key={index}
+            className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Title level="h5" text={item.name || `Egresado ${index + 1}`} />
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                aria-label={`Quitar egresado ${index + 1}`}
+                disabled={disabled || data.items.length <= 1}
+                onClick={() => removeItem(index)}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            </div>
+
+            <InlineImagePicker
+              label="Foto del egresado"
+              value={item.photoUrl || ""}
+              alt={item.name}
+              disabled={disabled}
+              errorMessage={fieldErrorFor(
+                fieldErrors,
+                `items.${index}.photoUrl`,
+              )}
+              onChange={(photoUrl) => updateItem(index, "photoUrl", photoUrl)}
+            />
+
+            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+              <Field
+                label="Nombre completo"
+                value={item.name}
+                onChange={(event) =>
+                  updateItem(index, "name", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(fieldErrors, `items.${index}.name`)}
+              />
+              <Field
+                label="Año de promoción"
+                value={item.year}
+                maxLength={4}
+                placeholder="2023"
+                onChange={(event) =>
+                  updateItem(index, "year", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(fieldErrors, `items.${index}.year`)}
+              />
+            </div>
+
+            <TextareaField
+              label="Cargo o reseña laboral"
+              rows={2}
+              value={item.description}
+              onChange={(event) =>
+                updateItem(index, "description", event.target.value)
+              }
+              disabled={disabled}
+              errorMessage={fieldErrorFor(
+                fieldErrors,
+                `items.${index}.description`,
+              )}
+            />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

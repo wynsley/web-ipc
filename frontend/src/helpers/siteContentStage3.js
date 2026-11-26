@@ -1,0 +1,89 @@
+export function applyPublishedDocuments(baseDocs, slotKeys, publishedDocs) {
+  return baseDocs.map((doc, index) => {
+    const slotKey = slotKeys[index];
+    const official = slotKey ? publishedDocs?.[slotKey] : null;
+    if (!official) return doc;
+    return {
+      ...doc,
+      title: official.title || doc.title,
+      description: official.description || doc.description,
+      pdfUrl: official.fileUrl,
+      fileName: official.fileName,
+      isReference: false,
+    };
+  });
+}
+
+const TITULATION_SLOTS = [
+  "alumni.requirements",
+  "alumni.processes",
+  "alumni.schedule",
+];
+
+export function applyPublishedTitulation(baseSteps, publishedDocs) {
+  return baseSteps.map((step, index) => {
+    const official = publishedDocs?.[TITULATION_SLOTS[index]];
+    if (!official) return step;
+    return {
+      ...step,
+      title: official.title || step.title,
+      description: official.description || step.description,
+      pdfUrl: official.fileUrl,
+    };
+  });
+}
+
+export function mergeCareerLearning(baseTopics, publishedCareer) {
+  const areas = publishedCareer?.learningAreas;
+  if (!Array.isArray(areas) || !areas.length) return baseTopics;
+  return areas.map((area, index) => {
+    const base = baseTopics[index % baseTopics.length] ?? {};
+    return {
+      ...base,
+      number: String(index + 1).padStart(2, "0"),
+      title: area.title,
+      description: area.description,
+    };
+  });
+}
+
+export function mergeCareerWorkplaces(baseWorkplaces, publishedCareer) {
+  const places = publishedCareer?.workplaces;
+  if (!Array.isArray(places) || !places.length) return baseWorkplaces;
+  return places.map((title, index) => {
+    const base = baseWorkplaces[index % baseWorkplaces.length] ?? {};
+    return {
+      ...base,
+      title,
+    };
+  });
+}
+
+export function mergeCareerBenefits(baseBenefits, publishedCareer) {
+  const items = publishedCareer?.benefits;
+  if (!Array.isArray(items) || !items.length) return baseBenefits;
+  return items.map((item) => ({
+    title: item.title,
+    description: item.description,
+  }));
+}
+
+export function buildAccountingCurriculumYears(baseYears, publishedCareer) {
+  const cycles = publishedCareer?.curriculumCycles;
+  if (!Array.isArray(cycles) || !cycles.length) return baseYears;
+  const normalized = cycles.map((cycle) => ({
+    title: cycle.title,
+    items: Array.isArray(cycle.courses) ? cycle.courses : [],
+  }));
+  const yearNames = ["Primer año", "Segundo año", "Tercer año", "Cuarto año"];
+  const years = [];
+  for (let i = 0; i < normalized.length; i += 2) {
+    const yearIndex = Math.floor(i / 2);
+    years.push({
+      title: yearNames[yearIndex] || `Año ${yearIndex + 1}`,
+      number: yearIndex + 1,
+      cycles: normalized.slice(i, i + 2),
+    });
+  }
+  return years;
+}

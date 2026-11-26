@@ -6,10 +6,12 @@ import { Button } from "../../atoms/button"
 import { ScrollReveal } from "../../layouts/scrollReveal"
 import { FaCheck } from "react-icons/fa"
 import { IoIosArrowRoundForward } from "react-icons/io"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAdmissionsFees } from "@/helpers/siteContent";
 import { careers } from "../../../data/careers"
-import { services } from "../../../data/ServicesAcademic"
 
 function HomeAdmissions({toggleModal}) {
+  const fees = resolveAdmissionsFees(useSiteBlock("admissions.fees"));
 
 
   return (
@@ -110,20 +112,20 @@ function HomeAdmissions({toggleModal}) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
             <div className="bg-neutral-white p-4 shadow-md border border-blue/30">
               <Title
-                text='Nuestras Servicios'
+                text={fees.homeCardTitle}
                 level="h4"
                 weight="bold"
                 className="font-hani"
               />
               <ul className="flex flex-col gap-1">
                 {
-                  services.map((service, s) =>{
+                  fees.items.map((service, s) =>{
                     return (
                       <li
                         key={s}
                         className="text-sm md:text-md text-neutral-dark flex items-center justify-between"
                       >
-                        <span>{service.text}:</span> <span className="text-[1em] md:text-[1.2em] text-blue font-poppins font-bold">S/{service.value}</span>
+                        <span>{service.text}:</span> <span className="text-[1em] md:text-[1.2em] text-blue font-poppins font-bold">{fees.currency}{service.value}</span>
                       </li>
                     )
                   })
