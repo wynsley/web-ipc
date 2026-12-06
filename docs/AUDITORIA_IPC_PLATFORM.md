@@ -343,7 +343,8 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 ## 3. Checklist: ¿Qué falta para terminar la web?
 
 ### Bloque 1 — Correcciones técnicas obligatorias en código
-- [ ] Habilitar `NODE_ENV=production` en `backend/src/config/env.js` con validación `https://`, cookies `Secure: true`, `HOST` configurable e IP real tras proxy confiable (`C-01`, `C-02`).
+- [x] Habilitar `NODE_ENV=production` en `backend/src/config/env.js` con validación `https://` y cookies `Secure: true` (`C-01`, corregido el 6 de diciembre de 2026).
+- [ ] `HOST` configurable e IP real tras proxy confiable (`C-02`).
 - [ ] Hacer opcional `SHADOW_DATABASE_URL` en `backend/prisma.config.js` y añadir el script `prisma migrate deploy` (`C-04`).
 - [ ] Separar portada en borrador y portada publicada en el módulo `careers` y en `imageRepository` / `imageMaintenanceRepository` (`C-03`).
 - [ ] Corregir `jsonBody({ maxBytes: ... })` en `contentRoutes.js` y `careerRoutes.js` (`A-01`).

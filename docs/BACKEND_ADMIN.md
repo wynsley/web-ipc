@@ -1,5 +1,12 @@
 # Backend y administración: punto de entrada
 
+## Arranque en producción habilitado (C-01) — 6 de diciembre de 2026
+
+- Retirado el candado de `backend/src/config/env.js` que impedía iniciar con `NODE_ENV=production`. `production` ahora se deriva de `NODE_ENV` (antes estaba fijo en `false`) y la validación quedó en la función pura `parseConfig(source)`, que `loadConfig()` invoca tras leer `.env`.
+- Con `NODE_ENV=production`, `ADMIN_ORIGIN` debe usar `https://` (el valor por defecto `http://localhost:5174` se rechaza). Las cookies `ipc_refresh` e `ipc_session` se emiten y borran con `Secure` en producción vía `authCookies.js`.
+- Nueva suite `backend/tests/config.test.js` (6 pruebas) incluida en `pnpm test`. Verificado: 81/81 pruebas de backend con PostgreSQL real y `pnpm lint` sin errores.
+- Sigue pendiente para desplegar: IP real tras proxy, `HOST` configurable y límites de tasa (`C-02`), migraciones en producción (`C-04`) y la recuperación operativa.
+
 ## Contenido Etapa 3: Documentos PDF oficiales (`documents/`) y Carreras (`careers/`) — 19 de noviembre de 2026
 
 - **Esquema y migración (`17` en total)**: creada y aplicada `20261119195332_add_documents_and_careers` (`documents` y `careers`), eliminando los últimos `.gitkeep` de `backend/src/modules/`.

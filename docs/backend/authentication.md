@@ -54,7 +54,7 @@ El panel mantiene el JWT en memoria y lo envía en la cabecera Authorization con
 
 El refresh usa 32 bytes aleatorios en base64url, no JWT. Prisma conserva únicamente su SHA-256 en refresh_tokens. Cada fila pertenece a una Session; se retienen filas consumidas con usedAt para detectar reutilización.
 
-La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Secure depende de configuración de producción, aún bloqueada; desarrollo usa HTTP local. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
+La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Con `NODE_ENV=production` se emite con Secure y `ADMIN_ORIGIN` debe ser `https://`; desarrollo y pruebas usan HTTP local sin Secure. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
 
 Rotación transaccional:
 1. Localizar el hash y bloquear la fila de la familia con FOR UPDATE.

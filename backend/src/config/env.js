@@ -8,6 +8,10 @@ export function loadConfig() {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+  return parseConfig(process.env);
+}
+
+export function parseConfig(source) {
   const result = z
     .object({
       NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -21,7 +25,7 @@ export function loadConfig() {
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
       ADMIN_ORIGIN: z.string().url().default("http://localhost:5174"),
     })
-    .safeParse(process.env);
+    .safeParse(source);
   if (!result.success)
     throw new Error(
       "Configuración inválida; revisa DATABASE_URL, JWT_SECRET, MFA_ENCRYPTION_KEY, PORT y ADMIN_ORIGIN.",
@@ -37,11 +41,10 @@ export function loadConfig() {
   if (origin.origin !== env.ADMIN_ORIGIN || !["http:", "https:"].includes(origin.protocol)) {
     throw new Error("ADMIN_ORIGIN debe ser un origen HTTP(S) sin ruta ni barra final.");
   }
-  // El despliegue requiere revisar HTTPS, cookies y recuperación operativa.
-  if (env.NODE_ENV === "production") {
-    throw new Error(
-      "Autenticación en desarrollo: revisar despliegue seguro antes de habilitar producción.",
-    );
+  const production = env.NODE_ENV === "production";
+  // En producción las cookies de sesión son Secure, por lo que el panel debe servirse por HTTPS.
+  if (production && origin.protocol !== "https:") {
+    throw new Error("En producción ADMIN_ORIGIN debe usar https://.");
   }
   return {
     mediaDirectory: env.MEDIA_DIRECTORY,
@@ -51,7 +54,7 @@ export function loadConfig() {
     databaseUrl: env.DATABASE_URL,
     port: env.PORT,
     origin: env.ADMIN_ORIGIN,
-    production: false,
+    production,
     jwtSecret: env.JWT_SECRET,
     mfaEncryptionKey: env.MFA_ENCRYPTION_KEY,
   };
