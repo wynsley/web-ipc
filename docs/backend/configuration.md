@@ -17,7 +17,7 @@ src/config/env.js carga backend/.env con la API nativa de Node y valida mediante
 | --- | --- | --- |
 | JWT_SECRET | 64 caracteres hexadecimales, obligatoria, secreta | 32 bytes aleatorios para firma HS256 y derivación separada de CSRF; generar con pnpm auth:key |
 | DATABASE_URL | URL PostgreSQL, obligatoria, secreta | Conexión del servidor y Prisma |
-| SHADOW_DATABASE_URL | URL PostgreSQL, necesaria para migrate dev, secreta | Base auxiliar de migraciones; nunca la principal |
+| SHADOW_DATABASE_URL | URL PostgreSQL, opcional; solo la usa migrate dev, secreta | Base auxiliar de migraciones; nunca la principal. No hace falta en producción ni CI |
 | NODE_ENV | development por defecto; test y production permitidos | production activa cookies Secure y exige ADMIN_ORIGIN https:// |
 | ADMIN_ORIGIN | Origen HTTP(S), por defecto http://localhost:5174; solo https:// en producción | Validación exacta de Origin; sin ruta ni barra final |
 | PORT | Entero 1–65535, por defecto 3000 | Puerto de Hono |
