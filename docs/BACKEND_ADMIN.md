@@ -1,11 +1,12 @@
 # Backend y administración: punto de entrada
 
-## Arranque en producción habilitado (C-01 y C-02) — 6 de diciembre de 2026
+## Correcciones críticas de la auditoría (C-01, C-02 y C-03) — 6 de diciembre de 2026
 
 - Retirado el candado de `backend/src/config/env.js` que impedía iniciar con `NODE_ENV=production`. `production` ahora se deriva de `NODE_ENV` (antes estaba fijo en `false`) y la validación quedó en la función pura `parseConfig(source)`, que `loadConfig()` invoca tras leer `.env`.
 - Con `NODE_ENV=production`, `ADMIN_ORIGIN` debe usar `https://` (el valor por defecto `http://localhost:5174` se rechaza). Las cookies `ipc_refresh` e `ipc_session` se emiten y borran con `Secure` en producción vía `authCookies.js`.
 - Nueva suite `backend/tests/config.test.js` (6 pruebas) incluida en `pnpm test`. Verificado: 81/81 pruebas de backend con PostgreSQL real y `pnpm lint` sin errores.
 - **C-02 (mismo día):** nuevas variables `HOST` (por defecto `127.0.0.1`) y `TRUST_PROXY` (IP o CIDR separados por comas, vacío por defecto). `backend/src/infrastructure/http/clientIp.js` toma la IP real de `X-Forwarded-For` (de derecha a izquierda, saltando proxies confiables) o `X-Real-IP` **solo** cuando el socket proviene de un proxy listado; en cualquier otro caso usa la IP del socket. `global-auth` sube de 200 a 1000 por 15 min y queda solo para endpoints públicos (`/login`, `/mfa/verify`, `/activate`, `/recovery/complete`); las operaciones con sesión (`/register`, `/activation/reissue`, `/password/change`, `/recovery/*`, desactivación) usan el cupo por cuenta `admin-ops:<id>` (60 por 15 min) y ya no consumen `ip:` ni `global-auth`. Nuevas suites `tests/clientIp.test.js` y casos en `config.test.js`/`auth.test.js`: 90/90 en backend.
+- **C-03 (mismo día):** migración `20261206170000_add_career_published_cover` añade `careers.publishedCoverImageUrl` (rellenada desde `publishedData.coverImageUrl` en carreras publicadas). `coverImageUrl` queda como portada del borrador; `publish` copia la portada a `publishedCoverImageUrl`. `imageRepository.isPublished()` solo considera pública la portada publicada, la biblioteca marca ambas como uso de la carrera y `imageMaintenanceRepository.claim()` protege las dos. Guardar un borrador con otra foto ya no rompe la portada en vivo ni expone la del borrador. 18 migraciones; 90/90 en backend.
 - Sigue pendiente para desplegar: migraciones en producción (`C-04`) y la recuperación operativa.
 
 ## Contenido Etapa 3: Documentos PDF oficiales (`documents/`) y Carreras (`careers/`) — 19 de noviembre de 2026

@@ -48,7 +48,7 @@ Contratos vigentes de la **Etapa 3** de contenido institucional: gestión de arc
 - `POST /api/v1/admin/careers/:slug/publish`: publica directamente (con `data` opcional o borrador vigente) y reclama la portada local; auditoría `career.published`.
 - `POST /api/v1/admin/careers/:slug/discard-draft`: revierte el borrador a la versión publicada (o base); auditoría `career.draft_discarded`.
 
-Las portadas locales de carreras están protegidas en `imageRepository.js` (visibles públicamente solo si la carrera está publicada y listadas en Biblioteca) y en `imageMaintenanceRepository.js` (protegidas frente a la limpieza automática).
+Las portadas locales de carreras usan dos columnas: `coverImageUrl` (borrador) y `publishedCoverImageUrl` (la que ve la web, fijada al publicar). En `imageRepository.js` solo la portada publicada es pública; la del borrador sigue privada hasta publicar. Ambas aparecen en Biblioteca y `imageMaintenanceRepository.js` protege las dos frente a la limpieza automática.
 
 ## Bruno y pruebas
 

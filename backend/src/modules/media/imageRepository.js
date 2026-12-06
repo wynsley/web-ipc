@@ -61,8 +61,15 @@ export function createImageRepository(db) {
           select: { key: true, draftMediaIds: true, publishedMediaIds: true },
         }),
         db.career.findMany({
-          where: { coverImageUrl: { in: urls } },
-          select: { title: true, coverImageUrl: true, published: true },
+          where: {
+            OR: [{ coverImageUrl: { in: urls } }, { publishedCoverImageUrl: { in: urls } }],
+          },
+          select: {
+            title: true,
+            coverImageUrl: true,
+            publishedCoverImageUrl: true,
+            published: true,
+          },
         }),
       ]);
 
@@ -98,11 +105,16 @@ export function createImageRepository(db) {
       }
 
       for (const career of careers) {
-        const id = career.coverImageUrl?.split("/").pop();
-        const entry = usageMap.get(id);
-        if (!entry) continue;
-        if (career.published) entry.isPublished = true;
-        entry.usages.push({ type: "career", label: career.title });
+        const draftId = career.coverImageUrl?.split("/").pop();
+        const publishedId = career.published
+          ? career.publishedCoverImageUrl?.split("/").pop()
+          : undefined;
+        for (const id of new Set([draftId, publishedId])) {
+          const entry = usageMap.get(id);
+          if (!entry) continue;
+          if (id === publishedId) entry.isPublished = true;
+          entry.usages.push({ type: "career", label: career.title });
+        }
       }
 
       return {
@@ -140,7 +152,7 @@ export function createImageRepository(db) {
           select: { id: true },
         }),
         db.career.findFirst({
-          where: { coverImageUrl: mediaUrl, published: true },
+          where: { publishedCoverImageUrl: mediaUrl, published: true },
           select: { id: true },
         }),
       ]);
