@@ -77,3 +77,17 @@ test("fuera de producción la cookie de refresco no exige Secure", async () => {
   const [refresh] = await cookies(cookieApp(false), "/login");
   assert.doesNotMatch(refresh, /; Secure/);
 });
+
+test("HOST por defecto es 127.0.0.1 y admite 0.0.0.0, IPv6 y localhost", () => {
+  assert.equal(parseConfig(base).host, "127.0.0.1");
+  assert.equal(parseConfig({ ...base, HOST: "0.0.0.0" }).host, "0.0.0.0");
+  assert.equal(parseConfig({ ...base, HOST: "[::]" }).host, "::");
+  assert.equal(parseConfig({ ...base, HOST: "localhost" }).host, "localhost");
+  assert.throws(() => parseConfig({ ...base, HOST: "backend.example" }), /HOST/);
+});
+
+test("TRUST_PROXY vacío no confía en nadie y valores inválidos impiden arrancar", () => {
+  assert.equal(parseConfig(base).trustedProxies.size, 0);
+  assert.equal(parseConfig({ ...base, TRUST_PROXY: "127.0.0.1,::1" }).trustedProxies.size, 2);
+  assert.throws(() => parseConfig({ ...base, TRUST_PROXY: "nginx" }), /TRUST_PROXY/);
+});

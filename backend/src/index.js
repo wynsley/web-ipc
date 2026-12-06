@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { loadConfig } from "./config/env.js";
+import { createClientIpResolver } from "./infrastructure/http/clientIp.js";
 import { createDatabase } from "./infrastructure/database/prisma.js";
 import { createApp } from "./app.js";
 
@@ -14,13 +15,14 @@ import { createAdmissionCampaignMaintenanceService } from "./modules/admissions/
 import { startAdmissionCampaignAutoFinish } from "./jobs/admissionCampaignAutoFinish.js";
 
 const config = loadConfig();
+const resolveClientIp = createClientIpResolver(config.trustedProxies);
 const db = createDatabase(config.databaseUrl);
 await db.$connect();
 const app = await createApp({
   db,
   config,
-  // No confiar en X-Forwarded-For enviado por clientes. Revisar proxy antes del despliegue.
-  clientIp: (c) => getConnInfo(c).remote.address ?? "unknown",
+  // X-Forwarded-For / X-Real-IP solo se aceptan si la conexión viene de TRUST_PROXY.
+  clientIp: (c) => resolveClientIp(getConnInfo(c).remote.address, (name) => c.req.header(name)),
 });
 const stopCleanup = startImageCleanup(
   createImageMaintenanceService(
@@ -38,10 +40,10 @@ const stopCampaignAutoFinish = startAdmissionCampaignAutoFinish(
 const server = serve(
   {
     fetch: app.fetch,
-    hostname: "127.0.0.1",
+    hostname: config.host,
     port: config.port,
   },
-  () => console.log(`Backend disponible en http://127.0.0.1:${config.port}`),
+  (info) => console.log(`Backend disponible en ${info.address}:${info.port}`),
 );
 
 for (const signal of ["SIGINT", "SIGTERM"]) {

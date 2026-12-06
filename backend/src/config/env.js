@@ -1,6 +1,8 @@
+import { isIP } from "node:net";
 import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { parseTrustedProxies } from "../infrastructure/http/clientIp.js";
 
 export function loadConfig() {
   try {
@@ -23,6 +25,8 @@ export function parseConfig(source) {
       MEDIA_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(7),
       INQUIRY_ARCHIVE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+      HOST: z.string().trim().min(1).default("127.0.0.1"),
+      TRUST_PROXY: z.string().default(""),
       ADMIN_ORIGIN: z.string().url().default("http://localhost:5174"),
     })
     .safeParse(source);
@@ -41,6 +45,12 @@ export function parseConfig(source) {
   if (origin.origin !== env.ADMIN_ORIGIN || !["http:", "https:"].includes(origin.protocol)) {
     throw new Error("ADMIN_ORIGIN debe ser un origen HTTP(S) sin ruta ni barra final.");
   }
+  if (!isIP(env.HOST.replace(/^\[|\]$/g, "")) && env.HOST !== "localhost") {
+    throw new Error(
+      "HOST debe ser una dirección IP (por ejemplo 127.0.0.1 o 0.0.0.0) o localhost.",
+    );
+  }
+  const trustedProxies = parseTrustedProxies(env.TRUST_PROXY);
   const production = env.NODE_ENV === "production";
   // En producción las cookies de sesión son Secure, por lo que el panel debe servirse por HTTPS.
   if (production && origin.protocol !== "https:") {
@@ -53,6 +63,8 @@ export function parseConfig(source) {
     inquiryArchiveDays: env.INQUIRY_ARCHIVE_DAYS,
     databaseUrl: env.DATABASE_URL,
     port: env.PORT,
+    host: env.HOST.replace(/^\[|\]$/g, ""),
+    trustedProxies,
     origin: env.ADMIN_ORIGIN,
     production,
     jwtSecret: env.JWT_SECRET,
