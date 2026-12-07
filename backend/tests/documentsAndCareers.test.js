@@ -4,6 +4,7 @@ import { test } from "node:test";
 import sharp from "sharp";
 import { createJwtContext } from "./helpers/jwtContext.js";
 import { finishTestLogin } from "./helpers/mfaLogin.js";
+import { createImageMaintenanceRepository } from "../src/modules/media/imageMaintenanceRepository.js";
 
 const SAMPLE_PDF = Buffer.from(
   "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<<>>\n%%EOF\n",
@@ -237,25 +238,29 @@ test("Carreras: catálogo de 4 carreras, permisos solo admin, borrador/publicaci
     const adminDefault = listData.items.find((c) => c.slug === slug).defaultData;
 
     // Subir foto de portada para la carrera
-    const pixels = await sharp({
-      create: { width: 32, height: 32, channels: 3, background: "blue" },
-    })
-      .png()
-      .toBuffer();
-    const form = new FormData();
-    form.append("image", new File([pixels], "portada.png", { type: "image/png" }));
-    const upImg = await ctx.app.request("/api/v1/admin/images", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + adminSession.accessToken,
-        "X-IPC-Client": "admin",
-        "X-CSRF-Token": adminSession.csrf,
-      },
-      body: form,
-    });
-    assert.equal(upImg.status, 201);
-    const coverImageUrl = (await upImg.json()).data.imageUrl;
-    imageIds.push(coverImageUrl.split("/").pop());
+    const uploadCover = async (background) => {
+      const pixels = await sharp({
+        create: { width: 32, height: 32, channels: 3, background },
+      })
+        .png()
+        .toBuffer();
+      const form = new FormData();
+      form.append("image", new File([pixels], "portada.png", { type: "image/png" }));
+      const upImg = await ctx.app.request("/api/v1/admin/images", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + adminSession.accessToken,
+          "X-IPC-Client": "admin",
+          "X-CSRF-Token": adminSession.csrf,
+        },
+        body: form,
+      });
+      assert.equal(upImg.status, 201);
+      const url = (await upImg.json()).data.imageUrl;
+      imageIds.push(url.split("/").pop());
+      return url;
+    };
+    const coverImageUrl = await uploadCover("blue");
 
     // Guardar borrador -> carrera no pública y portada sigue privada (404)
     const draftPayload = {
@@ -296,16 +301,32 @@ test("Carreras: catálogo de 4 carreras, permisos solo admin, borrador/publicaci
     );
     assert.equal((await ctx.app.request(coverImageUrl)).status, 200);
 
-    // Nuevo borrador + descartar borrador vuelve a lo publicado
+    // Borrador con otra portada: la publicada sigue visible y la del borrador privada (C-03)
+    const draftCoverUrl = await uploadCover("red");
     const draft2 = (
       await (
         await api(adminSession, `/${slug}`, "PATCH", {
           version: publishedCareer.version,
-          data: { ...draftPayload, duration: "4 años (borrador)" },
+          data: { ...draftPayload, coverImageUrl: draftCoverUrl, duration: "4 años (borrador)" },
         })
       ).json()
     ).data;
     assert.equal(draft2.hasDraftChanges, true);
+    assert.equal((await ctx.app.request(coverImageUrl)).status, 200);
+    assert.equal((await ctx.app.request(draftCoverUrl)).status, 404);
+    const stillPublic = (await (await ctx.app.request(`/api/v1/careers/${slug}`)).json()).data;
+    assert.equal(stillPublic.data.coverImageUrl, coverImageUrl);
+
+    // La limpieza no reclama ni la portada publicada ni la del borrador
+    const maintenance = createImageMaintenanceRepository(ctx.db);
+    const farFuture = new Date(Date.now() + 365 * 24 * 60 * 60_000);
+    for (const url of [coverImageUrl, draftCoverUrl]) {
+      const id = url.split("/").pop();
+      assert.equal(await maintenance.claim(id, new Date(), farFuture), null);
+      const image = await ctx.db.image.findUnique({ where: { id } });
+      assert.equal(image.orphanedAt, null);
+      assert.equal(image.deletedAt, null);
+    }
 
     const discarded = (
       await (
@@ -314,6 +335,8 @@ test("Carreras: catálogo de 4 carreras, permisos solo admin, borrador/publicaci
     ).data;
     assert.equal(discarded.hasDraftChanges, false);
     assert.equal(discarded.draftData.duration, "3 años");
+    assert.equal(discarded.draftData.coverImageUrl, coverImageUrl);
+    assert.equal((await ctx.app.request(coverImageUrl)).status, 200);
   } finally {
     await ctx.db.auditLog.deleteMany({ where: { action: { startsWith: "career." } } });
     await ctx.db.career.deleteMany({ where: { slug } });

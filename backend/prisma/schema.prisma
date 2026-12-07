@@ -29,13 +29,13 @@ model Admin {
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
-  mfaSecret     String?
-  mfaLastStep   Int?
-  mfaChallenges MfaChallenge[]
-  recoveryCodes RecoveryCode[]
-  resetHash       String?   @unique @db.Char(64)
-  resetExpiresAt  DateTime? @db.Timestamptz(3)
-  resetMfa        Boolean   @default(false)
+  mfaSecret      String?
+  mfaLastStep    Int?
+  mfaChallenges  MfaChallenge[]
+  recoveryCodes  RecoveryCode[]
+  resetHash      String?        @unique @db.Char(64)
+  resetExpiresAt DateTime?      @db.Timestamptz(3)
+  resetMfa       Boolean        @default(false)
 
   sessions          Session[]
   activations       Activation[]
@@ -74,34 +74,34 @@ model Activation {
 }
 
 model Image {
-  id        String   @id @default(uuid()) @db.Uuid
-  data      Bytes?
-  storageKey String? @unique @db.VarChar(80)
+  id         String    @id @default(uuid()) @db.Uuid
+  data       Bytes?
+  storageKey String?   @unique @db.VarChar(80)
   orphanedAt DateTime? @db.Timestamptz(3)
-  deletedAt DateTime? @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  deletedAt  DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   @@map("images")
 }
 
 model Event {
-  status String @default("scheduled") @db.VarChar(16)
-  scheduleNotice String? @db.VarChar(500)
-  previousStartsAt DateTime? @db.Timestamptz(3)
-  previousEndsAt DateTime? @db.Timestamptz(3)
-  changes EventChange[]
-  id          String   @id @default(uuid()) @db.Uuid
-  title       String   @db.VarChar(160)
-  description String   @db.VarChar(2000)
-  location    String   @db.VarChar(200)
-  endsAt DateTime? @db.Timestamptz(3)
-  startsAt    DateTime @db.Timestamptz(3)
-  imageCrop   Json     @default("{\"x\":50,\"y\":50,\"zoom\":1}")
-  imageUrl    String?  @db.VarChar(2048)
-  highlights  String[] @default([])
-  featured    Boolean  @default(false)
-  published   Boolean  @default(false)
-  version     Int      @default(1)
+  status           String        @default("scheduled") @db.VarChar(16)
+  scheduleNotice   String?       @db.VarChar(500)
+  previousStartsAt DateTime?     @db.Timestamptz(3)
+  previousEndsAt   DateTime?     @db.Timestamptz(3)
+  changes          EventChange[]
+  id               String        @id @default(uuid()) @db.Uuid
+  title            String        @db.VarChar(160)
+  description      String        @db.VarChar(2000)
+  location         String        @db.VarChar(200)
+  endsAt           DateTime?     @db.Timestamptz(3)
+  startsAt         DateTime      @db.Timestamptz(3)
+  imageCrop        Json          @default("{\"x\":50,\"y\":50,\"zoom\":1}")
+  imageUrl         String?       @db.VarChar(2048)
+  highlights       String[]      @default([])
+  featured         Boolean       @default(false)
+  published        Boolean       @default(false)
+  version          Int           @default(1)
 
   @@index([published, startsAt, id])
   @@map("events")
@@ -319,24 +319,26 @@ model Document {
 }
 
 model Career {
-  id              String    @id @default(uuid()) @db.Uuid
-  slug            String    @unique @db.VarChar(64)
-  title           String    @db.VarChar(120)
-  shortSummary    String    @db.VarChar(500)
-  duration        String    @db.VarChar(60)
-  modality        String    @db.VarChar(60)
-  degreeTitle     String    @db.VarChar(120)
-  coverImageUrl   String?   @db.VarChar(2048)
-  draftData       Json
-  publishedData   Json?
-  hasDraftChanges Boolean   @default(false)
-  published       Boolean   @default(false)
-  publishedAt     DateTime? @db.Timestamptz(3)
-  version         Int       @default(1)
-  updatedById     String?   @db.Uuid
-  updatedByName   String?   @db.VarChar(100)
-  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  id                     String    @id @default(uuid()) @db.Uuid
+  slug                   String    @unique @db.VarChar(64)
+  title                  String    @db.VarChar(120)
+  shortSummary           String    @db.VarChar(500)
+  duration               String    @db.VarChar(60)
+  modality               String    @db.VarChar(60)
+  degreeTitle            String    @db.VarChar(120)
+  coverImageUrl          String?   @db.VarChar(2048)
+  // Portada visible en la web; coverImageUrl refleja el borrador.
+  publishedCoverImageUrl String?   @db.VarChar(2048)
+  draftData              Json
+  publishedData          Json?
+  hasDraftChanges        Boolean   @default(false)
+  published              Boolean   @default(false)
+  publishedAt            DateTime? @db.Timestamptz(3)
+  version                Int       @default(1)
+  updatedById            String?   @db.Uuid
+  updatedByName          String?   @db.VarChar(100)
+  createdAt              DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([published, slug])
   @@map("careers")

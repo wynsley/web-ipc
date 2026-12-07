@@ -21,6 +21,7 @@
     "db:validate": "pnpm --filter backend db:validate",
     "db:format": "pnpm --filter backend db:format",
     "db:migrate": "pnpm --filter backend db:migrate",
+    "db:deploy": "pnpm --filter backend db:deploy",
     "db:generate": "pnpm --filter backend db:generate",
     "db:status": "pnpm --filter backend db:status",
     "db:studio": "pnpm --filter backend db:studio",

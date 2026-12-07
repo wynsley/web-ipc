@@ -35,7 +35,9 @@ export function createImageMaintenanceRepository(db) {
               select: { id: true },
             }),
             tx.career.findFirst({
-              where: { coverImageUrl: mediaUrl },
+              where: {
+                OR: [{ coverImageUrl: mediaUrl }, { publishedCoverImageUrl: mediaUrl }],
+              },
               select: { id: true },
             }),
           ]);

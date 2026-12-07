@@ -343,9 +343,10 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 ## 3. Checklist: ¿Qué falta para terminar la web?
 
 ### Bloque 1 — Correcciones técnicas obligatorias en código
-- [ ] Habilitar `NODE_ENV=production` en `backend/src/config/env.js` con validación `https://`, cookies `Secure: true`, `HOST` configurable e IP real tras proxy confiable (`C-01`, `C-02`).
-- [ ] Hacer opcional `SHADOW_DATABASE_URL` en `backend/prisma.config.js` y añadir el script `prisma migrate deploy` (`C-04`).
-- [ ] Separar portada en borrador y portada publicada en el módulo `careers` y en `imageRepository` / `imageMaintenanceRepository` (`C-03`).
+- [x] Habilitar `NODE_ENV=production` en `backend/src/config/env.js` con validación `https://` y cookies `Secure: true` (`C-01`, corregido el 6 de diciembre de 2026).
+- [x] `HOST` configurable, IP real tras proxy confiable y límites de autenticación separados (`C-02`, corregido el 6 de diciembre de 2026).
+- [x] Hacer opcional `SHADOW_DATABASE_URL` en `backend/prisma.config.js` y añadir el script `prisma migrate deploy` (`C-04`, corregido el 6 de diciembre de 2026).
+- [x] Separar portada en borrador y portada publicada en el módulo `careers` y en `imageRepository` / `imageMaintenanceRepository` (`C-03`, corregido el 6 de diciembre de 2026).
 - [ ] Corregir `jsonBody({ maxBytes: ... })` en `contentRoutes.js` y `careerRoutes.js` (`A-01`).
 - [ ] Impedir que subir un PDF en `/admin/documentos` sobrescriba en vivo un documento ya publicado (`A-02`) y corregir `fetchDocumentBlob` (`401`) + vista previa sin bloqueo de popups (`A-03`).
 - [ ] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`).

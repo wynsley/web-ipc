@@ -1,6 +1,8 @@
+import { isIP } from "node:net";
 import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { parseTrustedProxies } from "../infrastructure/http/clientIp.js";
 
 export function loadConfig() {
   try {
@@ -8,6 +10,10 @@ export function loadConfig() {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+  return parseConfig(process.env);
+}
+
+export function parseConfig(source) {
   const result = z
     .object({
       NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -19,9 +25,11 @@ export function loadConfig() {
       MEDIA_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(7),
       INQUIRY_ARCHIVE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+      HOST: z.string().trim().min(1).default("127.0.0.1"),
+      TRUST_PROXY: z.string().default(""),
       ADMIN_ORIGIN: z.string().url().default("http://localhost:5174"),
     })
-    .safeParse(process.env);
+    .safeParse(source);
   if (!result.success)
     throw new Error(
       "Configuración inválida; revisa DATABASE_URL, JWT_SECRET, MFA_ENCRYPTION_KEY, PORT y ADMIN_ORIGIN.",
@@ -37,11 +45,16 @@ export function loadConfig() {
   if (origin.origin !== env.ADMIN_ORIGIN || !["http:", "https:"].includes(origin.protocol)) {
     throw new Error("ADMIN_ORIGIN debe ser un origen HTTP(S) sin ruta ni barra final.");
   }
-  // El despliegue requiere revisar HTTPS, cookies y recuperación operativa.
-  if (env.NODE_ENV === "production") {
+  if (!isIP(env.HOST.replace(/^\[|\]$/g, "")) && env.HOST !== "localhost") {
     throw new Error(
-      "Autenticación en desarrollo: revisar despliegue seguro antes de habilitar producción.",
+      "HOST debe ser una dirección IP (por ejemplo 127.0.0.1 o 0.0.0.0) o localhost.",
     );
+  }
+  const trustedProxies = parseTrustedProxies(env.TRUST_PROXY);
+  const production = env.NODE_ENV === "production";
+  // En producción las cookies de sesión son Secure, por lo que el panel debe servirse por HTTPS.
+  if (production && origin.protocol !== "https:") {
+    throw new Error("En producción ADMIN_ORIGIN debe usar https://.");
   }
   return {
     mediaDirectory: env.MEDIA_DIRECTORY,
@@ -50,8 +63,10 @@ export function loadConfig() {
     inquiryArchiveDays: env.INQUIRY_ARCHIVE_DAYS,
     databaseUrl: env.DATABASE_URL,
     port: env.PORT,
+    host: env.HOST.replace(/^\[|\]$/g, ""),
+    trustedProxies,
     origin: env.ADMIN_ORIGIN,
-    production: false,
+    production,
     jwtSecret: env.JWT_SECRET,
     mfaEncryptionKey: env.MFA_ENCRYPTION_KEY,
   };

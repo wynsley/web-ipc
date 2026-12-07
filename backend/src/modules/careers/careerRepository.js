@@ -185,6 +185,7 @@ export function createCareerRepository(db) {
               data: {
                 slug,
                 ...summaryFields(payload),
+                publishedCoverImageUrl: payload.coverImageUrl || null,
                 draftData: payload,
                 publishedData: payload,
                 hasDraftChanges: false,
@@ -210,6 +211,7 @@ export function createCareerRepository(db) {
           where: { id: existing.id },
           data: {
             ...summaryFields(payload),
+            publishedCoverImageUrl: payload.coverImageUrl || null,
             draftData: payload,
             publishedData: payload,
             hasDraftChanges: false,

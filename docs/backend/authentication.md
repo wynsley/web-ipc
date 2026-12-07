@@ -54,7 +54,7 @@ El panel mantiene el JWT en memoria y lo envía en la cabecera Authorization con
 
 El refresh usa 32 bytes aleatorios en base64url, no JWT. Prisma conserva únicamente su SHA-256 en refresh_tokens. Cada fila pertenece a una Session; se retienen filas consumidas con usedAt para detectar reutilización.
 
-La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Secure depende de configuración de producción, aún bloqueada; desarrollo usa HTTP local. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
+La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Con `NODE_ENV=production` se emite con Secure y `ADMIN_ORIGIN` debe ser `https://`; desarrollo y pruebas usan HTTP local sin Secure. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
 
 Rotación transaccional:
 1. Localizar el hash y bloquear la fila de la familia con FOR UPDATE.
@@ -79,7 +79,7 @@ Solo admin registra cuentas. Bootstrap interno crea la primera, sin sobrescribir
 
 Correo recortado, en minúsculas y único, con CHECK PostgreSQL. Reemisión invalida invitaciones anteriores solo para cuentas pendientes; CLI `pnpm admin:activation` permite recuperar la primera invitación. No es recuperación de contraseñas de cuentas activas.
 
-Ventanas persistentes de 15 minutos: login, 10 intentos por correo; operaciones de credenciales, 30 por IP y 200 globales; /refresh, /csrf y /logout comparten 120 por IP y 600 globales. También cuentan operaciones exitosas. La IP es la del socket; no se confía en X-Forwarded-For. Revisar límites/proxy antes de desplegar.
+Ventanas persistentes de 15 minutos: login, 10 intentos por correo; endpoints públicos de credenciales (/login, /mfa/verify, /activate, /recovery/complete), 30 por IP y 1000 globales; operaciones con sesión (/register, /activation/reissue, /password/change, /recovery/codes, /recovery/issue, desactivación), 60 por cuenta sin consumir los cupos públicos; /refresh, /csrf y /logout comparten 120 por IP y 600 globales. También cuentan operaciones exitosas. La IP es la del socket, salvo detrás de un proxy listado en TRUST_PROXY (ver configuration.md).
 
 Auditoría: operaciones exitosas de cuentas, login, logout, refresh y reutilización detectada. No registra contraseñas, JWT, refresh ni CSRF. Las filas históricas y tokens usados no tienen limpieza automática todavía.
 

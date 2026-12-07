@@ -266,6 +266,22 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
         429,
       );
     });
+    await t.test("operaciones con sesión no consumen el cupo público por IP", async () => {
+      await db.authRateLimit.deleteMany();
+      main = await login(root.admin.email);
+      await db.authRateLimit.update({
+        where: { key: digest("ip:integration") },
+        data: { hits: 30 },
+      });
+      const response = await request("/activation/reissue", { email: "nadie@example.test" }, main);
+      assert.notEqual(response.status, 429);
+      assert.equal(
+        await db.authRateLimit.count({ where: { key: digest("admin-ops:" + main.admin.id) } }),
+        1,
+      );
+      assert.equal((await request("/login", { email: root.admin.email, password })).status, 429);
+      await db.authRateLimit.deleteMany();
+    });
     await t.test(
       "reemisión invalida invitaciones anteriores sin reiniciar cuentas activas",
       async () => {

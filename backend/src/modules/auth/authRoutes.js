@@ -15,7 +15,9 @@ export function createAuthRoutes(service, config, clientIp) {
     await next();
   });
   const throttle = async (c, next) => {
-    await service.throttle(c.get("clientIp"));
+    const actor = c.get("actor");
+    if (actor) await service.throttleAccount(actor.admin.id);
+    else await service.throttle(c.get("clientIp"));
     await next();
   };
   routes.route("/", createCredentialRoutes(service, config, throttle));

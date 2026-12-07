@@ -34,6 +34,8 @@ for (const args of [
     "tests/accountRecovery.test.js",
     "tests/middlewareScope.test.js",
     "tests/readInput.test.js",
+    "tests/config.test.js",
+    "tests/clientIp.test.js",
   ],
 ]) {
   const result = spawnSync(process.execPath, args, {

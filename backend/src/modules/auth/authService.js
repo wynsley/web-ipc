@@ -27,9 +27,14 @@ export async function createAuthService(repository, config) {
         csrfToken: tokens.csrf(claims.sid),
       };
     },
+    // Endpoints públicos (login, MFA, activación, recuperación): tope global amplio y por IP.
     async throttle(ip) {
-      await repository.limit(digest("global-auth"), 200, 15 * 60_000);
+      await repository.limit(digest("global-auth"), 1000, 15 * 60_000);
       await repository.limit(digest("ip:" + ip), 30, 15 * 60_000);
+    },
+    // Operaciones con sesión ya autenticada: tope por cuenta, sin consumir los cupos públicos.
+    async throttleAccount(adminId) {
+      await repository.limit(digest("admin-ops:" + adminId), 60, 15 * 60_000);
     },
     async throttleRefresh(ip) {
       await repository.limit(digest("refresh-global"), 600, 15 * 60_000);
