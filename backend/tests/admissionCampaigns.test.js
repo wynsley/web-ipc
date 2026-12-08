@@ -208,6 +208,20 @@ test("Convocatoria única de admisión: bloqueo de duplicados, edición en vivo,
       200,
     );
 
+    // La lectura pública oculta una convocatoria vencida sin escribir en la BD
+    const pastExam = new Date("2020-01-01T09:00:00-05:00");
+    await ctx.db.admissionCampaign.update({ where: { id: camp2.id }, data: { examDate: pastExam } });
+    const hidden = await (await ctx.app.request("/api/v1/admissions/campaign")).json();
+    assert.equal(hidden.data.campaign, null);
+    assert.equal(
+      (await ctx.db.admissionCampaign.findUnique({ where: { id: camp2.id } })).status,
+      "published",
+    );
+    await ctx.db.admissionCampaign.update({
+      where: { id: camp2.id },
+      data: { examDate: new Date("2030-08-15T09:00:00-05:00") },
+    });
+
     const campaignMaintenance = createAdmissionCampaignMaintenanceService(ctx.db);
     // El mismo día a las 22:00 Lima aún sigue vigente
     const sameDayNight = await campaignMaintenance.closeExpired(

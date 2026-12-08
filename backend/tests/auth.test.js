@@ -237,6 +237,19 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
       assert.notEqual(main.cookie, old.cookie);
       assert.equal((await request("/me", undefined, old)).status, 401);
     });
+    await t.test("lastSeenAt solo se escribe si pasó el intervalo mínimo", async () => {
+      const where = { adminId: eventSession.admin.id, revokedAt: null };
+      const recent = new Date(Date.now() - 10_000);
+      await db.session.updateMany({ where, data: { lastSeenAt: recent } });
+      assert.equal((await request("/me", undefined, eventSession)).status, 200);
+      const untouched = await db.session.findFirst({ where });
+      assert.equal(untouched.lastSeenAt.getTime(), recent.getTime());
+      const old = new Date(Date.now() - 5 * 60_000);
+      await db.session.updateMany({ where, data: { lastSeenAt: old } });
+      assert.equal((await request("/me", undefined, eventSession)).status, 200);
+      const touched = await db.session.findFirst({ where });
+      assert.ok(touched.lastSeenAt.getTime() > old.getTime());
+    });
     await t.test("vencimiento por inactividad y absoluto", async () => {
       await db.session.updateMany({
         where: { adminId: eventSession.admin.id },

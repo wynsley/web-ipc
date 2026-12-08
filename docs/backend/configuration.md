@@ -23,6 +23,7 @@ src/config/env.js carga backend/.env con la API nativa de Node y valida mediante
 | PORT | Entero 1–65535, por defecto 3000 | Puerto de Hono |
 | HOST | IP o localhost, por defecto 127.0.0.1 | Interfaz de escucha; 0.0.0.0 si el proxy está en otro contenedor |
 | TRUST_PROXY | IP o CIDR separados por comas, vacío por defecto | Proxies inversos desde los que se aceptan X-Forwarded-For / X-Real-IP |
+| DB_POOL_MAX | Entero 1–100, por defecto 10 | Conexiones máximas del pool de PostgreSQL (PrismaPg) |
 | TEST_DATABASE_URL | URL interna del ejecutor de pruebas, secreta | Exclusivamente ipc_backend_auth_test; no configurar para el servidor |
 
 X-Forwarded-For y X-Real-IP solo se leen cuando la conexión viene de una dirección de TRUST_PROXY; el proxy debe sobrescribir esas cabeceras. Sin TRUST_PROXY se usa la IP del socket. No se habilitó CORS ni se integró el frontend. Las notas siguientes corresponden a etapas anteriores.

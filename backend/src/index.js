@@ -16,7 +16,7 @@ import { startAdmissionCampaignAutoFinish } from "./jobs/admissionCampaignAutoFi
 
 const config = loadConfig();
 const resolveClientIp = createClientIpResolver(config.trustedProxies);
-const db = createDatabase(config.databaseUrl);
+const db = createDatabase(config.databaseUrl, { poolMax: config.dbPoolMax });
 await db.$connect();
 const app = await createApp({
   db,

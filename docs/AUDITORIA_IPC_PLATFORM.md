@@ -367,7 +367,8 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 ### Bloque 3 — Infraestructura, Despliegue y Operación (Deploy & Ops)
 - [ ] Configurar proxy inverso único (Nginx o Caddy) con HTTPS sirviendo `frontend/dist` en `/`, `admin/dist` en `/admin/` y reenviando `/api/v1/*` a `backend`.
 - [ ] Montar `MEDIA_DIRECTORY` y `DOCUMENT_DIRECTORY` en almacenamiento persistente fuera de la carpeta de despliegue y programar backups diarios verificados de **PostgreSQL + medios + documentos PDF**.
-- [ ] Ajustar pool de conexiones de `PrismaPg`, optimizar escrituras de `lastSeenAt`, aplicar migración de índices faltantes, crear job de limpieza de tablas auth y exponer `GET /api/v1/health` (`A-08`, `M-04`, `M-06`).
+- [x] Ajustar pool de conexiones de `PrismaPg` (`DB_POOL_MAX`), optimizar escrituras de `lastSeenAt`, aplicar migración de índices faltantes y retirar la escritura del `GET` público de admisión (`A-08`, corregido el 8 de diciembre de 2026).
+- [ ] Crear job de limpieza de tablas auth y exponer `GET /api/v1/health` (`M-04`, `M-06`).
 - [ ] Ejecutar `pnpm admin:bootstrap` en producción, activar MFA del administrador principal, custodiar fuera de línea los códigos de recuperación y ensayar el procedimiento de `recoverSoleAdmin.js`.
 
 ---

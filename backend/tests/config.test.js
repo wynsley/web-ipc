@@ -91,3 +91,11 @@ test("TRUST_PROXY vacío no confía en nadie y valores inválidos impiden arranc
   assert.equal(parseConfig({ ...base, TRUST_PROXY: "127.0.0.1,::1" }).trustedProxies.size, 2);
   assert.throws(() => parseConfig({ ...base, TRUST_PROXY: "nginx" }), /TRUST_PROXY/);
 });
+
+test("DB_POOL_MAX por defecto es 10 y solo admite enteros entre 1 y 100", () => {
+  assert.equal(parseConfig(base).dbPoolMax, 10);
+  assert.equal(parseConfig({ ...base, DB_POOL_MAX: "25" }).dbPoolMax, 25);
+  for (const value of ["0", "101", "abc", "2.5"]) {
+    assert.throws(() => parseConfig({ ...base, DB_POOL_MAX: value }), /DB_POOL_MAX/);
+  }
+});

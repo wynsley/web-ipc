@@ -136,28 +136,28 @@ export function createImageRepository(db) {
         hasMore: page < totalPages,
       };
     },
+    // Una sola consulta (una conexión del pool) por imagen; usa los índices de
+    // events.imageUrl, admission_campaigns.bannerUrl, careers.publishedCoverImageUrl
+    // y el GIN de content_blocks.publishedMediaIds.
     async isPublished(id) {
       const mediaUrl = "/api/v1/media/" + id;
-      const [event, campaign, contentBlock, career] = await Promise.all([
-        db.event.findFirst({
-          where: { imageUrl: mediaUrl, published: true },
-          select: { id: true },
-        }),
-        db.admissionCampaign.findFirst({
-          where: { bannerUrl: mediaUrl, status: "published" },
-          select: { id: true, status: true, examDate: true },
-        }),
-        db.contentBlock.findFirst({
-          where: { publishedMediaIds: { has: id } },
-          select: { id: true },
-        }),
-        db.career.findFirst({
-          where: { publishedCoverImageUrl: mediaUrl, published: true },
-          select: { id: true },
-        }),
-      ]);
-      const activeCampaign = Boolean(campaign && !isCampaignExpired(campaign));
-      return Boolean(event || activeCampaign || contentBlock || career);
+      const [row] = await db.$queryRaw`
+        SELECT
+          EXISTS (SELECT 1 FROM events WHERE "imageUrl" = ${mediaUrl} AND published) AS "event",
+          EXISTS (
+            SELECT 1 FROM content_blocks WHERE "publishedMediaIds" @> ARRAY[${id}]::text[]
+          ) AS "contentBlock",
+          EXISTS (
+            SELECT 1 FROM careers WHERE "publishedCoverImageUrl" = ${mediaUrl} AND published
+          ) AS "career",
+          (
+            SELECT "examDate" FROM admission_campaigns
+            WHERE "bannerUrl" = ${mediaUrl} AND status = 'published'
+            LIMIT 1
+          ) AS "campaignExamDate"`;
+      if (row.event || row.contentBlock || row.career) return true;
+      if (!row.campaignExamDate) return false;
+      return !isCampaignExpired({ status: "published", examDate: row.campaignExamDate });
     },
     findById(id) {
       return db.image.findUnique({

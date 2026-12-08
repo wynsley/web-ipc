@@ -18,7 +18,10 @@ export function createAdmissionCampaignMaintenanceService(db) {
       const finished = await db.$transaction(async (tx) => {
         let count = 0;
         for (const id of expiredIds) {
-          await tx.$queryRaw`SELECT id FROM admission_campaigns WHERE id = ${id}::uuid FOR UPDATE`;
+          // SKIP LOCKED: si otra petición ya la está cerrando, no esperar.
+          const locked = await tx.$queryRaw`
+            SELECT id FROM admission_campaigns WHERE id = ${id}::uuid FOR UPDATE SKIP LOCKED`;
+          if (!locked.length) continue;
           const current = await tx.admissionCampaign.findUnique({
             where: { id },
             select: { id: true, status: true, examDate: true },

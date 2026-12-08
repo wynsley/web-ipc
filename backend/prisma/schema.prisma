@@ -104,6 +104,8 @@ model Event {
   version          Int           @default(1)
 
   @@index([published, startsAt, id])
+  // GET /api/v1/media/:id comprueba si la imagen está publicada.
+  @@index([imageUrl])
   @@map("events")
 }
 
@@ -255,6 +257,7 @@ model AdmissionCampaign {
 
   @@index([status, updatedAt])
   @@index([published, updatedAt])
+  @@index([bannerUrl])
   @@map("admission_campaigns")
 }
 
@@ -279,6 +282,7 @@ model ContentBlock {
   revisions ContentRevision[]
 
   @@index([updatedAt])
+  @@index([publishedMediaIds], type: Gin)
   @@map("content_blocks")
 }
 
@@ -344,5 +348,6 @@ model Career {
   updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([published, slug])
+  @@index([publishedCoverImageUrl])
   @@map("careers")
 }

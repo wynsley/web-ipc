@@ -24,6 +24,7 @@ export function parseConfig(source) {
       DOCUMENT_DIRECTORY: z.string().min(1).optional(),
       MEDIA_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(7),
       INQUIRY_ARCHIVE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+      DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
       HOST: z.string().trim().min(1).default("127.0.0.1"),
       TRUST_PROXY: z.string().default(""),
@@ -32,7 +33,7 @@ export function parseConfig(source) {
     .safeParse(source);
   if (!result.success)
     throw new Error(
-      "Configuración inválida; revisa DATABASE_URL, JWT_SECRET, MFA_ENCRYPTION_KEY, PORT y ADMIN_ORIGIN.",
+      "Configuración inválida; revisa DATABASE_URL, JWT_SECRET, MFA_ENCRYPTION_KEY, PORT, ADMIN_ORIGIN y DB_POOL_MAX.",
     );
   const env = result.data;
   if (env.MFA_ENCRYPTION_KEY.toLowerCase() === env.JWT_SECRET.toLowerCase()) {
@@ -62,6 +63,7 @@ export function parseConfig(source) {
     mediaRetentionDays: env.MEDIA_RETENTION_DAYS,
     inquiryArchiveDays: env.INQUIRY_ARCHIVE_DAYS,
     databaseUrl: env.DATABASE_URL,
+    dbPoolMax: env.DB_POOL_MAX,
     port: env.PORT,
     host: env.HOST.replace(/^\[|\]$/g, ""),
     trustedProxies,

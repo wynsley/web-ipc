@@ -7,6 +7,7 @@ import {
   campaignAlreadyOpen,
   campaignFinishedError,
   formatExamDateLabel,
+  isCampaignExpired,
 } from "./admissionCampaignPolicy.js";
 
 const historyPageSize = 10;
@@ -68,14 +69,17 @@ export function createAdmissionCampaignRepository(db) {
   }
 
   return {
+    // Lectura pública sin escrituras: una convocatoria vencida se oculta aquí y
+    // la cierra el job horario (o la siguiente operación del panel).
     async getPublished(now = new Date()) {
-      await maintenance.closeExpired(now);
       const campaign = await db.admissionCampaign.findFirst({
         where: { status: "published" },
-        select: publicSelect,
+        select: { ...publicSelect, status: true },
       });
+      const visible = campaign && !isCampaignExpired(campaign, now) ? campaign : null;
+      if (visible) delete visible.status;
       return {
-        campaign,
+        campaign: visible,
         serverTime: now.toISOString(),
       };
     },

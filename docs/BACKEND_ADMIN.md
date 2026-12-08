@@ -1,5 +1,14 @@
 # Backend y administración: punto de entrada
 
+## Pool y consultas de PostgreSQL (A-08) — 8 de diciembre de 2026
+
+- Pool configurable con `DB_POOL_MAX` (entero 1–100, por defecto 10; antes fijo en 5). Ver `docs/backend/configuration.md`.
+- `lastSeenAt` de la sesión solo se escribe si pasó al menos 1 minuto (`SESSION_TOUCH_MS`); el resto de peticiones autenticadas solo leen. La inactividad de 30 min sigue igual.
+- `GET /api/v1/media/:id` comprueba si la imagen está publicada con una sola consulta (antes 4 en paralelo, una conexión cada una). Nueva migración `20261208070000_media_lookup_indexes` con índices en `events.imageUrl`, `admission_campaigns.bannerUrl`, `careers.publishedCoverImageUrl` y GIN en `content_blocks.publishedMediaIds`.
+- `GET /api/v1/admissions/campaign` ya no escribe: oculta la convocatoria vencida y el job horario (o la siguiente acción del panel) la cierra. El cierre usa `FOR UPDATE SKIP LOCKED`.
+- Pruebas nuevas en `config.test.js`, `auth.test.js` y `admissionCampaigns.test.js`: 95/95 en backend.
+- Despliegue: `pnpm db:deploy` y `pnpm db:generate`.
+
 ## Consentimiento y datos mínimos en consultas (A-07) — 8 de diciembre de 2026
 
 - `POST /api/v1/inquiries` (y `/contact`) exige `privacyAccepted: true`; sin él responde `422` con `fields.privacyAccepted`. La consulta guarda `privacyAcceptedAt`.
