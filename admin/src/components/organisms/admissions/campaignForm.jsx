@@ -129,7 +129,7 @@ export function CampaignForm({
 
       {error && <StatusBanner role="alert" variant="danger" text={error} />}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
           label="Etiqueta de campaña"
           value={form.eyebrow}
@@ -155,7 +155,7 @@ export function CampaignForm({
         text="Al terminar el día del examen en hora de Lima, la convocatoria se cerrará automáticamente y pasará al Historial."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
           label="Título principal"
           value={form.title}
@@ -196,7 +196,7 @@ export function CampaignForm({
         onChange={(event) => setField("description", event.target.value)}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field
           label="Título de orientación"
           value={form.guidanceTitle}
@@ -263,7 +263,7 @@ export function CampaignForm({
         }
       />
 
-      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
+      <div className="flex flex-col-reverse gap-2.5 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
         <Button
           type="button"
           variant="secondary"

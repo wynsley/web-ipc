@@ -11,7 +11,7 @@ export function EditorSection({
   children,
 }) {
   return (
-    <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+    <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text={title} />
         {onAdd && (

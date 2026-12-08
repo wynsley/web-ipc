@@ -110,7 +110,7 @@ export function ContentPanel() {
       )}
 
       {manager.catalog && (
-        <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {manager.catalog.items.map((block) => (
             <ContentBlockCard
               key={block.key}

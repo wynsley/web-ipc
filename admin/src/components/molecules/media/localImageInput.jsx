@@ -80,7 +80,7 @@ export function LocalImageInput({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onPaste={handlePaste}
-      className={`grid justify-items-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+      className={`grid grid-cols-1 justify-items-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
         dragging
           ? "border-blue-light bg-blue/12"
           : "border-line bg-surface hover:border-blue-light/50"

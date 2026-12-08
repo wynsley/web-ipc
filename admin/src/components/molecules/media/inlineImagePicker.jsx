@@ -58,7 +58,7 @@ export function InlineImagePicker({
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-40 flex-1">
           <p className="font-poppins text-xs font-semibold text-ink">{label}</p>
           <p className="truncate font-poppins text-[11px] text-muted">
             {uploading
@@ -71,7 +71,7 @@ export function InlineImagePicker({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:[&>button:first-child]:flex-1">
           <Button
             type="button"
             variant="secondary"

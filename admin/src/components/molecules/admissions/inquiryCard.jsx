@@ -53,14 +53,14 @@ export function InquiryCard({
       }`}
     >
       <div className="space-y-2.5 px-4 py-3.5 sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onToggleDetail(inquiry.id)}
               disabled={busy}
               aria-expanded={isExpanded}
-              className="cursor-pointer truncate text-left font-hani text-lg font-bold text-ink transition-colors hover:text-blue-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none"
+              className="max-w-full cursor-pointer truncate text-left font-hani text-lg font-bold text-ink transition-colors hover:text-blue-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none"
             >
               {inquiry.name}
             </button>
@@ -113,7 +113,7 @@ export function InquiryCard({
 
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           {!isExpanded ? (
-            <p className="min-w-0 flex-1 truncate font-poppins text-sm text-muted">
+            <p className="line-clamp-2 min-w-0 flex-1 font-poppins text-sm text-muted sm:line-clamp-none sm:truncate">
               {inquiry.message}
             </p>
           ) : (
@@ -133,7 +133,7 @@ export function InquiryCard({
                 text={primaryAction.label}
                 disabled={busy}
                 onClick={() => onAction(inquiry, primaryAction)}
-                className="min-h-9 px-3 py-1.5 text-xs"
+                className="min-h-10 px-3 py-1.5 text-xs sm:min-h-9"
               />
             )}
             <Button
@@ -142,7 +142,7 @@ export function InquiryCard({
               aria-expanded={isExpanded}
               disabled={busy}
               onClick={() => onToggleDetail(inquiry.id)}
-              className="min-h-9 px-3 py-1.5 text-xs"
+              className="min-h-10 px-3 py-1.5 text-xs sm:min-h-9"
             >
               {isExpanded ? (
                 <>

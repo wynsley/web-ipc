@@ -59,7 +59,7 @@ function LibraryThumb({ item, selected, disabled, onSelect }) {
         )}
       </div>
 
-      <div className="grid gap-1 p-2">
+      <div className="grid grid-cols-1 gap-1 p-2">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <Badge
             variant={

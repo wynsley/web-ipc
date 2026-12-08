@@ -74,7 +74,7 @@ export function MfaForm({ challenge, onBack, onVerified }) {
       }
     }
     return (
-      <div className="mt-4 grid gap-4">
+      <div className="mt-4 grid grid-cols-1 gap-4">
         <StatusBanner
           role="alert"
           text="No pudimos confirmar si el autenticador quedó vinculado. Conserva la cuenta en tu aplicación y, cuando tengas conexión, reinicia el acceso."
@@ -97,7 +97,7 @@ export function MfaForm({ challenge, onBack, onVerified }) {
           secret={challenge.secret}
         />
       )}
-      <form onSubmit={submit} aria-busy={busy} className="mt-8 grid gap-4.5">
+      <form onSubmit={submit} aria-busy={busy} className="mt-8 grid grid-cols-1 gap-4.5">
         <Field
           key={String(recovery)}
           label={recovery ? "Código de recuperación" : "Código de seis dígitos"}

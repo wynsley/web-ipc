@@ -54,7 +54,7 @@ export function CurrentCampaignCard({
         </span>
       </div>
 
-      <div className="grid gap-6 p-5 lg:grid-cols-[1.15fr_0.85fr] lg:p-6">
+      <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-[1.15fr_0.85fr] lg:p-6">
         <div className="min-w-0 space-y-3">
           <div>
             <span className="block font-poppins text-xs font-bold tracking-wider text-orange uppercase">

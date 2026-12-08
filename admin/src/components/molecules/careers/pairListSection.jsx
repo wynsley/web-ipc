@@ -34,11 +34,11 @@ export function PairListSection({
       onAdd={add}
       addDisabled={disabled || items.length >= maxItems}
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.map((item, index) => (
           <div
             key={index}
-            className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+            className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Elemento ${index + 1}`} />

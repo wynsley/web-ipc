@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { FiGrid, FiLogOut } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { FiGrid, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import { ROLE_LABELS, WORKSPACE_AREAS } from "../../data/workspaceAreas";
 import { groupAreasForRole } from "../../helpers/workspaceNavigation";
 import { Badge } from "../atoms/badge";
@@ -11,15 +11,42 @@ import { Brand } from "../molecules/brand";
 export function SidebarNav({ admin, busy, onLogout }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+
+  // Menú móvil: Escape lo cierra y el fondo no se desplaza mientras está abierto.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => event.key === "Escape" && setOpen(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
   const { groups, showGroupHeadings } = groupAreasForRole(
     WORKSPACE_AREAS,
     admin.role,
   );
 
   return (
-    <aside className="self-start border-b border-line bg-blue-deep px-5 py-3.5 text-ink lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-5 lg:py-6">
+    <aside className="sticky top-0 z-40 self-start border-b border-line bg-blue-deep/95 px-4 py-2.5 text-ink backdrop-blur-md sm:px-6 lg:flex lg:h-svh lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:bg-blue-deep lg:px-5 lg:py-6 lg:backdrop-blur-none">
+      {open && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={close}
+          className="absolute inset-x-0 top-full h-svh cursor-default bg-black/60 lg:hidden"
+        />
+      )}
       <div className="flex items-center justify-between gap-3 lg:border-b lg:border-line lg:pb-5">
-        <Link onClick={close} to="/" variant="plain" className="text-white">
+        <Link
+          onClick={close}
+          to="/"
+          variant="plain"
+          className="origin-left scale-[0.82] text-white sm:scale-100"
+        >
           <Brand />
         </Link>
         <Button
@@ -28,15 +55,17 @@ export function SidebarNav({ admin, busy, onLogout }) {
           className="lg:hidden"
           aria-expanded={open}
           aria-controls="workspace-menu"
-          text="Menú"
           onClick={() => setOpen(!open)}
-        />
+        >
+          {open ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+          {open ? "Cerrar" : "Menú"}
+        </Button>
       </div>
       <div
         id="workspace-menu"
         className={
           open
-            ? "mt-4 flex flex-col gap-5 lg:flex-1"
+            ? "absolute inset-x-0 top-full flex max-h-[calc(100svh-100%)] flex-col gap-5 overflow-y-auto overscroll-contain border-b border-line bg-blue-deep px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:px-6 lg:static lg:mt-6 lg:max-h-none lg:flex-1 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none"
             : "hidden lg:mt-6 lg:flex lg:flex-1 lg:flex-col lg:gap-5"
         }
       >
@@ -44,7 +73,7 @@ export function SidebarNav({ admin, busy, onLogout }) {
           aria-label="Navegación del panel"
           className="flex flex-col gap-1"
         >
-          <Link nav onClick={close} to="/" end className="min-h-11">
+          <Link nav onClick={close} to="/" end className="min-h-11 lg:min-h-10">
             <FiGrid aria-hidden="true" className="shrink-0 text-[17px]" />
             <Paragraph as="span" text="Escritorio" />
           </Link>
@@ -70,7 +99,7 @@ export function SidebarNav({ admin, busy, onLogout }) {
                     onClick={close}
                     key={slug}
                     to={path}
-                    className="min-h-11 justify-between"
+                    className="min-h-11 justify-between lg:min-h-10"
                   >
                     <Paragraph as="span" className="flex items-center gap-3">
                       <Icon
@@ -96,19 +125,16 @@ export function SidebarNav({ admin, busy, onLogout }) {
         </nav>
 
         <div className="mt-auto border-t border-line pt-4">
-          <div className="mb-3 flex items-center justify-between gap-2 px-1">
+          <div className="mb-3 flex flex-col items-start gap-1.5 px-1">
             <Paragraph
               size="sm"
               variant="ink"
               weight="bold"
               text={admin.name}
-              className="truncate"
+              title={admin.name}
+              className="line-clamp-2 break-words"
             />
-            <Badge
-              variant="institutional"
-              text={ROLE_LABELS[admin.role]}
-              className="shrink-0"
-            />
+            <Badge variant="institutional" text={ROLE_LABELS[admin.role]} />
           </div>
           <Button
             variant="secondary"

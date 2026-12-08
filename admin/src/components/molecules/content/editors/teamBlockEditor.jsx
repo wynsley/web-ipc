@@ -52,7 +52,7 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <TextareaField
         label="Descripción introductoria de Nuestro equipo"
         rows={2}
@@ -84,11 +84,11 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </Button>
       </div>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {data.members.map((member, index) => (
           <section
             key={index}
-            className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+            className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <Title
@@ -119,7 +119,7 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
               onChange={(photoUrl) => updateMember(index, "photoUrl", photoUrl)}
             />
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <Field
                 label="Nombre completo"
                 value={member.name}
@@ -158,7 +158,7 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
               />
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <TextareaField
                 label="Reseña breve"
                 rows={3}

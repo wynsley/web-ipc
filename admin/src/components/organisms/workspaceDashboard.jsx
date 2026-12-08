@@ -15,7 +15,7 @@ export function WorkspaceDashboard({ admin }) {
 
   return (
     <>
-      <section aria-labelledby="areas-heading" className="pt-8">
+      <section aria-labelledby="areas-heading" className="pt-2 md:pt-8">
         <div className="mb-6">
           <Title level="h2" id="areas-heading" text="Áreas de trabajo" />
           <Paragraph
@@ -71,7 +71,7 @@ export function WorkspaceDashboard({ admin }) {
 
       <section
         aria-labelledby="security-heading"
-        className="mt-12 border-t border-line/75 pt-8"
+        className="mt-10 border-t border-line/75 pt-8 md:mt-12"
       >
         <Title
           level="h2"

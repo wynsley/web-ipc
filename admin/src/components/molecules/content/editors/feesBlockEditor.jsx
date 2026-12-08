@@ -37,8 +37,8 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Field
           label="Título en portada de Admisión"
           value={data.sectionTitle}
@@ -62,7 +62,7 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
         />
       </div>
 
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <Title level="h4" text="Conceptos e importes (1 a 6)" />
@@ -83,11 +83,11 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
           </Button>
         </div>
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {data.items.map((item, index) => (
             <div
               key={index}
-              className="grid items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
+              className="grid grid-cols-1 items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
             >
               <Field
                 label={`Concepto ${index + 1}`}

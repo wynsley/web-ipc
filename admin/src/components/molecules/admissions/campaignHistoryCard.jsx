@@ -17,7 +17,7 @@ export function CampaignHistoryCard({
 
   return (
     <li className="overflow-hidden rounded-xl border border-line border-l-4 border-l-muted/50 bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-      <div className="grid gap-4 p-4 sm:grid-cols-[96px_minmax(0,1fr)] sm:items-center">
+      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[96px_minmax(0,1fr)] sm:items-center">
         <div className="overflow-hidden rounded-lg border border-line bg-blue-dark p-1">
           <Image
             src={preview.src}

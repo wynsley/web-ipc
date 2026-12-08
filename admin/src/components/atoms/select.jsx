@@ -16,10 +16,11 @@ export function Select({
   disabled = false,
   error = false,
   className = "",
+  wrapperClassName = "",
   ...props
 }) {
   return (
-    <span className="relative block min-w-0">
+    <span className={twMerge("relative block min-w-0", wrapperClassName)}>
       <select
         id={id}
         name={name}

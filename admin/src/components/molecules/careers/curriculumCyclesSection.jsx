@@ -38,13 +38,13 @@ export function CurriculumCyclesSection({
           text="En un curso, pulsa Enter para añadir el siguiente; Retroceso en un curso vacío lo quita."
         />
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {cycles.map((cycle, index) => {
           const courses = cycle.courses?.length ? cycle.courses : [""];
           return (
             <div
               key={index}
-              className="grid content-start gap-3 rounded-lg border border-line bg-card p-3.5"
+              className="grid grid-cols-1 content-start gap-3 rounded-lg border border-line bg-card p-3.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={cycle.title || `Ciclo ${index + 1}`} />

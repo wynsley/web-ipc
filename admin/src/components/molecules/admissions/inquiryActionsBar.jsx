@@ -64,7 +64,7 @@ export function InquiryActionsBar({
             options={assigneeOptions}
             disabled={busy}
             onChange={(event) => onAssign(inquiry, event.target.value)}
-            className="min-h-10 py-1.5 text-sm"
+            className="min-h-11 py-1.5 text-base sm:min-h-10 sm:text-sm"
           />
         </div>
       )}

@@ -10,7 +10,7 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
   const status = contentStatusMeta(block);
 
   return (
-    <li className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
+    <li className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="institutional" text={block.sectionLabel} />

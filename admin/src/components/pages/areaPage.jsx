@@ -15,7 +15,7 @@ import { EventsPanel } from "../organisms/events/eventsPanel";
 export function AreaPage({ area, admin }) {
   const { Icon, title, description, slug, scopeLabel, scopeVariant } = area;
   return (
-    <section className="pt-5">
+    <section className="md:pt-5">
       <Link to="/" className="min-h-10">
         <FiArrowLeft aria-hidden="true" />
         Volver al escritorio

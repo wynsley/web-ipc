@@ -24,7 +24,7 @@ function TimelinePreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {data.milestones.map((item, index) => (
           <li
             key={index}
@@ -47,7 +47,7 @@ function TeamPreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {data.members.map((member, index) => (
           <div
             key={index}
@@ -83,7 +83,7 @@ function TeamPreview({ data }) {
 
 function AlumniStatsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {data.items.map((item, index) => (
         <div
           key={index}
@@ -103,7 +103,7 @@ function GraduatesPreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {data.items.map((item, index) => (
           <div
             key={index}
@@ -135,7 +135,7 @@ function WellbeingPreview({ data }) {
         <Title level="h4" text={data.title} />
         <Paragraph size="sm" className="mt-1 text-ink" text={data.intro} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item, index) => (
           <div
             key={index}

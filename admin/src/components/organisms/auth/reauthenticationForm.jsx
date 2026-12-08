@@ -32,7 +32,7 @@ export function ReauthenticationForm({
     }
   }
   return (
-    <details className="rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
+    <details className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
       <summary className="cursor-pointer py-0.5">
         <Paragraph
           as="span"
@@ -43,7 +43,7 @@ export function ReauthenticationForm({
         />
       </summary>
       {result || (
-        <form onSubmit={submit} className="mt-4 grid max-w-md gap-4 border-t border-line/60 pt-4">
+        <form onSubmit={submit} className="mt-4 grid grid-cols-1 max-w-md gap-4 border-t border-line/60 pt-4">
           {children}
           <ReauthFields />
           {error && <StatusBanner variant="danger" role="alert" text={error} />}

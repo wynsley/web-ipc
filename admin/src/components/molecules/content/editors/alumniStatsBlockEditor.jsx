@@ -40,7 +40,7 @@ export function AlumniStatsBlockEditor({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Indicadores de egresados (1 a 6)" />
         <Button
@@ -55,11 +55,11 @@ export function AlumniStatsBlockEditor({
         </Button>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {data.items.map((item, index) => (
           <section
             key={index}
-            className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4"
+            className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Indicador ${index + 1}`} />

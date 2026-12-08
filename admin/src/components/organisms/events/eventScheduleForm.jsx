@@ -85,7 +85,7 @@ export function EventScheduleForm({
       className={
         inline
           ? "grid max-w-2xl gap-4"
-          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
       }
     >
       <div className="border-b border-line/60 pb-3">
@@ -129,7 +129,7 @@ export function EventScheduleForm({
           required
         />
         {error && <StatusBanner role="alert" variant="danger" text={error} />}
-        <div className="flex flex-wrap gap-3 border-t border-line/60 pt-4">
+        <div className="flex flex-col gap-2.5 border-t border-line/60 pt-4 sm:flex-row sm:flex-wrap sm:gap-3">
           <Button
             type="submit"
             text={busy ? "Guardando…" : "Confirmar cambio"}

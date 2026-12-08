@@ -37,9 +37,9 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4 md:grid-cols-2">
-        <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-6">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3">
           <Field
             label="Título de misión"
             value={data.missionTitle}
@@ -56,7 +56,7 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
             errorMessage={fieldErrorFor(fieldErrors, "missionText")}
           />
         </div>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <Field
             label="Título de visión"
             value={data.visionTitle}
@@ -75,7 +75,7 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Valores institucionales (1 a 8)" />
           <Button
@@ -98,11 +98,11 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
           errorMessage={fieldErrorFor(fieldErrors, "valuesIntro")}
         />
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.values.map((item, index) => (
             <div
               key={index}
-              className="grid gap-3 rounded-lg border border-line bg-card p-3"
+              className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Valor ${index + 1}`} />

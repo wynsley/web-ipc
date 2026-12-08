@@ -38,7 +38,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <Field
         label="Título principal de la página"
         value={data.title}
@@ -47,7 +47,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
         errorMessage={fieldErrorFor(fieldErrors, "title")}
       />
 
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
           <Title level="h4" text="Aviso destacado superior (opcional)" />
           <Paragraph
@@ -72,7 +72,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
         />
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Secciones de la política (1 a 12)" />
           <Button
@@ -87,11 +87,11 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
           </Button>
         </div>
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {data.sections.map((section, index) => (
             <div
               key={index}
-              className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+              className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Sección ${index + 1}`} />

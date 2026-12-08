@@ -53,7 +53,7 @@ export function ImageCropEditor({
     });
   }
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <div
         className="flex flex-wrap gap-2"
         role="group"
@@ -121,7 +121,7 @@ export function ImageCropEditor({
             size="small"
             text="Arrastra la foto para encuadrarla. Puedes ajustar también los controles."
           />
-          <Label className="grid gap-1 text-sm font-bold">
+          <Label className="grid grid-cols-1 gap-1 text-sm font-bold">
             Acercamiento · {crop.zoom.toFixed(2)}×
             <Slider
               name="imageZoom"
@@ -137,7 +137,7 @@ export function ImageCropEditor({
             />
           </Label>
           <div className="grid grid-cols-2 gap-4">
-            <Label className="grid gap-1 text-sm">
+            <Label className="grid grid-cols-1 gap-1 text-sm">
               Horizontal
               <Slider
                 min="0"
@@ -152,7 +152,7 @@ export function ImageCropEditor({
                 }
               />
             </Label>
-            <Label className="grid gap-1 text-sm">
+            <Label className="grid grid-cols-1 gap-1 text-sm">
               Vertical
               <Slider
                 min="0"

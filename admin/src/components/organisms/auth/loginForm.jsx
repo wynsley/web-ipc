@@ -28,7 +28,7 @@ export function LoginForm({ onChallenge }) {
   }
 
   return (
-    <form onSubmit={submit} aria-busy={busy} className="mt-8 grid gap-4.5">
+    <form onSubmit={submit} aria-busy={busy} className="mt-8 grid grid-cols-1 gap-4.5">
       <Field
         label="Correo institucional"
         name="email"

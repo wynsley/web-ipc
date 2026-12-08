@@ -172,7 +172,7 @@ export function DocumentsPanel() {
       )}
 
       {data && (
-        <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.items.map((doc) => (
             <DocumentSlotCard
               key={doc.slotKey}

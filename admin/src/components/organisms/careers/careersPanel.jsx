@@ -58,7 +58,7 @@ export function CareersPanel() {
           </Button>
         </div>
 
-        <div className="rounded-xl border border-line bg-card p-5">
+        <div className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={badge.variant} text={badge.label} />
             <Badge variant="neutral" text={manager.activeCareer.routePath} />
@@ -85,7 +85,7 @@ export function CareersPanel() {
           <StatusBanner role="alert" variant="danger" text={manager.error} />
         )}
 
-        <div className="space-y-5 rounded-xl border border-line bg-card p-5">
+        <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
           <CareerEditor
             data={manager.draft}
             onChange={manager.updateDraft}
@@ -93,8 +93,8 @@ export function CareersPanel() {
             disabled={manager.busy}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
                 type="button"
                 variant="primary"
@@ -227,14 +227,14 @@ export function CareersPanel() {
       )}
 
       {manager.catalog && (
-        <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {manager.catalog.items.map((career) => {
             const badge = careerBadge(career);
             const active = career.draftData;
             return (
               <li
                 key={career.slug}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">

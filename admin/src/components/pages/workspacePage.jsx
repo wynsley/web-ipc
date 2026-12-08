@@ -42,9 +42,10 @@ export function WorkspacePage({ admin, onLogout }) {
         id="main-content"
         ref={main}
         tabIndex={-1}
-        className="mx-auto w-full max-w-285 px-6 py-8 outline-none md:px-12 md:py-12"
+        className="mx-auto w-full max-w-285 px-4 pt-4 pb-10 outline-none sm:px-6 sm:py-8 md:px-10 md:py-10 xl:px-12 xl:py-12"
       >
-        <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-5">
+        {/* En móvil la barra superior y el menú ya muestran la marca y la cuenta: el encabezado queda solo para lectores de pantalla. */}
+        <header className="sr-only md:not-sr-only md:flex md:flex-wrap md:items-baseline md:justify-between md:gap-3 md:border-b md:border-line md:pb-5">
           <Title level="h1" size="section" text="Panel administrativo" />
           <Paragraph size="small" variant="default">
             {admin.name} · {ROLE_LABELS[admin.role]}

@@ -41,7 +41,7 @@ export function GraduatesBlockEditor({
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <TextareaField
         label="Descripción introductoria de Egresados destacados"
         rows={2}
@@ -67,11 +67,11 @@ export function GraduatesBlockEditor({
         </Button>
       </div>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
           <section
             key={index}
-            className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+            className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={item.name || `Egresado ${index + 1}`} />
@@ -99,7 +99,7 @@ export function GraduatesBlockEditor({
               onChange={(photoUrl) => updateItem(index, "photoUrl", photoUrl)}
             />
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
               <Field
                 label="Nombre completo"
                 value={item.name}

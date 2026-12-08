@@ -107,7 +107,7 @@ export function ContentBlockWorkspace({
         </Button>
       </div>
 
-      <div className="rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+      <div className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -163,7 +163,7 @@ export function ContentBlockWorkspace({
       )}
 
       {workspaceTab === "edit" && Editor && (
-        <div className="space-y-5 rounded-xl border border-line bg-card p-5">
+        <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
           <Editor
             data={draft}
             onChange={onDraftChange}
@@ -171,7 +171,7 @@ export function ContentBlockWorkspace({
             disabled={busy}
           />
 
-          <div className="grid gap-4 border-t border-line pt-5">
+          <div className="grid grid-cols-1 gap-4 border-t border-line pt-5">
             <Field
               label="Resumen breve para el historial (opcional al publicar)"
               value={summary}
@@ -180,8 +180,8 @@ export function ContentBlockWorkspace({
               placeholder="Ej. Actualización de tarifas y horarios 2027"
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 <Button
                   type="button"
                   variant="primary"
@@ -277,7 +277,7 @@ export function ContentBlockWorkspace({
       )}
 
       {workspaceTab === "preview" && (
-        <div className="space-y-4 rounded-xl border border-line bg-card p-5">
+        <div className="space-y-4 rounded-xl border border-line bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <Title level="h4" text="Vista previa antes de publicar" />

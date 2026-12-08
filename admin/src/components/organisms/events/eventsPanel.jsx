@@ -116,12 +116,12 @@ export function EventsPanel() {
         <Paragraph role="status" text="Cargando eventos…" className="mt-5" />
       )}
       {list && !list.events.length && (
-        <div className="mt-5 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
           <Paragraph text={EMPTY_MESSAGES[scope] ?? EMPTY_MESSAGES.all} />
         </div>
       )}
       {list && list.events.length > 0 && (
-        <ul className="mt-5 grid gap-4">
+        <ul className="mt-5 grid grid-cols-1 gap-4">
           {list.events.map((event) => (
             <EventCard
               key={event.id}

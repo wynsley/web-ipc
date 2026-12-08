@@ -46,7 +46,7 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
 
       <MediaSourceTabs mode={mode} disabled={disabled} onChange={switchMode} />
 
-      <div className="mt-4 grid gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3">
         {mode === "link" && (
           <>
             <Field

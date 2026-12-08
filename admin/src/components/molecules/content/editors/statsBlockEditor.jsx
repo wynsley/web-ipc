@@ -24,7 +24,7 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Paragraph
         size="sm"
         text="El diseño reserva exactamente 3 indicadores institucionales para mantener el equilibrio visual en Inicio y Vida estudiantil."
@@ -32,13 +32,13 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
       {data.items.map((item, index) => (
         <section
           key={index}
-          className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+          className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
         >
           <Title
             level="h4"
             text={SLOT_LABELS[index] || `Indicador ${index + 1}`}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field
               label="Valor numérico"
               type="number"

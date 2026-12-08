@@ -16,7 +16,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
 
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <EditorSection title="Datos generales y portada">
         <InlineImagePicker
           label="Imagen de portada de la carrera (opcional)"
@@ -28,7 +28,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
             onChange((current) => ({ ...current, coverImageUrl }))
           }
         />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Nombre de la carrera"
             value={data.title}
@@ -118,7 +118,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
           onChange={(workplaces) =>
             onChange((current) => ({ ...current, workplaces }))
           }
-          className="grid gap-2.5 md:grid-cols-2"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
         />
       </EditorSection>
 

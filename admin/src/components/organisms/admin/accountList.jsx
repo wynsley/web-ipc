@@ -143,7 +143,7 @@ export function AccountList({ revision, onIssued }) {
           text="Todavía no hay cuentas registradas."
         />
       ) : accounts ? (
-        <ul className="mt-4 grid gap-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3">
           {accounts.map((account) => (
             <AccountItem
               key={account.id}

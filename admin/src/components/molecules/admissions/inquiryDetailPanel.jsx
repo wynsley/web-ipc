@@ -23,8 +23,8 @@ export function InquiryDetailPanel({
   const phoneHref = "tel:" + inquiry.phone.replace(/[^\d+]/g, "");
 
   return (
-    <div className="space-y-4 border-t border-line bg-surface/55 p-4 sm:p-5">
-      <div className="grid gap-3 rounded-lg border border-line/80 bg-card/70 p-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-4 border-t border-line bg-surface/55 p-4 sm:p-5">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-line/80 bg-card/70 p-3.5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="min-w-0 space-y-1">
           <span className="flex items-center gap-1.5 font-poppins text-xs font-semibold text-muted">
             <FiMail aria-hidden="true" className="text-blue-light" />

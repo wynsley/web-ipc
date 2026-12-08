@@ -5,7 +5,7 @@ import { ContentPreviewStage2 } from "./contentPreviewStage2";
 
 function ContactPreview({ data }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Encabezado y sede" />
         <Paragraph size="sm" className="mt-2 text-ink" text={data.address} />
@@ -46,7 +46,7 @@ function FeesPreview({ data }) {
   return (
     <div className="rounded-xl border border-blue-light/30 bg-blue-deep p-5 text-white">
       <p className="font-hani text-lg font-bold">{data.sectionTitle}</p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {data.items.map((item, index) => (
           <div
             key={`${item.label}-${index}`}
@@ -70,7 +70,7 @@ function FeesPreview({ data }) {
 
 function StatsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {data.items.map((item, index) => (
         <div
           key={index}
@@ -96,7 +96,7 @@ function StatsPreview({ data }) {
 
 function ProcessPreview({ data }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Requisitos" />
         <ul className="mt-2 list-disc space-y-1 pl-5 font-poppins text-sm text-ink">
@@ -134,8 +134,8 @@ function ProcessPreview({ data }) {
 
 function IdentityPreview({ data }) {
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-line bg-soft/60 p-4">
           <Title level="h5" text={data.missionTitle} />
           <Paragraph size="sm" className="mt-2 text-ink" text={data.missionText} />
@@ -148,7 +148,7 @@ function IdentityPreview({ data }) {
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Valores institucionales" />
         <Paragraph size="sm" className="mt-1" text={data.valuesIntro} />
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {data.values.map((item, index) => (
             <li
               key={index}
@@ -166,7 +166,7 @@ function IdentityPreview({ data }) {
 
 function AgreementsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {data.items.map((item, index) => (
         <div
           key={index}

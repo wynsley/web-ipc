@@ -86,8 +86,8 @@ export function EventCard({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/65 px-5 py-3.5 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-3 border-t border-line bg-surface/65 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>button]:px-2.5 sm:[&>button]:px-3.5">
           <Button
             variant={activeAction === "reschedule" ? "primary" : "secondary"}
             size="sm"
@@ -127,10 +127,11 @@ export function EventCard({
             text={isShowingHistory ? "Ocultar historial" : "Ver historial"}
             disabled={busy}
             onClick={() => onToggleHistory(event)}
+            className="col-span-2 justify-self-start"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>*:last-child]:col-span-2">
           {!event.published && (
             <>
               <Button

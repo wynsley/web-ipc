@@ -10,8 +10,8 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+    <div className="grid grid-cols-1 gap-6">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
           <Title level="h4" text="Sede y horarios de atención" />
           <Paragraph
@@ -19,7 +19,7 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
             text="Se muestran en la barra superior y en el pie de página."
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Dirección institucional"
             value={data.address}
@@ -67,7 +67,7 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
           <Title level="h4" text="Canales de contacto y Q10" />
           <Paragraph
@@ -75,7 +75,7 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
             text="WhatsApp se usa en el botón flotante y en el pie de página."
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Teléfono visible (opcional)"
             value={data.phone}
@@ -112,7 +112,7 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
           <Title level="h4" text="Redes sociales" />
           <Paragraph
@@ -120,7 +120,7 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
             text="Deja vacío cualquier enlace que no desees mostrar en el pie de página."
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Field
             label="Facebook (https://)"
             type="url"

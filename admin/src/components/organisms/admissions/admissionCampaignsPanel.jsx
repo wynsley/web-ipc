@@ -105,7 +105,7 @@ export function AdmissionCampaignsPanel() {
           )}
 
           {currentLoaded && !campaign && !creating && (
-            <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center">
+            <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <Title level="h4" text="Sin convocatoria activa en este momento" />
                 <Paragraph
@@ -186,13 +186,13 @@ export function AdmissionCampaignsPanel() {
           )}
 
           {historyData && !historyData.campaigns.length && (
-            <div className="mt-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+            <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
               <Paragraph text="Todavía no hay convocatorias finalizadas en el historial." />
             </div>
           )}
 
           {historyData && historyData.campaigns.length > 0 && (
-            <ul className="mt-4 grid gap-3">
+            <ul className="mt-4 grid grid-cols-1 gap-3">
               {historyData.campaigns.map((item) => (
                 <CampaignHistoryCard
                   key={item.id}

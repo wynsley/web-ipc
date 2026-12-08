@@ -30,7 +30,7 @@ export function ContentRevisionHistory({
 
   if (!revisions.items.length) {
     return (
-      <div className="mt-4 rounded-xl border border-line bg-card p-6">
+      <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6">
         <Paragraph text="Aún no hay revisiones publicadas para este bloque. La primera revisión se creará al pulsar «Publicar en la web»." />
       </div>
     );
@@ -43,7 +43,7 @@ export function ContentRevisionHistory({
         text="Cada publicación queda guardada de forma inmutable. Restaurar una revisión anterior crea siempre una nueva revisión sin borrar el historial."
       />
 
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-1 gap-3">
         {revisions.items.map((rev) => {
           const isOpen = expanded === rev.revisionNumber;
           const isConfirming = confirming === rev.revisionNumber;

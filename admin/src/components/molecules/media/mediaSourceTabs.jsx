@@ -27,10 +27,10 @@ export function MediaSourceTabs({ mode, disabled, onChange }) {
           />
           <Paragraph
             as="span"
-            className="flex h-full items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-2.5 text-center text-xs font-bold text-muted transition-colors peer-checked:border-blue-light/30 peer-checked:bg-soft peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 sm:gap-2 sm:text-sm"
+            className="flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-md border border-transparent px-1.5 py-2 text-center text-xs leading-tight font-bold sm:flex-row text-muted transition-colors peer-checked:border-blue-light/30 peer-checked:bg-soft peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 sm:gap-2 sm:text-sm"
           >
             <Icon aria-hidden="true" className="shrink-0 text-base" />
-            <span className="truncate">{label}</span>
+            <span className="sm:truncate">{label}</span>
           </Paragraph>
         </Label>
       ))}
