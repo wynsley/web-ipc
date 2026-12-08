@@ -348,7 +348,8 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [x] Hacer opcional `SHADOW_DATABASE_URL` en `backend/prisma.config.js` y añadir el script `prisma migrate deploy` (`C-04`, corregido el 6 de diciembre de 2026).
 - [x] Separar portada en borrador y portada publicada en el módulo `careers` y en `imageRepository` / `imageMaintenanceRepository` (`C-03`, corregido el 6 de diciembre de 2026).
 - [x] Corregir `jsonBody({ maxBytes: ... })` en `contentRoutes.js` y `careerRoutes.js` (`A-01`, corregido el 8 de diciembre de 2026).
-- [ ] Impedir que subir un PDF en `/admin/documentos` sobrescriba en vivo un documento ya publicado (`A-02`) y corregir `fetchDocumentBlob` (`401`) + vista previa sin bloqueo de popups (`A-03`).
+- [x] Impedir que subir un PDF en `/admin/documentos` sobrescriba en vivo un documento ya publicado (`A-02`, corregido el 8 de diciembre de 2026).
+- [ ] Corregir `fetchDocumentBlob` (`401`) + vista previa sin bloqueo de popups (`A-03`).
 - [ ] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`).
 - [ ] Pasar `goTo` a `<Dost />` en `HomeBanner`, corregir `"DESCUBRE NUESTRAS CARRERAS"` / `"¡Tu futuro comienza aquí!"` y conectar el botón «Contáctanos» en `OurTeam` (`A-06`).
 - [ ] Exigir reautenticación TOTP en alta/desactivación de cuentas, revocar sesiones al emitir recuperación, habilitar reactivación/cambio de rol y añadir soporte completo de `ops.*` en Auditoría (`A-04`, `M-02`).

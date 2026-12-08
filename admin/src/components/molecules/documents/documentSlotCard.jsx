@@ -52,6 +52,10 @@ export function DocumentSlotCard({
   function acceptPdf(file) {
     if (!file || busy) return;
     setLocalError("");
+    if (doc.published) {
+      setLocalError("Retira el documento a borrador antes de reemplazar el PDF.");
+      return;
+    }
     const isPdf =
       file.type === "application/pdf" ||
       file.name?.toLowerCase().endsWith(".pdf");
@@ -206,27 +210,31 @@ export function DocumentSlotCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        <div className="relative">
-          <Input
-            id={inputId}
-            type="file"
-            accept="application/pdf,.pdf"
-            disabled={busy}
-            onChange={(event) => {
-              acceptPdf(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-            className="peer sr-only"
-          />
-          <Label
-            htmlFor={inputId}
-            variant="light"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
-          >
-            <FiUploadCloud aria-hidden="true" />
-            {doc.hasFile ? "Reemplazar PDF" : "Subir PDF"}
-          </Label>
-        </div>
+        {doc.published ? (
+          <Paragraph size="sm" text="Para reemplazar el PDF, retíralo primero." />
+        ) : (
+          <div className="relative">
+            <Input
+              id={inputId}
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={busy}
+              onChange={(event) => {
+                acceptPdf(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+              className="peer sr-only"
+            />
+            <Label
+              htmlFor={inputId}
+              variant="light"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
+            >
+              <FiUploadCloud aria-hidden="true" />
+              {doc.hasFile ? "Reemplazar PDF" : "Subir PDF"}
+            </Label>
+          </div>
+        )}
 
         {doc.hasFile && (
           <>

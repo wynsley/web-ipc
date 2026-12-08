@@ -153,11 +153,17 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
       304,
     );
 
-    // Reemplazar PDF publicado actualiza bytes y cambia ETag
-    const up2 = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
-    assert.equal(up2.status, 200);
-    const doc4 = (await up2.json()).data;
-    assert.notEqual(doc4.sha256, doc3.sha256);
+    // Reemplazar un PDF publicado se rechaza (A-02): el archivo público no cambia
+    const blocked = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
+    assert.equal(blocked.status, 409);
+    assert.equal((await blocked.json()).error.code, "DOCUMENT_PUBLISHED");
+    const stillLive = await ctx.app.request(`/api/v1/documents/${slotKey}/file`);
+    assert.equal(stillLive.status, 200);
+    assert.equal(stillLive.headers.get("etag"), etag);
+    assert.deepEqual(Buffer.from(await stillLive.arrayBuffer()), SAMPLE_PDF);
+    const row = await ctx.db.document.findUnique({ where: { slotKey } });
+    assert.equal(row.version, doc3.version);
+    assert.equal(row.sha256, doc3.sha256);
 
     // No se puede borrar mientras esté publicado (409)
     assert.equal(
@@ -165,20 +171,26 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
         await ctx.app.request(`/api/v1/admin/documents/${slotKey}`, {
           method: "DELETE",
           headers: { ...headers(adminSession), "Content-Type": "application/json" },
-          body: JSON.stringify({ version: doc4.version }),
+          body: JSON.stringify({ version: doc3.version }),
         })
       ).status,
       409,
     );
 
-    // Retirar a borrador y eliminar definitivamente
+    // Retirar a borrador, reemplazar el PDF en privado y eliminar definitivamente
     const unpubRes = await ctx.app.request(`/api/v1/admin/documents/${slotKey}/unpublish`, {
       method: "POST",
       headers: { ...headers(adminSession), "Content-Type": "application/json" },
-      body: JSON.stringify({ version: doc4.version }),
+      body: JSON.stringify({ version: doc3.version }),
     });
     assert.equal(unpubRes.status, 200);
-    const doc5 = (await unpubRes.json()).data;
+    assert.equal((await ctx.app.request(`/api/v1/documents/${slotKey}/file`)).status, 404);
+
+    const up2 = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
+    assert.equal(up2.status, 200);
+    const doc5 = (await up2.json()).data;
+    assert.notEqual(doc5.sha256, doc3.sha256);
+    assert.equal(doc5.published, false);
 
     assert.equal(
       (

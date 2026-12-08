@@ -6,6 +6,12 @@
 - `jsonBody` en `middleware/requestBody.js` acepta `{ maxBytes }` o un número, y lanza `TypeError` ante límites no enteros o no positivos.
 - Pruebas: 20 KiB llega a validación (`422`) y 70 KiB da `413` en `/api/v1/admin/content` y `/api/v1/admin/careers`, más una prueba unitaria de `jsonBody`. 91/91 en backend.
 
+## Reemplazo de PDF publicado bloqueado (A-02) — 8 de diciembre de 2026
+
+- `documentRepository.upsertUpload` responde `409 DOCUMENT_PUBLISHED` si la ranura está publicada; el PDF nuevo se descarta y el público no cambia. Para reemplazarlo: «Retirar», subir y «Publicar» (mismo criterio que Eventos y que el borrado).
+- Panel: `DocumentSlotCard` oculta «Reemplazar PDF» en documentos publicados y lo indica; `DocumentsPanel` lo explica en su descripción.
+- Prueba en `documentsAndCareers.test.js`: subida sobre publicado → `409`, mismo ETag y bytes públicos; tras retirar, el reemplazo funciona en privado. 91/91 en backend, 18/18 en admin.
+
 ## Correcciones críticas de la auditoría (C-01 a C-04) — 6 de diciembre de 2026
 
 - Retirado el candado de `backend/src/config/env.js` que impedía iniciar con `NODE_ENV=production`. `production` ahora se deriva de `NODE_ENV` (antes estaba fijo en `false`) y la validación quedó en la función pura `parseConfig(source)`, que `loadConfig()` invoca tras leer `.env`.

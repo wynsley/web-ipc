@@ -14,6 +14,8 @@ const documentConflict = () =>
     "Este documento cambió en otra sesión. Recarga la lista antes de continuar.",
   );
 
+const publishedDocument = (message) => new AppError(409, "DOCUMENT_PUBLISHED", message);
+
 function serializeDocument(slot, row) {
   const hasFile = Boolean(row);
   const status = !row ? "missing" : row.published ? "published" : "draft";
@@ -155,6 +157,10 @@ export function createDocumentRepository(db) {
           };
         }
 
+        // Un PDF publicado no se sobrescribe en vivo: primero se retira a borrador.
+        if (existing.published)
+          throw publishedDocument("Retira el documento a borrador antes de reemplazar el PDF.");
+
         const updated = await tx.document.update({
           where: { id: existing.id },
           data: {
@@ -236,11 +242,7 @@ export function createDocumentRepository(db) {
         if (!existing) throw missingDocumentSlot();
         if (existing.version !== version) throw documentConflict();
         if (existing.published) {
-          throw new AppError(
-            409,
-            "DOCUMENT_PUBLISHED",
-            "Retira el documento a borrador antes de eliminarlo.",
-          );
+          throw publishedDocument("Retira el documento a borrador antes de eliminarlo.");
         }
         await tx.document.delete({ where: { id: existing.id } });
         return { result: { removedStorageKey: existing.storageKey }, targetId: existing.id };

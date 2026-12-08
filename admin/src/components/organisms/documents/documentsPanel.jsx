@@ -96,7 +96,7 @@ export function DocumentsPanel() {
           <Paragraph
             size="sm"
             className="mt-0.5 max-w-3xl"
-            text="Sube los PDFs oficiales de planes de estudio, mallas curriculares y titulación (máximo 10 MB). Los archivos nuevos quedan en borrador privado hasta que pulses «Publicar»."
+            text="Sube los PDFs oficiales de planes de estudio, mallas curriculares y titulación (máximo 10 MB). Los archivos nuevos quedan en borrador privado hasta que pulses «Publicar». Para reemplazar un PDF publicado, retíralo primero."
           />
         </div>
 
