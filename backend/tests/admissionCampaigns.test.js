@@ -210,7 +210,10 @@ test("Convocatoria única de admisión: bloqueo de duplicados, edición en vivo,
 
     // La lectura pública oculta una convocatoria vencida sin escribir en la BD
     const pastExam = new Date("2020-01-01T09:00:00-05:00");
-    await ctx.db.admissionCampaign.update({ where: { id: camp2.id }, data: { examDate: pastExam } });
+    await ctx.db.admissionCampaign.update({
+      where: { id: camp2.id },
+      data: { examDate: pastExam },
+    });
     const hidden = await (await ctx.app.request("/api/v1/admissions/campaign")).json();
     assert.equal(hidden.data.campaign, null);
     assert.equal(
