@@ -13,6 +13,8 @@ import { createInquiryMaintenanceService } from "./modules/inquiries/inquiryMain
 import { startInquiryAutoArchive } from "./jobs/inquiryAutoArchive.js";
 import { createAdmissionCampaignMaintenanceService } from "./modules/admissions/admissionCampaignMaintenanceService.js";
 import { startAdmissionCampaignAutoFinish } from "./jobs/admissionCampaignAutoFinish.js";
+import { createAuthMaintenanceService } from "./modules/auth/authMaintenanceService.js";
+import { startAuthCleanup } from "./jobs/authCleanup.js";
 
 const config = loadConfig();
 const resolveClientIp = createClientIpResolver(config.trustedProxies);
@@ -37,6 +39,7 @@ const stopInquiryArchive = startInquiryAutoArchive(
 const stopCampaignAutoFinish = startAdmissionCampaignAutoFinish(
   createAdmissionCampaignMaintenanceService(db),
 );
+const stopAuthCleanup = startAuthCleanup(createAuthMaintenanceService(db));
 const server = serve(
   {
     fetch: app.fetch,
@@ -49,7 +52,7 @@ const server = serve(
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
     server.close(async () => {
-      await Promise.all([stopCleanup(), stopInquiryArchive(), stopCampaignAutoFinish()]);
+      await Promise.all([stopCleanup(), stopInquiryArchive(), stopCampaignAutoFinish(), stopAuthCleanup()]);
       await db.$disconnect();
       process.exit(0);
     });

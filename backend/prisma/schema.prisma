@@ -42,6 +42,14 @@ model Admin {
   assignedInquiries Inquiry[]     @relation("AssignedInquiries")
   inquiryNotes      InquiryNote[] @relation("AuthoredInquiryNotes")
 
+  // Autoría de contenido: si se borrara la cuenta, se conserva el nombre guardado y el id queda en NULL.
+  eventChanges           EventChange[]     @relation("EventChangeActor")
+  updatedContentBlocks   ContentBlock[]    @relation("ContentBlockUpdatedBy")
+  publishedContentBlocks ContentBlock[]    @relation("ContentBlockPublishedBy")
+  contentRevisions       ContentRevision[] @relation("ContentRevisionActor")
+  uploadedDocuments      Document[]        @relation("DocumentUploadedBy")
+  updatedCareers         Career[]          @relation("CareerUpdatedBy")
+
   @@map("admins")
 }
 
@@ -118,6 +126,8 @@ model AuditLog {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
   @@map("audit_logs")
 }
 
@@ -176,34 +186,36 @@ model EventChange {
   reason    String   @db.VarChar(500)
   before    Json
   after     Json
-  actorId   String   @db.Uuid
+  actorId   String?  @db.Uuid
+  actor     Admin?   @relation("EventChangeActor", fields: [actorId], references: [id], onDelete: SetNull)
   actorName String   @db.VarChar(100)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([eventId, createdAt])
+  @@index([actorId])
   @@map("event_changes")
 }
 
 model Inquiry {
-  id             String        @id @default(uuid()) @db.Uuid
-  name           String        @db.VarChar(100)
-  email          String        @db.VarChar(254)
-  phone          String        @db.VarChar(20)
+  id                String        @id @default(uuid()) @db.Uuid
+  name              String        @db.VarChar(100)
+  email             String        @db.VarChar(254)
+  phone             String        @db.VarChar(20)
   // Distrito o ciudad (antes "address"; las filas antiguas conservan la dirección).
-  district       String        @db.VarChar(200)
-  career         String        @db.VarChar(32)
-  shift          String        @db.VarChar(16)
-  message        String        @db.VarChar(1000)
+  district          String        @db.VarChar(200)
+  career            String        @db.VarChar(32)
+  shift             String        @db.VarChar(16)
+  message           String        @db.VarChar(1000)
   // Momento en que la persona aceptó la Política de Privacidad (null en consultas previas).
-  privacyAcceptedAt DateTime?  @db.Timestamptz(3)
-  status         InquiryStatus @default(new)
-  assignedToId   String?       @db.Uuid
-  assignedTo     Admin?        @relation("AssignedInquiries", fields: [assignedToId], references: [id], onDelete: SetNull)
-  idempotencyKey String?       @unique @db.Char(64)
-  version        Int           @default(1)
-  resolvedAt     DateTime?     @db.Timestamptz(3)
-  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  privacyAcceptedAt DateTime?     @db.Timestamptz(3)
+  status            InquiryStatus @default(new)
+  assignedToId      String?       @db.Uuid
+  assignedTo        Admin?        @relation("AssignedInquiries", fields: [assignedToId], references: [id], onDelete: SetNull)
+  idempotencyKey    String?       @unique @db.Char(64)
+  version           Int           @default(1)
+  resolvedAt        DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
 
   notes InquiryNote[]
 
@@ -211,6 +223,8 @@ model Inquiry {
   @@index([assignedToId, status])
   @@index([career, status])
   @@index([createdAt])
+  // Consulta del archivado automático (inquiryMaintenanceService).
+  @@index([status, resolvedAt])
   @@map("inquiries")
 }
 
@@ -258,6 +272,10 @@ model AdmissionCampaign {
   @@index([status, updatedAt])
   @@index([published, updatedAt])
   @@index([bannerUrl])
+  // También existe el índice único parcial "admission_campaigns_single_current_idx"
+  // (WHERE status IN ('draft', 'published')), creado en SQL en la migración
+  // 20261119150623_refine_admission_campaign_lifecycle: garantiza una sola convocatoria
+  // vigente. Prisma no lo representa; no borrarlo al generar migraciones.
   @@map("admission_campaigns")
 }
 
@@ -273,8 +291,10 @@ model ContentBlock {
   version           Int       @default(1)
   publishedAt       DateTime? @db.Timestamptz(3)
   publishedById     String?   @db.Uuid
+  publishedBy       Admin?    @relation("ContentBlockPublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
   publishedByName   String?   @db.VarChar(100)
   updatedById       String?   @db.Uuid
+  updatedBy         Admin?    @relation("ContentBlockUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   updatedByName     String?   @db.VarChar(100)
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
@@ -296,6 +316,7 @@ model ContentRevision {
   summary              String?      @db.VarChar(300)
   restoredFromRevision Int?
   actorId              String?      @db.Uuid
+  actor                Admin?       @relation("ContentRevisionActor", fields: [actorId], references: [id], onDelete: SetNull)
   actorName            String       @db.VarChar(100)
   createdAt            DateTime     @default(now()) @db.Timestamptz(3)
 
@@ -317,6 +338,7 @@ model Document {
   publishedAt    DateTime? @db.Timestamptz(3)
   version        Int       @default(1)
   uploadedById   String?   @db.Uuid
+  uploadedBy     Admin?    @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
   uploadedByName String    @db.VarChar(100)
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
@@ -343,6 +365,7 @@ model Career {
   publishedAt            DateTime? @db.Timestamptz(3)
   version                Int       @default(1)
   updatedById            String?   @db.Uuid
+  updatedBy              Admin?    @relation("CareerUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   updatedByName          String?   @db.VarChar(100)
   createdAt              DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
