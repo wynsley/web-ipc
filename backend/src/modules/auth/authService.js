@@ -83,5 +83,9 @@ export async function createAuthService(repository, config) {
       await repository.limit(digest("inquiry-global"), 100, 15 * 60_000);
       await repository.limit(digest("inquiry-ip:" + ip), 5, 15 * 60_000);
     },
+    async releasePublicInquiry(ip) {
+      await repository.release(digest("inquiry-global"));
+      await repository.release(digest("inquiry-ip:" + ip));
+    },
   };
 }

@@ -39,27 +39,36 @@ const assertInquiryId = (c) => assertUuidParam(c, "id", missingInquiry);
 export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
   const routes = new Hono();
   routes.post("/", noStore, ...jsonBody(), async (c) => {
-    await auth.throttlePublicInquiry(clientIp(c));
-    const rawKey = c.req.header("Idempotency-Key");
-    let keyHash = null;
-    if (rawKey !== undefined) {
-      const parsedKey = idempotencyKeySchema.safeParse(rawKey);
-      if (!parsedKey.success) {
-        throw new AppError(422, "INVALID_IDEMPOTENCY_KEY", "Clave de idempotencia inválida.");
+    const ip = clientIp(c);
+    await auth.throttlePublicInquiry(ip);
+    try {
+      const rawKey = c.req.header("Idempotency-Key");
+      let keyHash = null;
+      if (rawKey !== undefined) {
+        const parsedKey = idempotencyKeySchema.safeParse(rawKey);
+        if (!parsedKey.success) {
+          throw new AppError(422, "INVALID_IDEMPOTENCY_KEY", "Clave de idempotencia inválida.");
+        }
+        keyHash = digest("inquiry-idempotency:" + parsedKey.data);
       }
-      keyHash = digest("inquiry-idempotency:" + parsedKey.data);
+      const input = await readInput(c, publicInquiryInput);
+      delete input.privacyAccepted;
+      const { inquiry, duplicate } = await inquiries.createPublic(
+        { ...input, privacyAcceptedAt: new Date() },
+        keyHash,
+        c.get("requestId"),
+      );
+      return c.json(
+        { data: duplicate ? { ...inquiry, duplicate: true } : inquiry },
+        duplicate ? 200 : 201,
+      );
+    } catch (error) {
+      // Un fallo del servidor no debe gastar los 5 envíos de la persona.
+      if (!(error instanceof AppError) || error.status >= 500) {
+        await auth.releasePublicInquiry(ip).catch(() => {});
+      }
+      throw error;
     }
-    const input = await readInput(c, publicInquiryInput);
-    delete input.privacyAccepted;
-    const { inquiry, duplicate } = await inquiries.createPublic(
-      { ...input, privacyAcceptedAt: new Date() },
-      keyHash,
-      c.get("requestId"),
-    );
-    return c.json(
-      { data: duplicate ? { ...inquiry, duplicate: true } : inquiry },
-      duplicate ? 200 : 201,
-    );
   });
   return routes;
 }

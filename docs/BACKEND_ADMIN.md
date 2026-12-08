@@ -7,6 +7,7 @@
 - `ContactForm` añade la casilla obligatoria con enlace a `/privacy` (`molecules/shared/privacyConsent.jsx`).
 - Catálogos base sin `i.pravatar.cc` (fotos vacías → fondo institucional de `Image`) y sin redes genéricas (`facebook.com`, etc.; el pie solo muestra las redes con URL).
 - Nombres de carrera unificados en el panel y el formulario: «Computación e Informática», «Traducción de Idiomas», «Administración de Empresas».
+- Límite anti-spam (5 envíos / 15 min por IP en `auth_rate_limits`): si el servidor falla (5xx o error no controlado) se devuelve el intento con `releasePublicInquiry`; los rechazos de la persona (422, 409) siguen contando. Prueba `tests/inquiryRateLimit.test.js`.
 - Pendiente del instituto (no es código): texto legal definitivo de `/privacy`, correo y redes reales, fotos y cifras reales de equipo y egresados.
 
 ## Inicio y Nosotros (A-06) — 8 de diciembre de 2026
