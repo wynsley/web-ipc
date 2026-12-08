@@ -18,8 +18,8 @@ export const CONTACT_FORM_GROUPS = [
   ],
   [
     { 
-      name: "address",  
-      label: "Dirección", 
+      name: "district",
+      label: "Distrito o ciudad",
       type: "text" 
     },
     {
@@ -33,7 +33,7 @@ export const CONTACT_FORM_GROUPS = [
         },
         { 
           value: "administracion", 
-          text: "Administración" 
+          text: "Administración de Empresas" 
         },
         { 
           value: "contabilidad", 
@@ -41,11 +41,11 @@ export const CONTACT_FORM_GROUPS = [
         },
         { 
           value: "informatica", 
-          text: "Informática" 
+          text: "Computación e Informática" 
         },
         { 
           value: "idiomas", 
-          text: "Idiomas" 
+          text: "Traducción de Idiomas" 
         },
       ],
     },

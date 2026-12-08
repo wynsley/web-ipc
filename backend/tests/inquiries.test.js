@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { digest } from "../src/modules/auth/authCrypto.js";
 import { safeCsvCell } from "../src/modules/inquiries/inquiryCsv.js";
+import { publicInquiryInput } from "../src/modules/inquiries/inquirySchema.js";
 import { createInquiryMaintenanceService } from "../src/modules/inquiries/inquiryMaintenanceService.js";
 import { createJwtContext } from "./helpers/jwtContext.js";
 import { finishTestLogin } from "./helpers/mfaLogin.js";
@@ -11,10 +12,11 @@ const validPayload = {
   name: "María José Quispe",
   email: "Maria.Quispe@outlook.com",
   phone: "+51 987-654-321",
-  address: "Jr. Lima #234, Celendín - Cajamarca",
+  district: "Celendín",
   career: "administracion",
   shift: "manana",
   message: "Quisiera información sobre vacantes y horarios de matrícula.",
+  privacyAccepted: true,
 };
 
 test("Consultas públicas: validación, adaptador /contact, idempotencia y límite anti-spam", async () => {
@@ -74,6 +76,7 @@ test("Consultas públicas: validación, adaptador /contact, idempotencia y lími
     ids.push(contactId);
     const stored = await ctx.db.inquiry.findUnique({ where: { id: contactId } });
     assert.equal(stored.email, "postulante@ipc.edu.pe");
+    assert.ok(stored.privacyAcceptedAt instanceof Date);
 
     // Límite anti-spam independiente del login
     await ctx.db.authRateLimit.update({
@@ -87,6 +90,19 @@ test("Consultas públicas: validación, adaptador /contact, idempotencia y lími
       body: JSON.stringify({ email: "otro@ipc.test", password: "ClaveDePruebaSegura123!" }),
     });
     assert.equal(loginAttempt.status, 401);
+
+    // Sin aceptar la Política de Privacidad no se guarda nada (Ley N.° 29733)
+    const withoutConsent = { ...validPayload };
+    delete withoutConsent.privacyAccepted;
+    // Se reinicia el contador anti-spam para aislar esta comprobación.
+    await ctx.db.authRateLimit.deleteMany({ where: { key: digest("inquiry-ip:jwt-tests") } });
+    const refused = await submit("/api/v1/inquiries", withoutConsent);
+    assert.equal(refused.status, 422);
+    assert.match((await refused.json()).error.fields.privacyAccepted[0], /Política de Privacidad/);
+    assert.equal(
+      publicInquiryInput.safeParse({ ...validPayload, privacyAccepted: false }).success,
+      false,
+    );
   } finally {
     await ctx.db.inquiry.deleteMany({ where: { id: { in: ids } } });
     await ctx.db.$disconnect();

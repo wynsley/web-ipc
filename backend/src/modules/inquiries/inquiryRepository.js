@@ -17,7 +17,7 @@ const summarySelect = {
   name: true,
   email: true,
   phone: true,
-  address: true,
+  district: true,
   career: true,
   shift: true,
   message: true,

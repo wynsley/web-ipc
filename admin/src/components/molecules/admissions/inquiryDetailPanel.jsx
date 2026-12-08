@@ -57,13 +57,13 @@ export function InquiryDetailPanel({
         <div className="min-w-0 space-y-1 sm:col-span-2 lg:col-span-1">
           <span className="flex items-center gap-1.5 font-poppins text-xs font-semibold text-muted">
             <FiMapPin aria-hidden="true" className="text-blue-light" />
-            Dirección y registro
+            Distrito o ciudad y registro
           </span>
           <Paragraph
             size="sm"
             variant="ink"
             className="break-words"
-            text={inquiry.address}
+            text={inquiry.district || "—"}
           />
           <Paragraph
             size="sm"

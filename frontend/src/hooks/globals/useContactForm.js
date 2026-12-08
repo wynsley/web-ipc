@@ -6,10 +6,13 @@ import { ContactFormValidator } from "../../validations/validationCredentials";
 const ALL_FIELDS = CONTACT_FORM_GROUPS.flat();
 
 const buildInitialValues = () =>
-  ALL_FIELDS.reduce((acc, field) => {
-    acc[field.name] = field.type === "select" ? "0" : "";
-    return acc;
-  }, {});
+  ALL_FIELDS.reduce(
+    (acc, field) => {
+      acc[field.name] = field.type === "select" ? "0" : "";
+      return acc;
+    },
+    { privacyAccepted: false },
+  );
 
 const initialToast = { visible: false, type: "error", message: "" };
 
@@ -45,7 +48,7 @@ function useContactForm() {
 
   const setValue = (name) => (e) => {
     if (sending.current) return;
-    let val = e.target.value;
+    let val = e.target.type === "checkbox" ? e.target.checked : e.target.value;
 
     if (name === "phone") {
       // Solo dígitos y un '+' opcional al inicio

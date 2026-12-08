@@ -187,10 +187,13 @@ model Inquiry {
   name           String        @db.VarChar(100)
   email          String        @db.VarChar(254)
   phone          String        @db.VarChar(20)
-  address        String        @db.VarChar(200)
+  // Distrito o ciudad (antes "address"; las filas antiguas conservan la dirección).
+  district       String        @db.VarChar(200)
   career         String        @db.VarChar(32)
   shift          String        @db.VarChar(16)
   message        String        @db.VarChar(1000)
+  // Momento en que la persona aceptó la Política de Privacidad (null en consultas previas).
+  privacyAcceptedAt DateTime?  @db.Timestamptz(3)
   status         InquiryStatus @default(new)
   assignedToId   String?       @db.Uuid
   assignedTo     Admin?        @relation("AssignedInquiries", fields: [assignedToId], references: [id], onDelete: SetNull)

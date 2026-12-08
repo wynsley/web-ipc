@@ -52,19 +52,19 @@ const ContactFormValidator = Joi.object({
       "any.required": "El teléfono es requerido",
     }),
 
-  address: Joi.string()
+  district: Joi.string()
     .trim()
-    .min(3)
-    .max(200)
-    .pattern(/^[\p{L}\p{N}\s.,#°/'-]+$/u)
+    .min(2)
+    .max(80)
+    .pattern(/^[\p{L}\s.,'-]+$/u)
     .required()
     .messages({
-      "string.base": "La dirección debe ser una cadena de texto",
-      "string.empty": "La dirección no puede estar vacía",
-      "string.min": "La dirección debe tener mínimo 3 caracteres",
-      "string.max": "La dirección no puede tener más de 200 caracteres",
-      "string.pattern.base": "La dirección contiene caracteres no permitidos",
-      "any.required": "La dirección es requerida",
+      "string.base": "El distrito o la ciudad debe ser texto",
+      "string.empty": "Escribe tu distrito o ciudad",
+      "string.min": "El distrito o la ciudad debe tener mínimo 2 caracteres",
+      "string.max": "El distrito o la ciudad no puede tener más de 80 caracteres",
+      "string.pattern.base": "Escribe solo el nombre del distrito o la ciudad",
+      "any.required": "El distrito o la ciudad es requerido",
     }),
 
   career: Joi.string()
@@ -88,6 +88,12 @@ const ContactFormValidator = Joi.object({
     "string.min": "El mensaje debe tener mínimo 5 caracteres",
     "string.max": "El mensaje no puede tener más de 1000 caracteres",
     "any.required": "El mensaje es requerido",
+  }),
+
+  privacyAccepted: Joi.boolean().valid(true).required().messages({
+    "any.only": "Debes aceptar la Política de Privacidad para enviar tu consulta",
+    "any.required": "Debes aceptar la Política de Privacidad para enviar tu consulta",
+    "boolean.base": "Debes aceptar la Política de Privacidad para enviar tu consulta",
   }),
 });
 

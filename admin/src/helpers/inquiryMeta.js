@@ -38,8 +38,8 @@ export const INQUIRY_TAB_HINTS = {
 export const INQUIRY_CAREER_LABELS = {
   administracion: "Administración de Empresas",
   contabilidad: "Contabilidad",
-  informatica: "Informática y Sistemas",
-  idiomas: "Idiomas (Inglés)",
+  informatica: "Computación e Informática",
+  idiomas: "Traducción de Idiomas",
 };
 
 export const INQUIRY_CAREER_OPTIONS = [

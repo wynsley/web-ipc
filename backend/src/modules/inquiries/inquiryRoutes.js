@@ -50,7 +50,12 @@ export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
       keyHash = digest("inquiry-idempotency:" + parsedKey.data);
     }
     const input = await readInput(c, publicInquiryInput);
-    const { inquiry, duplicate } = await inquiries.createPublic(input, keyHash, c.get("requestId"));
+    delete input.privacyAccepted;
+    const { inquiry, duplicate } = await inquiries.createPublic(
+      { ...input, privacyAcceptedAt: new Date() },
+      keyHash,
+      c.get("requestId"),
+    );
     return c.json(
       { data: duplicate ? { ...inquiry, duplicate: true } : inquiry },
       duplicate ? 200 : 201,

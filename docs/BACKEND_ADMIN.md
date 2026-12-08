@@ -1,5 +1,14 @@
 # Backend y administración: punto de entrada
 
+## Consentimiento y datos mínimos en consultas (A-07) — 8 de diciembre de 2026
+
+- `POST /api/v1/inquiries` (y `/contact`) exige `privacyAccepted: true`; sin él responde `422` con `fields.privacyAccepted`. La consulta guarda `privacyAcceptedAt`.
+- Decisión del usuario: el formulario pide «Distrito o ciudad» (`district`, 2–80 letras) en lugar de la dirección completa. Migración `20261208060000_inquiry_privacy_and_district` (añade `privacyAcceptedAt` y renombra `address` → `district`; las filas antiguas conservan lo que tenían). CSV y detalle del panel muestran «Distrito o ciudad».
+- `ContactForm` añade la casilla obligatoria con enlace a `/privacy` (`molecules/shared/privacyConsent.jsx`).
+- Catálogos base sin `i.pravatar.cc` (fotos vacías → fondo institucional de `Image`) y sin redes genéricas (`facebook.com`, etc.; el pie solo muestra las redes con URL).
+- Nombres de carrera unificados en el panel y el formulario: «Computación e Informática», «Traducción de Idiomas», «Administración de Empresas».
+- Pendiente del instituto (no es código): texto legal definitivo de `/privacy`, correo y redes reales, fotos y cifras reales de equipo y egresados.
+
 ## Inicio y Nosotros (A-06) — 8 de diciembre de 2026
 
 - `HomeBanner` pasa `goTo` a `<Dost />` (los puntos del carrusel cambian de imagen y pausan el autoplay) y deja de leer `isDragging`, que `useCarousel` no devuelve.

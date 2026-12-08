@@ -46,10 +46,11 @@ test("Auditoría: acceso exclusivo admin, filtros, enriquecimiento, inmutabilida
         name: "Postulante Auditoría",
         email: "postulante-audit@example.test",
         phone: "987654321",
-        address: "Jr. Bolívar #101, Celendín",
+        district: "Cajamarca",
         career: "informatica",
         shift: "noche",
         message: "Consulta generada para validar trazabilidad en auditoría.",
+        privacyAccepted: true,
       }),
     });
     assert.equal(inqRes.status, 201);

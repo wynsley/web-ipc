@@ -7,13 +7,14 @@ const validValues = {
   name: "  Ana Lucía O'Connor-Pérez  ",
   email: "  postulante@outlook.com  ",
   phone: " +51 987 654 321 ",
-  address: " Jr. Dos de Mayo N° 420, Mz. A Lt. 3 #2 ",
+  district: " Celendín ",
   career: "administracion",
   shift: "manana",
   message: "  Quisiera conocer horarios, costos y fechas del examen.  ",
+  privacyAccepted: true,
 };
 
-test("envía los siete campos normalizados a /api/v1/inquiries con Idempotency-Key", async (t) => {
+test("envía los campos normalizados y el consentimiento a /api/v1/inquiries con Idempotency-Key", async (t) => {
   let request;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     request = { url, options };
@@ -43,10 +44,11 @@ test("envía los siete campos normalizados a /api/v1/inquiries con Idempotency-K
     name: "Ana Lucía O'Connor-Pérez",
     email: "postulante@outlook.com",
     phone: "+51 987 654 321",
-    address: "Jr. Dos de Mayo N° 420, Mz. A Lt. 3 #2",
+    district: "Celendín",
     career: "administracion",
     shift: "manana",
     message: "Quisiera conocer horarios, costos y fechas del examen.",
+    privacyAccepted: true,
   });
   assert.equal(receipt.id, "01950000-0000-7000-8000-000000000001");
   assert.equal(receipt.status, "new");
@@ -165,7 +167,16 @@ test("ContactFormValidator admite cualquier dominio válido y direcciones peruan
   await assert.rejects(
     ContactFormValidator.validateAsync({
       ...validValues,
-      address: "Av. <script>",
+      district: "Av. <script>",
     }),
   );
+});
+
+test("exige aceptar la Política de Privacidad antes de enviar", async () => {
+  for (const privacyAccepted of [false, undefined]) {
+    await assert.rejects(
+      ContactFormValidator.validateAsync({ ...validValues, privacyAccepted }),
+      /Política de Privacidad/,
+    );
+  }
 });

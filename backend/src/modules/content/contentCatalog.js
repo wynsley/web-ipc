@@ -47,9 +47,9 @@ export const CONTENT_CATALOG = [
       email: "",
       q10Url:
         "https://site2.q10.com/login?ReturnUrl=%2F&aplentId=14592cc7-5820-4c56-a61c-35fdc90579ed",
-      facebookUrl: "https://facebook.com",
-      instagramUrl: "https://instagram.com",
-      tiktokUrl: "https://tiktok.com",
+      facebookUrl: "",
+      instagramUrl: "",
+      tiktokUrl: "",
     },
   },
   {

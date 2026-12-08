@@ -5,6 +5,7 @@ import { Toast } from "./toast";
 import { CONTACT_FORM_GROUPS } from "../../../data/contactFormFields";
 import { useContactForm } from "../../../hooks/globals/useContactForm";
 import { ContactSuccess } from "./contactSuccess";
+import { PrivacyConsent } from "./privacyConsent";
 
 // Una sola composición: Inicio, modal y Admisión comparten estilo e interacción.
 function ContactForm({
@@ -89,6 +90,15 @@ function ContactForm({
                   />
                 </div>
               ))}
+              {index === 2 && (
+                <div className={isHome ? "" : "sm:col-span-2"}>
+                  <PrivacyConsent
+                    checked={values.privacyAccepted}
+                    onChange={setValue("privacyAccepted")}
+                    error={fieldErrors.privacyAccepted}
+                  />
+                </div>
+              )}
               {index === 2 && (
                 <div
                   className={`flex gap-3 ${isHome ? "justify-center" : "justify-end sm:col-span-2"}`}

@@ -11,10 +11,11 @@ function normalizePayload(values) {
     name: values.name?.trim() ?? "",
     email: values.email?.trim() ?? "",
     phone: values.phone?.trim() ?? "",
-    address: values.address?.trim() ?? "",
+    district: values.district?.trim() ?? "",
     career: values.career ?? "",
     shift: values.shift ?? "",
     message: values.message?.trim() ?? "",
+    privacyAccepted: values.privacyAccepted === true,
   };
 }
 

@@ -23,15 +23,19 @@ export const publicInquiryInput = z
         const digits = value.replace(/\D/g, "");
         return digits.length >= 9 && digits.length <= 15;
       }, "El teléfono debe contener entre 9 y 15 dígitos."),
-    address: z
+    district: z
       .string()
       .trim()
-      .min(3)
-      .max(200)
-      .regex(/^[\p{L}\p{N}\s.,#°/'-]+$/u, "La dirección contiene caracteres no permitidos."),
+      .min(2)
+      .max(80)
+      .regex(/^[\p{L}\s.,'-]+$/u, "Escribe solo el nombre del distrito o la ciudad."),
     career: z.enum(INQUIRY_CAREERS),
     shift: z.enum(INQUIRY_SHIFTS),
     message: z.string().trim().min(5).max(1000),
+    // Ley N.° 29733: consentimiento expreso antes de tratar datos personales.
+    privacyAccepted: z.literal(true, {
+      message: "Debes aceptar la Política de Privacidad para enviar tu consulta.",
+    }),
   })
   .strict();
 

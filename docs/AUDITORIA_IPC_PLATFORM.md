@@ -357,7 +357,7 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [ ] Añadir timeouts en `authRequest.js`, evitar que `useAutoRefresh` mantenga activas sesiones sin operador presente y ajustar el rate limit por `(ip, email)` (`M-01`, `M-03`).
 
 ### Bloque 2 — Contenido institucional, legal, SEO y accesibilidad
-- [ ] Incorporar casilla obligatoria de aceptación de la Política de Privacidad en `ContactForm` y validarla en `POST /api/v1/inquiries` (`A-07`).
+- [x] Incorporar casilla obligatoria de aceptación de la Política de Privacidad en `ContactForm` y validarla en `POST /api/v1/inquiries` (`A-07`, corregido el 8 de diciembre de 2026; se guarda `privacyAcceptedAt` y el formulario pide distrito o ciudad en lugar de la dirección).
 - [ ] Aprobar y publicar el texto legal definitivo en `/privacy` (retirando el aviso de borrador no autorizado) (`A-07`).
 - [ ] Eliminar las URLs externas `https://i.pravatar.cc` de los catálogos base y cargar desde `/admin` los datos reales del IPC: correo oficial, enlaces reales de Facebook/Instagram/TikTok, plana docente real, egresados reales, cifras verificadas y los 11 PDFs oficiales (`A-07`, `B-02`).
 - [ ] Implementar SEO básico en `frontend/`: `<title>` y `<meta name="description">` dinámicos por ruta, OpenGraph, `robots.txt`, `sitemap.xml` y `noindex, nofollow` en `admin/index.html` (`A-09`).

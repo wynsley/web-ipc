@@ -6,7 +6,7 @@ export const OUR_TEAM = [
     position: "Directora Académica",
     description:
       "Más de 15 años formando contadores con enfoque práctico y ético.",
-    photo: "https://i.pravatar.cc/300?img=47",
+    photo: "",
     subjects: [
       "Contabilidad General",
       "Contabilidad de Costos",
@@ -20,7 +20,7 @@ export const OUR_TEAM = [
     profession: "Licenciado en Administración",
     position: "Coordinador de Administración",
     description: "Experto en gestión empresarial y emprendimiento regional.",
-    photo: "https://i.pravatar.cc/300?img=12",
+    photo: "",
     subjects: [
       "Gestión Empresarial",
       "Planeamiento Estratégico",
@@ -34,7 +34,7 @@ export const OUR_TEAM = [
     profession: "Ingeniera de Sistemas",
     position: "Coordinadora de Desarrollo de Software",
     description: "Apasionada por la programación y la innovación tecnológica.",
-    photo: "https://i.pravatar.cc/300?img=5",
+    photo: "",
     subjects: [
       "Lógica de Programación",
       "Desarrollo Web",
@@ -48,7 +48,7 @@ export const OUR_TEAM = [
     profession: "Contador Público",
     position: "Docente de Contabilidad",
     description: "Especialista en tributación y finanzas para pymes.",
-    photo: "https://i.pravatar.cc/300?img=11",
+    photo: "",
     subjects: [
       "Tributación",
       "Contabilidad Computarizada",
@@ -63,7 +63,7 @@ export const OUR_TEAM = [
     position: "Coordinadora de Idiomas",
     description:
       "Certificada en enseñanza del inglés con metodologías comunicativas.",
-    photo: "https://i.pravatar.cc/300?img=9",
+    photo: "",
     subjects: [
       "Inglés Básico",
       "Inglés Intermedio",
@@ -77,7 +77,7 @@ export const OUR_TEAM = [
     profession: "Ingeniero de Software",
     position: "Docente de Programación",
     description: "Desarrollador con experiencia en proyectos web y móviles.",
-    photo: "https://i.pravatar.cc/300?img=13",
+    photo: "",
     subjects: [
       "Programación Orientada a Objetos",
       "Desarrollo Móvil",
@@ -92,7 +92,7 @@ export const OUR_TEAM = [
     position: "Docente de Gestión Empresarial",
     description:
       "Guía a sus estudiantes en liderazgo y planificación estratégica.",
-    photo: "https://i.pravatar.cc/300?img=1",
+    photo: "",
     subjects: [
       "Liderazgo y Trabajo en Equipo",
       "Administración General",
@@ -106,7 +106,7 @@ export const OUR_TEAM = [
     profession: "Ingeniero de Sistemas",
     position: "Docente de Bases de Datos",
     description: "Experto en bases de datos y análisis de información.",
-    photo: "https://i.pravatar.cc/300?img=14",
+    photo: "",
     subjects: [
       "Bases de Datos",
       "SQL Avanzado",
@@ -121,7 +121,7 @@ export const OUR_TEAM = [
     position: "Docente de Idiomas",
     description:
       "Traductora con experiencia en entornos turísticos y comerciales.",
-    photo: "https://i.pravatar.cc/300?img=20",
+    photo: "",
     subjects: [
       "Técnicas de Traducción",
       "Interpretación",
@@ -135,7 +135,7 @@ export const OUR_TEAM = [
     profession: "Contador Público",
     position: "Docente de Auditoría",
     description: "Auditor con experiencia en el sector público y privado.",
-    photo: "https://i.pravatar.cc/300?img=15",
+    photo: "",
     subjects: [
       "Auditoría Gubernamental",
       "Control Interno",
@@ -150,7 +150,7 @@ export const OUR_TEAM = [
     position: "Tutora y Bienestar Estudiantil",
     description:
       "Acompaña el desarrollo personal y académico de cada estudiante.",
-    photo: "https://i.pravatar.cc/300?img=25",
+    photo: "",
     subjects: [
       "Desarrollo Personal",
       "Habilidades Blandas",
@@ -164,7 +164,7 @@ export const OUR_TEAM = [
     profession: "Ingeniero de Redes y Comunicaciones",
     position: "Docente de Infraestructura TI",
     description: "Especialista en redes y ciberseguridad.",
-    photo: "https://i.pravatar.cc/300?img=17",
+    photo: "",
     subjects: [
       "Redes de Computadoras",
       "Seguridad Informática",
@@ -178,7 +178,7 @@ export const OUR_TEAM = [
     profession: "Licenciada en Marketing",
     position: "Docente de Marketing y Emprendimiento",
     description: "Impulsa ideas de negocio con estrategias digitales.",
-    photo: "https://i.pravatar.cc/300?img=32",
+    photo: "",
     subjects: [
       "Marketing Digital",
       "Investigación de Mercados",
