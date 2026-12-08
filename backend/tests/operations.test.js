@@ -92,8 +92,8 @@ test("la limpieza diaria borra filas de autenticación vencidas y conserva las v
       });
     const live = await session({});
     const expired = await session({ expiresAt: ago(2 * DAY) });
-    const revoked = await session({ revokedAt: ago(2 * DAY) });
-    const idle = await session({ lastSeenAt: ago(3 * DAY) });
+    await session({ revokedAt: ago(2 * DAY) });
+    await session({ lastSeenAt: ago(3 * DAY) });
     const recentlyRevoked = await session({ revokedAt: ago(60_000) });
     await ctx.db.refreshToken.create({ data: { sessionId: expired.id, tokenHash: hash() } });
 
