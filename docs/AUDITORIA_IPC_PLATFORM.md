@@ -353,22 +353,22 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [x] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`, corregido el 8 de diciembre de 2026).
 - [x] Pasar `goTo` a `<Dost />` en `HomeBanner`, corregir `"DESCUBRE NUESTRAS CARRERAS"` / `"¡Tu futuro comienza aquí!"` y conectar el botón «Contáctanos» en `OurTeam` (`A-06`, corregido el 8 de diciembre de 2026).
 - [x] Exigir reautenticación TOTP en alta/desactivación de cuentas, revocar sesiones al emitir recuperación y habilitar reactivación/cambio de rol (`A-04`, corregido el 8 de diciembre de 2026).
-- [ ] Añadir soporte completo de `ops.*` en Auditoría (`M-02`).
-- [ ] Añadir timeouts en `authRequest.js`, evitar que `useAutoRefresh` mantenga activas sesiones sin operador presente y ajustar el rate limit por `(ip, email)` (`M-01`, `M-03`).
+- [x] Añadir soporte completo de `ops.*` en Auditoría y auditar fallos de login/MFA (`M-02`, corregido el 8 de diciembre de 2026).
+- [x] Añadir timeouts en `authRequest.js`, evitar que `useAutoRefresh` mantenga activas sesiones sin operador presente y ajustar el rate limit por `(ip, email)` (`M-01`, `M-03`, corregido el 8 de diciembre de 2026).
 
 ### Bloque 2 — Contenido institucional, legal, SEO y accesibilidad
 - [x] Incorporar casilla obligatoria de aceptación de la Política de Privacidad en `ContactForm` y validarla en `POST /api/v1/inquiries` (`A-07`, corregido el 8 de diciembre de 2026; se guarda `privacyAcceptedAt` y el formulario pide distrito o ciudad en lugar de la dirección).
 - [ ] Aprobar y publicar el texto legal definitivo en `/privacy` (retirando el aviso de borrador no autorizado) (`A-07`).
-- [ ] Eliminar las URLs externas `https://i.pravatar.cc` de los catálogos base y cargar desde `/admin` los datos reales del IPC: correo oficial, enlaces reales de Facebook/Instagram/TikTok, plana docente real, egresados reales, cifras verificadas y los 11 PDFs oficiales (`A-07`, `B-02`).
+- [ ] Cargar desde `/admin` los datos reales del IPC: correo oficial, enlaces reales de Facebook/Instagram/TikTok, plana docente real, egresados reales, cifras verificadas y los 11 PDFs oficiales (`A-07`, `B-02`; las URLs de pravatar y los PDF de referencia ya se retiraron).
 - [ ] Implementar SEO básico en `frontend/`: `<title>` y `<meta name="description">` dinámicos por ruta, OpenGraph, `robots.txt`, `sitemap.xml` y `noindex, nofollow` en `admin/index.html` (`A-09`).
-- [ ] Corregir accesibilidad y rendimiento en `ModalMessage`, `PdfViewerModal` (foco atrapado, `Escape`, `role="dialog"`, renderizado paginado de `<canvas>`) y `OurTeam` (`inert` en clones), además de convertir `computing-study-plan.png` a WebP (`M-05`, `B-01`).
+- [x] Corregir accesibilidad y rendimiento en `ModalMessage`, `PdfViewerModal` (foco atrapado, `Escape`, `role="dialog"`, renderizado paginado de `<canvas>`) y `OurTeam` (`inert` en clones), además de convertir `computing-study-plan.png` a WebP (`M-05`, `B-01`, corregido el 8 de diciembre de 2026).
 - [ ] Decidir alcance institucional sobre el módulo `mail/` (actualmente vacío): confirmar operación sin correo para V1 (retirando `mail/.gitkeep`) o integrar envío SMTP de notificaciones/invitaciones.
 
 ### Bloque 3 — Infraestructura, Despliegue y Operación (Deploy & Ops)
 - [ ] Configurar proxy inverso único (Nginx o Caddy) con HTTPS sirviendo `frontend/dist` en `/`, `admin/dist` en `/admin/` y reenviando `/api/v1/*` a `backend`.
 - [ ] Montar `MEDIA_DIRECTORY` y `DOCUMENT_DIRECTORY` en almacenamiento persistente fuera de la carpeta de despliegue y programar backups diarios verificados de **PostgreSQL + medios + documentos PDF**.
 - [x] Ajustar pool de conexiones de `PrismaPg` (`DB_POOL_MAX`), optimizar escrituras de `lastSeenAt`, aplicar migración de índices faltantes y retirar la escritura del `GET` público de admisión (`A-08`, corregido el 8 de diciembre de 2026).
-- [ ] Crear job de limpieza de tablas auth y exponer `GET /api/v1/health` (`M-04`, `M-06`).
+- [x] Crear job de limpieza de tablas auth y exponer `GET /api/v1/health` (`M-04`, `M-06`, corregido el 8 de diciembre de 2026).
 - [ ] Ejecutar `pnpm admin:bootstrap` en producción, activar MFA del administrador principal, custodiar fuera de línea los códigos de recuperación y ensayar el procedimiento de `recoverSoleAdmin.js`.
 
 ---

@@ -1,5 +1,19 @@
 # Backend y administración: punto de entrada
 
+## Medios y bajos de la auditoría (M-01 a M-07, B-01 a B-03) — 8 de diciembre de 2026
+
+- **M-06:** `GET /api/v1/health` (`SELECT 1`, 503 si falla, `no-store`). Logs JSON de errores y jobs con `errorName`/`errorCode` (`src/infrastructure/logging.js`), nunca mensajes ni SQL. Los jobs comparten `src/jobs/scheduleJob.js`.
+- **M-04:** job diario `auth.cleanup` (`authMaintenanceService.purgeExpired`): borra rate limits vencidos y, con un día de margen, sesiones vencidas/revocadas/inactivas (sus refresh tokens en cascada), desafíos MFA vencidos y activaciones usadas. Las activaciones sin usar se conservan porque marcan la cuenta como «pendiente». Migración `20261208090000_auth_cleanup_indexes_and_author_fks`: índices `audit_logs(actorId, createdAt)`, `audit_logs(action, createdAt)`, `inquiries(status, resolvedAt)`, `event_changes(actorId)` y FK `ON DELETE SET NULL` de autoría (eventos, contenido, revisiones, documentos, carreras); `event_changes.actorId` pasa a opcional. El índice parcial `admission_campaigns_single_current_idx` queda comentado en `schema.prisma`.
+- **M-02:** categoría `ops` filtrable en Auditoría («Operaciones», severidad alta, con la cuenta afectada). Nuevas acciones `auth.login_failed` y `auth.mfa_failed` (sin actor, la cuenta como objetivo) solo para cuentas existentes.
+- **M-03:** login limitado a 5 intentos por correo + IP en 15 min (se limpia al autenticar) y 50 por correo; ya no se puede bloquear a alguien desde otras IP con 10 intentos.
+- **M-01 (panel):** timeout de 30 s en todas las llamadas `auth/*`; `expiresAt` con 15 s de margen; la renovación en otra pestaña ya no cuenta como actividad (se comparte `activityAt` real); `useAutoRefresh` se pausa tras 5 min sin interacción.
+- **M-05 (sitio):** `ModalMessage` y `PdfViewerModal` con `role="dialog"`, `aria-modal`, Escape y foco atrapado; `useDialogFocus` incluye `select`, `textarea` y `tabindex`. El visor dibuja solo la página actual y sus vecinas y sigue la página visible al hacer scroll. Copias de carruseles con `inert`; sin autoplay con `prefers-reduced-motion`.
+- **B-01:** helpers de eventos en `frontend/src/helpers/eventFormat.js`; borrados `evenst.js` (mock), 8 imágenes de ese mock, PNG sin uso, `ServicesAcademic.js`, `privacy.js`, `featureEvents.js` y `eventsSummaryCard.jsx`.
+- **B-02:** variante `blue-dark` en `FeatureCard`; sin `public/pdfs` ni rutas de referencia; `Content-Security-Policy: sandbox` al servir PDFs y descarga como adjunto (`?download=1`).
+- **B-03:** `pg` explícito; `DOCUMENT_DIRECTORY` documentado; `safeCsvCell` cubre saltos de línea iniciales y `|`; Bruno con `{{baseUrl}}`; README al día. Se mantiene `prisma-client-js` (ver `docs/backend/configuration.md`).
+- **M-07:** pruebas nuevas: `operations.test.js` (backend), `authRequest.test.js` y `sessionChannel.test.js` (panel, con resolver de imports sin extensión), `pdfPageWindow.test.js` y prueba de humo de las 12 páginas públicas (`pagesSmoke.test.js`, render con Vite en modo servidor).
+- Despliegue: `pnpm install`, `pnpm db:deploy`, `pnpm db:generate` y reiniciar.
+
 ## Pool y consultas de PostgreSQL (A-08) — 8 de diciembre de 2026
 
 - Pool configurable con `DB_POOL_MAX` (entero 1–100, por defecto 10; antes fijo en 5). Ver `docs/backend/configuration.md`.
