@@ -6,6 +6,7 @@ import { createDatabase } from "../../src/infrastructure/database/prisma.js";
 import { createApp } from "../../src/app.js";
 import { createAuthRepository } from "../../src/modules/auth/authRepository.js";
 import { createInvitationService } from "../../src/modules/auth/invitationService.js";
+import { createMfaCrypto, createTotp } from "../../src/modules/auth/mfaCrypto.js";
 
 export async function createJwtContext() {
   const url = new URL(process.env.TEST_DATABASE_URL);
@@ -56,6 +57,15 @@ export async function createJwtContext() {
       .find((value) => value.startsWith("ipc_refresh=") && !value.includes("Max-Age=0"));
     return { ...data, cookie: cookie?.split(";")[0], csrf: data.csrfToken };
   };
+  // Reautenticación de fixtures: libera el paso TOTP para no esperar ventanas de 30 s.
+  const proof = async (session, accountPassword = password) => {
+    const admin = await db.admin.update({
+      where: { id: session.admin.id },
+      data: { mfaLastStep: null },
+    });
+    const secret = createMfaCrypto(config.mfaEncryptionKey).decrypt(admin.mfaSecret, admin.id);
+    return { password: accountPassword, code: createTotp(secret).generate() };
+  };
   return {
     app,
     db,
@@ -63,6 +73,7 @@ export async function createJwtContext() {
     password,
     request,
     read,
+    proof,
     async begin() {
       return request("/login", { email: account.admin.email, password });
     },

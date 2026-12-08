@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
+import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import {
+  changeAccountRole,
   deactivateAccount,
   listAccounts,
+  reactivateAccount,
 } from "../../../services/accounts";
+import { getSession } from "../../../services/session";
+import { readReauth } from "../../../helpers/accountActions";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { AccountItem } from "../../molecules/admin/accountItem";
 import { StatusBanner } from "../../molecules/statusBanner";
 
-export function AccountList({ revision }) {
+export function AccountList({ revision, onIssued }) {
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${revision}:${attempt}`;
   const [fetched, setFetched] = useState({
@@ -19,8 +24,9 @@ export function AccountList({ revision }) {
   });
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
-  const [confirmingId, setConfirmingId] = useState(null);
+  const [pending, setPending] = useState(null);
   const [submittingId, setSubmittingId] = useState(null);
+  const selfId = getSession()?.admin?.id;
 
   useEffect(() => {
     let active = true;
@@ -43,30 +49,50 @@ export function AccountList({ revision }) {
 
   const accounts = fetched.key === requestKey ? fetched.accounts : null;
   const error =
-    actionError || (fetched.key === requestKey ? fetched.error : "");
+    (pending ? "" : actionError) ||
+    (fetched.key === requestKey ? fetched.error : "");
 
   const activeAdminCount = (accounts || []).filter(
     (item) => item.role === "admin" && item.isActive,
   ).length;
 
-  async function handleConfirmDeactivate(target) {
+  function replaceAccount(updated, changes = {}) {
+    setFetched((current) => ({
+      ...current,
+      accounts: (current.accounts || []).map((item) =>
+        item.id === updated.id ? { ...item, ...updated, ...changes } : item,
+      ),
+    }));
+  }
+
+  async function handleSubmitAction(target, action, fields) {
     setActionError("");
     setFeedback("");
     setSubmittingId(target.id);
+    const proof = readReauth(fields);
     try {
-      const { admin: updated } = await deactivateAccount(target.id);
-      setFetched((current) => ({
-        ...current,
-        accounts: (current.accounts || []).map((item) =>
-          item.id === updated.id
-            ? { ...item, ...updated, deactivated: true }
-            : item,
-        ),
-      }));
-      setConfirmingId(null);
-      setFeedback(
-        `Cuenta de ${target.name} (${target.email}) desactivada. Sus sesiones activas fueron revocadas.`,
-      );
+      if (action === "deactivate") {
+        const { admin } = await deactivateAccount(target.id, proof);
+        replaceAccount(admin, { status: "deactivated" });
+        setFeedback(
+          `Cuenta de ${target.name} (${target.email}) desactivada. Sus sesiones activas fueron revocadas.`,
+        );
+      } else if (action === "role") {
+        const role = fields.get("role");
+        const { admin } = await changeAccountRole(target.id, role, proof);
+        replaceAccount(admin);
+        setFeedback(
+          `${target.name} ahora tiene el rol ${ROLE_LABELS[admin.role]}. Sus sesiones abiertas se cerraron.`,
+        );
+      } else if (action === "reactivate") {
+        const invitation = await reactivateAccount(target.id, proof);
+        replaceAccount(invitation.admin, { status: "pending" });
+        setFeedback(
+          `Cuenta de ${target.name} reactivada. Entrega el código de activación que aparece abajo.`,
+        );
+        onIssued?.({ ...invitation, reactivated: true });
+      }
+      setPending(null);
     } catch (failure) {
       setActionError(failure.message);
     } finally {
@@ -85,7 +111,7 @@ export function AccountList({ revision }) {
           onClick={() => {
             setActionError("");
             setFeedback("");
-            setConfirmingId(null);
+            setPending(null);
             setAttempt((value) => value + 1);
           }}
         />
@@ -122,18 +148,23 @@ export function AccountList({ revision }) {
             <AccountItem
               key={account.id}
               account={account}
+              isSelf={account.id === selfId}
               isProtectedLastAdmin={
                 account.role === "admin" && activeAdminCount <= 1
               }
-              confirming={confirmingId === account.id}
+              action={pending?.id === account.id ? pending.action : null}
               submitting={submittingId === account.id}
-              onStartConfirm={(id) => {
+              error={pending?.id === account.id ? actionError : ""}
+              onStartAction={(id, action) => {
                 setActionError("");
                 setFeedback("");
-                setConfirmingId(id);
+                setPending({ id, action });
               }}
-              onCancelConfirm={() => setConfirmingId(null)}
-              onConfirmDeactivate={handleConfirmDeactivate}
+              onCancelAction={() => {
+                setActionError("");
+                setPending(null);
+              }}
+              onSubmitAction={handleSubmitAction}
             />
           ))}
         </ul>

@@ -26,7 +26,7 @@ export function createActivationRepository(db) {
           throw new AppError(
             409,
             "ACCOUNT_DEACTIVATED",
-            "Esta cuenta fue desactivada. No se puede reemitir su invitación inicial.",
+            "Esta cuenta fue desactivada. Usa «Reactivar» en el listado de cuentas.",
           );
         await tx.activation.deleteMany({ where: { adminId: admin.id } });
         await tx.activation.create({ data: { adminId: admin.id, tokenHash, expiresAt } });

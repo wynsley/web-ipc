@@ -6,6 +6,15 @@
 - `jsonBody` en `middleware/requestBody.js` acepta `{ maxBytes }` o un número, y lanza `TypeError` ante límites no enteros o no positivos.
 - Pruebas: 20 KiB llega a validación (`422`) y 70 KiB da `413` en `/api/v1/admin/content` y `/api/v1/admin/careers`, más una prueba unitaria de `jsonBody`. 91/91 en backend.
 
+## Seguridad de cuentas (A-04) — 8 de diciembre de 2026
+
+- `/register` y `/accounts/deactivate` exigen la misma reautenticación que `/password/change` (contraseña actual + TOTP nuevo, consumido en la transacción con `auth/reauthProof.js`).
+- `issueRecovery` revoca de inmediato las sesiones y desafíos MFA de la cuenta afectada.
+- Nuevos `POST /accounts/role` (cambio de rol; no sobre la propia cuenta ni dejando sin administradores; revoca sesiones; auditoría `admin.role_changed`) y `POST /accounts/reactivate` (solo cuentas desactivadas; nuevo código de activación de 24 h, reinicia autenticador y códigos de recuperación; auditoría `admin.reactivation_issued`). `GET /accounts` añade `status` (`active`, `pending`, `deactivated`).
+- `deactivateAccount` y `changeRole` bloquean primero a los administradores activos para evitar interbloqueos cuando dos admins actúan a la vez.
+- Panel `/cuentas`: formularios en línea con contraseña y código para «Cambiar rol», «Desactivar cuenta» y «Reactivar» (el código de reactivación se muestra en la tarjeta de invitación); el alta pide también contraseña y código. Nueva molécula `auth/reauthFields.jsx` y helper `helpers/accountActions.js`.
+- Pruebas: casos nuevos en `tests/jwt/accountCases.js` y `admin/tests/accountActions.test.js`; las suites que registran cuentas envían la prueba con `ctx.proof(session)`. 92/92 backend y 22/22 admin. Recorrido real en Chromium (login con MFA, código incorrecto, cambio de rol, reactivación y baja).
+
 ## PDFs del sitio público: parpadeo y documentos no publicados — 8 de diciembre de 2026
 
 - Causa del parpadeo: `react-pdf` 11 usa Suspense por defecto. El `<Document>` de `frontend/src/components/organisms/shared/pdfViewerModal.jsx` suspendía y el `<Suspense>` de `PdfViewerProvider` ocultaba el modal (`display: none`) una y otra vez, volviendo a pedir el PDF. Se pasa `suspense={false}` para usar sus props `loading`/`error`; el modal también cierra con Escape.

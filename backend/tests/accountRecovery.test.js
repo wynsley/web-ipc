@@ -56,7 +56,7 @@ test("Recuperación con sesiones y PostgreSQL", async (t) => {
     );
     const registration = await ctx.request(
       "/register",
-      { name: "Persona", email, role: "events" },
+      { name: "Persona", email, role: "events", ...(await proof()) },
       session,
     );
     const { activationToken } = (await registration.json()).data;

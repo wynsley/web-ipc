@@ -89,6 +89,14 @@ export const AUDIT_ACTION_META = {
     label: "Desactivación de cuenta",
     severity: "danger",
   },
+  "admin.role_changed": {
+    label: "Cambio de rol de cuenta",
+    severity: "danger",
+  },
+  "admin.reactivation_issued": {
+    label: "Reactivación de cuenta (nuevo código de activación)",
+    severity: "warning",
+  },
   "admin.password_recovery_issued": {
     label: "Emisión de código para recuperar contraseña",
     severity: "warning",

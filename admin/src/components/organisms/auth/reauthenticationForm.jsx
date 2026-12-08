@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
-import { Field } from "../../molecules/field";
-import { PasswordField } from "../../molecules/passwordField";
+import { ReauthFields } from "../../molecules/auth/reauthFields";
+import { readReauth } from "../../../helpers/accountActions";
 import { StatusBanner } from "../../molecules/statusBanner";
 
 export function ReauthenticationForm({
@@ -23,10 +23,7 @@ export function ReauthenticationForm({
     setBusy(true);
     setError("");
     try {
-      await onSubmit(
-        { password: fields.get("password"), code: fields.get("code") },
-        fields,
-      );
+      await onSubmit(readReauth(fields), fields);
       form.reset();
     } catch (failure) {
       setError(failure.message);
@@ -48,22 +45,7 @@ export function ReauthenticationForm({
       {result || (
         <form onSubmit={submit} className="mt-4 grid max-w-md gap-4 border-t border-line/60 pt-4">
           {children}
-          <PasswordField
-            label="Tu contraseña actual"
-            name="password"
-            autoComplete="current-password"
-            maxLength={128}
-            required
-          />
-          <Field
-            label="Código nuevo de tu autenticador"
-            name="code"
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            autoComplete="one-time-code"
-            required
-          />
+          <ReauthFields />
           {error && <StatusBanner variant="danger" role="alert" text={error} />}
           <Button type="submit" disabled={busy} text={submitText} />
         </form>

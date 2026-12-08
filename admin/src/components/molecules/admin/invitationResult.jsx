@@ -10,6 +10,7 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 
 export function InvitationResult({ invitation }) {
+  const intro = invitation.reactivated ? "Cuenta reactivada para" : "Cuenta creada para";
   const [visible, setVisible] = useState(true);
   const [copied, setCopied] = useState(false);
   const { admin, activationToken } = invitation;
@@ -31,7 +32,7 @@ export function InvitationResult({ invitation }) {
         <Badge variant="warning" text="Pendiente de activación · 24 h" />
       </div>
       <Paragraph>
-        Cuenta creada para{" "}
+        {intro}{" "}
         <Paragraph
           as="strong"
           variant="ink"

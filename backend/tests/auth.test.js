@@ -7,6 +7,7 @@ import { createDatabase } from "../src/infrastructure/database/prisma.js";
 import { createAuthRepository } from "../src/modules/auth/authRepository.js";
 import { createAuthService } from "../src/modules/auth/authService.js";
 import { createApp } from "../src/app.js";
+import { createMfaCrypto, createTotp } from "../src/modules/auth/mfaCrypto.js";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl) throw new Error("Usa pnpm test para seleccionar la base aislada.");
@@ -77,6 +78,16 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
       accessToken: json.data.accessToken,
     };
   };
+  // Reautenticación de fixtures: libera el paso TOTP para no esperar ventanas de 30 s.
+  const withProof = async (body, session = main, step = 0) => {
+    const admin = await db.admin.update({
+      where: { id: session.admin.id },
+      data: { mfaLastStep: null },
+    });
+    const secret = createMfaCrypto(config.mfaEncryptionKey).decrypt(admin.mfaSecret, admin.id);
+    const code = createTotp(secret).generate({ timestamp: Date.now() + step * 30_000 });
+    return { ...body, password, code };
+  };
   let root, main, admissions, admissionSession, eventSession;
   try {
     // Exclusivamente en ipc_backend_auth_test: datos ficticios de ejecuciones previas.
@@ -123,7 +134,7 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
         (await request("/register", body, main, { "X-CSRF-Token": "incorrecto" })).status,
         403,
       );
-      const response = await request("/register", body, main);
+      const response = await request("/register", await withProof(body), main);
       assert.equal(response.status, 201);
       admissions = (await response.json()).data;
       assert.equal(admissions.admin.isActive, false);
@@ -135,7 +146,7 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
     });
     await t.test("duplicados normalizados y campos no permitidos", async () => {
       const body = { name: "Otra cuenta", email: " ADMISSIONS@EXAMPLE.TEST ", role: "admissions" };
-      assert.equal((await request("/register", body, main)).status, 409);
+      assert.equal((await request("/register", await withProof(body), main)).status, 409);
       assert.equal((await request("/register", { ...body, role: "superAdmin" }, main)).status, 422);
       assert.equal((await request("/register", { ...body, isActive: true }, main)).status, 422);
       await assert.rejects(
@@ -188,7 +199,7 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
     await t.test("admissions y events no pueden registrar cuentas", async () => {
       const body = { name: "Eventos prueba", email: "events@example.test", role: "events" };
       assert.equal((await request("/register", body, admissionSession)).status, 403);
-      const invited = (await (await request("/register", body, main)).json()).data;
+      const invited = (await (await request("/register", await withProof(body), main)).json()).data;
       assert.equal(
         (await request("/activate", { token: invited.activationToken, password })).status,
         200,
@@ -288,7 +299,8 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
         await db.authRateLimit.deleteMany();
         main = await login(root.admin.email);
         const body = { name: "Pendiente", email: "pending@example.test", role: "events" };
-        const created = (await (await request("/register", body, main)).json()).data;
+        const created = (await (await request("/register", await withProof(body), main)).json())
+          .data;
         assert.equal((await request("/activation/reissue", { email: body.email })).status, 401);
         const response = await request("/activation/reissue", { email: body.email }, main);
         assert.equal(response.status, 200);
@@ -311,11 +323,14 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
     );
     await t.test("registro concurrente conserva un único correo", async () => {
       const data = { name: "Concurrente", email: "concurrent@example.test", role: "events" };
-      const responses = await Promise.all([
-        request("/register", data, main),
-        request("/register", data, main),
-      ]);
-      assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
+      // Dos pasos TOTP distintos: el que pierda la carrera recibe 409 (correo duplicado)
+      // o 403 (paso TOTP ya superado); en ambos casos se guarda un único correo.
+      const bodies = [await withProof(data, main, 0), await withProof(data, main, 1)];
+      const responses = await Promise.all(bodies.map((body) => request("/register", body, main)));
+      const statuses = responses.map((r) => r.status);
+      assert.equal(statuses.filter((status) => status === 201).length, 1);
+      assert.ok(statuses.every((status) => [201, 403, 409].includes(status)));
+      assert.equal(await db.admin.count({ where: { email: data.email } }), 1);
     });
     await t.test("errores internos no filtran detalles de PostgreSQL", async () => {
       const broken = await createApp({

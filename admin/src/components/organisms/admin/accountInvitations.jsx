@@ -12,7 +12,7 @@ export function AccountInvitations() {
 
   return (
     <section aria-labelledby="invitations-heading">
-      <AccountList revision={invitation} />
+      <AccountList revision={invitation} onIssued={setInvitation} />
       <div className="mt-10 border-t border-line/75 pt-8">
         <div className="mb-5">
           <Title

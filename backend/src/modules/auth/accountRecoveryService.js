@@ -29,6 +29,7 @@ export function createAccountRecoveryService(repository, config) {
     return { admin, step };
   }
   return {
+    verifyActor,
     async changePassword(actor, data, requestId) {
       const proof = await verifyActor(actor, data);
       await repository.changePassword(

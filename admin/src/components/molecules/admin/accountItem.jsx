@@ -1,28 +1,63 @@
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
+import { accountStatus } from "../../../helpers/accountActions";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
+import { ReauthFields } from "../auth/reauthFields";
+import { SelectField } from "../selectField";
+import { StatusBanner } from "../statusBanner";
+
+const STATUS = {
+  active: { label: "Activa", variant: "success" },
+  pending: { label: "Pendiente de activación", variant: "warning" },
+  deactivated: { label: "Desactivada", variant: "light" },
+};
+
+const ACTIONS = {
+  deactivate: {
+    region: "Confirmar desactivación",
+    submit: "Confirmar baja",
+    busy: "Desactivando…",
+    note: "Se revocarán de inmediato sus sesiones activas.",
+  },
+  role: {
+    region: "Cambiar rol",
+    submit: "Cambiar rol",
+    busy: "Cambiando rol…",
+    note: "Sus sesiones abiertas se cerrarán para aplicar el nuevo rol.",
+  },
+  reactivate: {
+    region: "Reactivar cuenta",
+    submit: "Emitir código de reactivación",
+    busy: "Reactivando…",
+    note: "Se emitirá un código de activación nuevo (24 h). La persona elegirá una contraseña nueva y volverá a configurar su autenticador.",
+  },
+};
 
 export function AccountItem({
   account,
+  isSelf,
   isProtectedLastAdmin,
-  confirming,
+  action,
   submitting,
-  onStartConfirm,
-  onCancelConfirm,
-  onConfirmDeactivate,
+  error,
+  onStartAction,
+  onCancelAction,
+  onSubmitAction,
 }) {
-  const statusLabel = account.isActive
-    ? "Activa"
-    : account.deactivated
-      ? "Desactivada"
-      : "Pendiente de activación";
+  const status = accountStatus(account);
+  const { label: statusLabel, variant: statusVariant } = STATUS[status];
+  const current = action ? ACTIONS[action] : null;
+  const canManage = !isSelf && !action;
+  const roleOptions = Object.entries(ROLE_LABELS)
+    .filter(([value]) => value !== account.role)
+    .map(([value, text]) => ({ value, text }));
 
-  const statusVariant = account.isActive
-    ? "success"
-    : account.deactivated
-      ? "light"
-      : "warning";
+  function submit(event) {
+    event.preventDefault();
+    if (submitting) return;
+    onSubmitAction(account, action, new FormData(event.currentTarget));
+  }
 
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] sm:px-5">
@@ -42,58 +77,80 @@ export function AccountItem({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Badge variant={statusVariant} text={statusLabel} />
-
-          {account.isActive && isProtectedLastAdmin && (
+          {isSelf && <Badge variant="institutional" text="Tu cuenta" />}
+          {status === "active" && isProtectedLastAdmin && (
             <Badge variant="institutional" text="Último admin activo" />
           )}
 
-          {account.isActive && !isProtectedLastAdmin && !confirming && (
+          {canManage && status !== "deactivated" && !isProtectedLastAdmin && (
+            <Button
+              variant="link"
+              size="small"
+              disabled={submitting}
+              onClick={() => onStartAction(account.id, "role")}
+              text="Cambiar rol"
+            />
+          )}
+          {canManage && status === "active" && !isProtectedLastAdmin && (
             <Button
               variant="outline"
               size="small"
               disabled={submitting}
               data-deactivate-account={account.email}
-              onClick={() => onStartConfirm(account.id)}
+              onClick={() => onStartAction(account.id, "deactivate")}
               text="Desactivar cuenta"
+            />
+          )}
+          {canManage && status === "deactivated" && (
+            <Button
+              variant="outline"
+              size="small"
+              disabled={submitting}
+              onClick={() => onStartAction(account.id, "reactivate")}
+              text="Reactivar"
             />
           )}
         </div>
       </div>
 
-      {account.isActive && confirming && (
-        <div
-          role="region"
-          aria-label={`Confirmar desactivación de ${account.name}`}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-orange/40 bg-soft p-3"
+      {current && (
+        <form
+          onSubmit={submit}
+          aria-busy={submitting}
+          aria-label={`${current.region} de ${account.name}`}
+          className="grid gap-3 rounded-lg border border-orange/40 bg-soft p-3 sm:max-w-md"
         >
-          <Paragraph size="small" variant="ink">
-            ¿Confirmas desactivar a{" "}
-            <Paragraph
-              as="strong"
-              variant="ink"
-              weight="bold"
-              text={account.name}
+          <Paragraph size="small" variant="ink" text={current.note} />
+          {action === "role" && (
+            <SelectField
+              label="Nuevo rol"
+              name="role"
+              defaultValue={roleOptions[0]?.value}
+              options={roleOptions}
+              required
+              disabled={submitting}
             />
-            ? Se revocarán de inmediato sus sesiones activas.
-          </Paragraph>
+          )}
+          <ReauthFields disabled={submitting} />
+          {error && <StatusBanner role="alert" variant="danger" text={error} />}
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              type="submit"
               variant="secondary"
               size="small"
               disabled={submitting}
-              data-confirm-deactivate={account.email}
-              onClick={() => onConfirmDeactivate(account)}
-              text={submitting ? "Desactivando…" : "Confirmar baja"}
+              data-confirm-action={`${action}:${account.email}`}
+              text={submitting ? current.busy : current.submit}
             />
             <Button
               variant="link"
               size="small"
               disabled={submitting}
-              onClick={onCancelConfirm}
+              onClick={onCancelAction}
               text="Cancelar"
             />
           </div>
-        </div>
+        </form>
       )}
     </li>
   );

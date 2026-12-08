@@ -102,7 +102,11 @@ test("Consultas administrativas: permisos por rol, toma atómica, asignación, e
 
     // Crear una cuenta activa con rol admissions y otra con rol events
     async function createActiveStaff(name, email, role) {
-      const regRes = await ctx.request("/register", { name, email, role }, adminSession);
+      const regRes = await ctx.request(
+        "/register",
+        { name, email, role, ...(await ctx.proof(adminSession)) },
+        adminSession,
+      );
       assert.equal(regRes.status, 201);
       const invited = (await regRes.json()).data;
       adminIds.push(invited.admin.id);

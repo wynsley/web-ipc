@@ -1,39 +1,6 @@
 import { AppError } from "../../../middleware/errors.js";
 import { recordAudit } from "../../audit/auditRepository.js";
-import { isSessionActive, unauthorized } from "../sessionPolicy.js";
-
-async function consumeProof(tx, actor, { admin, step }) {
-  await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${actor.sessionId}::uuid FOR UPDATE`;
-  const session = await tx.session.findUnique({
-    where: { id: actor.sessionId },
-    include: { admin: true },
-  });
-  if (!isSessionActive(session) || session.adminId !== admin.id) throw unauthorized();
-  const result = await tx.admin.updateMany({
-    where: {
-      id: admin.id,
-      isActive: true,
-      passwordHash: admin.passwordHash,
-      mfaSecret: admin.mfaSecret,
-      OR: [{ mfaLastStep: null }, { mfaLastStep: { lt: step } }],
-    },
-    data: { mfaLastStep: step },
-  });
-  if (!result.count)
-    throw new AppError(403, "REAUTH_REQUIRED", "Usa un código nuevo del autenticador.");
-  return session.admin.role;
-}
-
-async function revokeAccess(tx, adminId) {
-  await tx.session.updateMany({
-    where: { adminId, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
-  await tx.mfaChallenge.updateMany({
-    where: { adminId, usedAt: null },
-    data: { usedAt: new Date() },
-  });
-}
+import { consumeProof, revokeAccess } from "../reauthProof.js";
 
 export function createAccountRecoveryRepository(db) {
   return {
@@ -71,6 +38,8 @@ export function createAccountRecoveryRepository(db) {
         if (!target?.isActive || target.id === actor.admin.id)
           throw new AppError(409, "INVALID_TARGET", "Selecciona otra cuenta activa.");
         await tx.admin.update({ where: { id: target.id }, data: ticket });
+        // Cierra de inmediato las sesiones de la cuenta afectada (A-04).
+        await revokeAccess(tx, target.id);
         await recordAudit(
           tx,
           ticket.resetMfa ? "admin.factor_recovery_issued" : "admin.password_recovery_issued",

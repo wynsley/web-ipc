@@ -3,8 +3,10 @@ import { requireAdmin, requireCsrf } from "../../middleware/authenticate.js";
 import { readInput } from "../../middleware/readInput.js";
 import {
   activateSchema,
+  changeRoleSchema,
   deactivateAccountSchema,
-  registerSchema,
+  reactivateAccountSchema,
+  registerWithReauthSchema,
   reissueSchema,
 } from "./authSchema.js";
 
@@ -22,12 +24,29 @@ export function createAccountRoutes(service, authenticated, throttle) {
     async (c) => {
       const data = await readInput(c, deactivateAccountSchema);
       return c.json({
-        data: await service.deactivateAccount(c.get("actor"), data.id, c.get("requestId")),
+        data: await service.deactivateAccount(c.get("actor"), data, c.get("requestId")),
+      });
+    },
+  );
+  routes.post("/accounts/role", authenticated, requireAdmin, requireCsrf, throttle, async (c) => {
+    const data = await readInput(c, changeRoleSchema);
+    return c.json({ data: await service.changeRole(c.get("actor"), data, c.get("requestId")) });
+  });
+  routes.post(
+    "/accounts/reactivate",
+    authenticated,
+    requireAdmin,
+    requireCsrf,
+    throttle,
+    async (c) => {
+      const data = await readInput(c, reactivateAccountSchema);
+      return c.json({
+        data: await service.reactivateAccount(c.get("actor"), data, c.get("requestId")),
       });
     },
   );
   routes.post("/register", authenticated, requireAdmin, requireCsrf, throttle, async (c) => {
-    const data = await readInput(c, registerSchema);
+    const data = await readInput(c, registerWithReauthSchema);
     return c.json({ data: await service.register(c.get("actor"), data, c.get("requestId")) }, 201);
   });
   routes.post(

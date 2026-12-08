@@ -6,6 +6,8 @@ import { Title } from "../../atoms/titles";
 import { Field } from "../../molecules/field";
 import { SelectField } from "../../molecules/selectField";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { ReauthFields } from "../../molecules/auth/reauthFields";
+import { readReauth } from "../../../helpers/accountActions";
 
 const roleOptions = [
   { value: "admissions", text: "Admisión" },
@@ -28,6 +30,7 @@ export function RegisterAdminForm({ onIssued }) {
         name: fields.get("name").trim(),
         email: fields.get("email").trim(),
         role: fields.get("role"),
+        ...readReauth(fields),
       });
       form.reset();
       onIssued(result);
@@ -48,7 +51,7 @@ export function RegisterAdminForm({ onIssued }) {
         />
         <Paragraph
           size="sm"
-          text="Crea una cuenta pendiente y genera un código de activación de un solo uso válido por 24 horas."
+          text="Crea una cuenta pendiente y genera un código de activación de un solo uso válido por 24 horas. Confirma con tu contraseña y un código nuevo del autenticador."
         />
       </div>
       <form onSubmit={submit} aria-busy={busy} className="mt-6 grid gap-4">
@@ -77,6 +80,7 @@ export function RegisterAdminForm({ onIssued }) {
           required
           disabled={busy}
         />
+        <ReauthFields disabled={busy} />
         {error && <StatusBanner role="alert" variant="danger" text={error} />}
         <Button
           type="submit"

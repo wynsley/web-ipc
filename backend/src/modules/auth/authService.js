@@ -1,6 +1,6 @@
 import { createAccountRecoveryService } from "./accountRecoveryService.js";
 import { createMfaService } from "./mfaService.js";
-import { digest } from "./authCrypto.js";
+import { digest, newToken } from "./authCrypto.js";
 import { createAccessTokenService } from "./accessTokenService.js";
 import { createInvitationService } from "./invitationService.js";
 import { createLoginService } from "./loginService.js";
@@ -9,14 +9,46 @@ import { createRefreshService } from "./refreshService.js";
 export async function createAuthService(repository, config) {
   const tokens = createAccessTokenService(config);
   const mfa = createMfaService(repository, tokens, config);
+  const recovery = createAccountRecoveryService(repository, config);
+  const invitations = createInvitationService(repository);
+  // Separa la prueba de reautenticación (contraseña + TOTP) del resto de la entrada.
+  const prove = async (actor, { password, code, ...input }) => ({
+    proof: await recovery.verifyActor(actor, { password, code }),
+    input,
+  });
   return {
     listAccounts: repository.listAccounts,
-    async deactivateAccount(actor, id, requestId) {
-      return { admin: await repository.deactivateAccount(actor, id, requestId) };
+    async deactivateAccount(actor, data, requestId) {
+      const { proof, input } = await prove(actor, data);
+      return { admin: await repository.deactivateAccount(actor, proof, input.id, requestId) };
+    },
+    async changeRole(actor, data, requestId) {
+      const { proof, input } = await prove(actor, data);
+      return {
+        admin: await repository.changeRole(actor, proof, input.id, input.role, requestId),
+      };
+    },
+    async reactivateAccount(actor, data, requestId) {
+      const { proof, input } = await prove(actor, data);
+      const activationToken = newToken();
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60_000);
+      const admin = await repository.reactivateAccount(
+        actor,
+        proof,
+        input.id,
+        digest(activationToken),
+        expiresAt,
+        requestId,
+      );
+      return { admin, activationToken, expiresAt };
     },
     ...mfa,
-    ...createAccountRecoveryService(repository, config),
-    ...createInvitationService(repository),
+    ...recovery,
+    ...invitations,
+    async register(actor, data, requestId) {
+      const { proof, input } = await prove(actor, data);
+      return invitations.register(actor, input, requestId, proof);
+    },
     ...(await createLoginService(repository, mfa)),
     ...createRefreshService(repository, tokens),
     async authenticate(token) {

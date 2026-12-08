@@ -352,7 +352,8 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [x] Corregir `fetchDocumentBlob` (`401`) + vista previa sin bloqueo de popups (`A-03`, corregido el 8 de diciembre de 2026).
 - [ ] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`).
 - [ ] Pasar `goTo` a `<Dost />` en `HomeBanner`, corregir `"DESCUBRE NUESTRAS CARRERAS"` / `"¡Tu futuro comienza aquí!"` y conectar el botón «Contáctanos» en `OurTeam` (`A-06`).
-- [ ] Exigir reautenticación TOTP en alta/desactivación de cuentas, revocar sesiones al emitir recuperación, habilitar reactivación/cambio de rol y añadir soporte completo de `ops.*` en Auditoría (`A-04`, `M-02`).
+- [x] Exigir reautenticación TOTP en alta/desactivación de cuentas, revocar sesiones al emitir recuperación y habilitar reactivación/cambio de rol (`A-04`, corregido el 8 de diciembre de 2026).
+- [ ] Añadir soporte completo de `ops.*` en Auditoría (`M-02`).
 - [ ] Añadir timeouts en `authRequest.js`, evitar que `useAutoRefresh` mantenga activas sesiones sin operador presente y ajustar el rate limit por `(ip, email)` (`M-01`, `M-03`).
 
 ### Bloque 2 — Contenido institucional, legal, SEO y accesibilidad
