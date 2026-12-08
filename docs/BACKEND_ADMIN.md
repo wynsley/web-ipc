@@ -1,5 +1,13 @@
 # Backend y administración: punto de entrada
 
+## Carreras publicadas en el sitio público (A-05) — 8 de diciembre de 2026
+
+- Nuevas secciones compartidas en `frontend/src/components/organisms/careers/shared/`: `careerOverview.jsx` (resumen, duración, modalidad, título obtenido y destacados) y `careerCurriculum.jsx` (malla por años, solo si hay `curriculumCycles`). Solo aparecen cuando la carrera está publicada; sin publicar, la página queda como antes.
+- Computación y Traducción muestran resumen, datos, destacados y malla. Administración añade «Datos de la carrera» (resumen y destacados ya estaban en su portada) y la malla.
+- Contabilidad: `AccountingHero` usa el título y la portada publicados.
+- Inicio: `CareersSection` y `CareersCarousel` usan título y portada publicados (`mergeCareerCards`).
+- Helpers en `helpers/siteContentStage3.js`: `careerFacts`, `buildCurriculumYears`, `careerSlugFromHref`, `mergeCareerCards`; hook `usePublishedCareers`. Prueba nueva en `frontend/tests/siteContent.test.js` (17/17).
+
 ## Límite de cuerpo de Contenido y Carreras (A-01) — 8 de diciembre de 2026
 
 - `contentRoutes.js` y `careerRoutes.js` llamaban `jsonBody(65536)`, que ignoraba el número y aplicaba 16 KiB; guardados grandes (privacidad, equipo docente, carreras con 8 ciclos) recibían `413`. Ahora usan `jsonBody({ maxBytes })` con 64 KiB.

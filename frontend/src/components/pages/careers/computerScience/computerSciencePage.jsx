@@ -1,3 +1,5 @@
+import { CareerOverview } from "@/components/organisms/careers/shared/careerOverview";
+import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { ComputerScienceHero } from "@/components/organisms/careers/computerScience/computerScienceHero";
 import { ComputerScienceJourney } from "@/components/organisms/careers/computerScience/computerScienceJourney";
 import { CareerLearning } from "@/components/organisms/careers/shared/careerLearning";
@@ -56,6 +58,7 @@ function ComputerSciencePage() {
       <div className="pt-3.5 sm:pt-5.5 md:pt-0">
         <ComputerScienceHero title={title} content={heroContent} />
       </div>
+      <CareerOverview id="computer-science-overview" career={publishedCareer} />
       <CareerLearning
         topics={learning}
         {...computerScienceContent.learning}
@@ -73,6 +76,7 @@ function ComputerSciencePage() {
         image={heroContent.background}
         {...computerScienceContent.benefits}
       />
+      <CareerCurriculum id="computer-science" career={publishedCareer} />
       <CareerDocuments
         documents={documents}
         {...computerScienceContent.documents}

@@ -96,3 +96,35 @@ export function buildAccountingCurriculumYears(baseYears, publishedCareer) {
   }
   return years;
 }
+
+// Curriculum years built only from published cycles (empty when none).
+export function buildCurriculumYears(publishedCareer) {
+  return buildAccountingCurriculumYears([], publishedCareer);
+}
+
+// Duración, modalidad y título publicados, omitiendo los vacíos.
+export function careerFacts(publishedCareer) {
+  if (!publishedCareer) return [];
+  return [
+    { label: "Duración", value: publishedCareer.duration },
+    { label: "Modalidad", value: publishedCareer.modality },
+    { label: "Título obtenido", value: publishedCareer.degreeTitle },
+  ].filter(({ value }) => typeof value === "string" && value.trim());
+}
+
+export function careerSlugFromHref(href) {
+  return String(href || "").replace(/^\/career\//, "");
+}
+
+// Home catalog cards: published title and cover override the static ones.
+export function mergeCareerCards(baseCareers, publishedCareers) {
+  return baseCareers.map((career) => {
+    const published = publishedCareers?.[careerSlugFromHref(career.href)];
+    if (!published) return career;
+    return {
+      ...career,
+      title: published.title || career.title,
+      img: published.coverImageUrl || career.img,
+    };
+  });
+}

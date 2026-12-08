@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { CareerCard } from "../../molecules/home/homeCareerCards"
 import { CarouselDots } from "../../molecules/home/carouselDots"
-import { careers } from "../../../data/careers"
 import { useCardsPerView } from "../../../hooks/globals/useCardPowerView"
 
-function CareersCarousel() {
+function CareersCarousel({ careers }) {
   const cardsPerView = useCardsPerView("compact")
   const [current, setCurrent] = useState(0)
   const timerRef              = useRef(null)

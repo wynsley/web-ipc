@@ -25,3 +25,8 @@ export function usePublishedCareer(slug) {
   const { careers } = useSiteContent();
   return careers?.[slug] ?? null;
 }
+
+export function usePublishedCareers() {
+  const { careers } = useSiteContent();
+  return careers ?? {};
+}

@@ -1,3 +1,5 @@
+import { CareerOverview } from "@/components/organisms/careers/shared/careerOverview";
+import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { MyTemplate } from "@/components/templates/myTemplate";
 import { LanguageTranslationHero } from "@/components/organisms/careers/languageTranslation/languageTranslationHero";
 import { LanguageTranslationJourney } from "@/components/organisms/careers/languageTranslation/languageTranslationJourney";
@@ -50,6 +52,10 @@ function LanguageTranslationPage() {
       <div className="pt-4 sm:pt-6 md:pt-0">
         <LanguageTranslationHero title={title} image={heroImage} />
       </div>
+      <CareerOverview
+        id="language-translation-overview"
+        career={publishedCareer}
+      />
       <LanguageTranslationLearning topics={learning} />
       <LanguageTranslationJourney steps={translationSteps} />
       <LanguageTranslationWorkplaces
@@ -64,6 +70,7 @@ function LanguageTranslationPage() {
         title="Una forma diferente de ver el mundo"
         description="Habilidades que conectan el lenguaje con las personas, dentro y fuera del entorno profesional."
       />
+      <CareerCurriculum id="language-translation" career={publishedCareer} />
       <CareerDocuments
         documents={documents}
         title="Tu formación, con una ruta clara"

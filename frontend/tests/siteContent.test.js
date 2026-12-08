@@ -21,6 +21,10 @@ import {
   applyPublishedDocuments,
   applyPublishedTitulation,
   buildAccountingCurriculumYears,
+  buildCurriculumYears,
+  careerFacts,
+  careerSlugFromHref,
+  mergeCareerCards,
   documentUnavailableMessage,
   mergeCareerBenefits,
   mergeCareerLearning,
@@ -260,4 +264,44 @@ test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras
   assert.equal(years.length, 2);
   assert.equal(years[0].cycles.length, 2);
   assert.equal(years[1].cycles[0].items[0], "Tributación");
+});
+
+test("A-05: datos publicados de carreras llegan a ficha, malla e Inicio", () => {
+  const published = {
+    title: "Computación Aplicada",
+    duration: "3 años",
+    modality: "Semipresencial",
+    degreeTitle: "",
+    coverImageUrl: "/media/portada.webp",
+    curriculumCycles: [
+      { title: "PRIMER CICLO", courses: ["Algoritmos"] },
+      { title: "SEGUNDO CICLO", courses: ["Redes"] },
+      { title: "TERCER CICLO", courses: ["Bases de datos"] },
+    ],
+  };
+  assert.deepEqual(careerFacts(published), [
+    { label: "Duración", value: "3 años" },
+    { label: "Modalidad", value: "Semipresencial" },
+  ]);
+  assert.deepEqual(careerFacts(null), []);
+
+  const years = buildCurriculumYears(published);
+  assert.equal(years.length, 2);
+  assert.equal(years[1].cycles[0].items[0], "Bases de datos");
+  assert.deepEqual(buildCurriculumYears({ curriculumCycles: [] }), []);
+  assert.deepEqual(buildCurriculumYears(null), []);
+
+  assert.equal(careerSlugFromHref("/career/computer-science"), "computer-science");
+  const base = [
+    { title: "Computación e Informática", href: "/career/computer-science", img: "cs.webp" },
+    { title: "Contabilidad", href: "/career/accounting", img: "acc.webp" },
+  ];
+  const cards = mergeCareerCards(base, {
+    "computer-science": published,
+    accounting: { title: "Contabilidad", coverImageUrl: "" },
+  });
+  assert.equal(cards[0].title, "Computación Aplicada");
+  assert.equal(cards[0].img, "/media/portada.webp");
+  assert.equal(cards[1].img, "acc.webp");
+  assert.deepEqual(mergeCareerCards(base, {}), base);
 });

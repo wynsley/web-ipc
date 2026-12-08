@@ -350,7 +350,7 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [x] Corregir `jsonBody({ maxBytes: ... })` en `contentRoutes.js` y `careerRoutes.js` (`A-01`, corregido el 8 de diciembre de 2026).
 - [x] Impedir que subir un PDF en `/admin/documentos` sobrescriba en vivo un documento ya publicado (`A-02`, corregido el 8 de diciembre de 2026).
 - [x] Corregir `fetchDocumentBlob` (`401`) + vista previa sin bloqueo de popups (`A-03`, corregido el 8 de diciembre de 2026).
-- [ ] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`).
+- [x] Conectar en las 4 páginas públicas de carreras e Inicio todos los campos editables de `/admin/carreras` (`duration`, `modality`, `degreeTitle`, `shortSummary`, `highlights`, `curriculumCycles`, `coverImageUrl`, `title`) (`A-05`, corregido el 8 de diciembre de 2026).
 - [ ] Pasar `goTo` a `<Dost />` en `HomeBanner`, corregir `"DESCUBRE NUESTRAS CARRERAS"` / `"¡Tu futuro comienza aquí!"` y conectar el botón «Contáctanos» en `OurTeam` (`A-06`).
 - [x] Exigir reautenticación TOTP en alta/desactivación de cuentas, revocar sesiones al emitir recuperación y habilitar reactivación/cambio de rol (`A-04`, corregido el 8 de diciembre de 2026).
 - [ ] Añadir soporte completo de `ops.*` en Auditoría (`M-02`).

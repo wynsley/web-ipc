@@ -1,3 +1,5 @@
+import { CareerOverview } from "@/components/organisms/careers/shared/careerOverview";
+import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { MyTemplate } from "@/components/templates/myTemplate";
 import { AdministrationHero } from "@/components/organisms/careers/administration/administrationHero";
 import { CareerLearning } from "@/components/organisms/careers/shared/careerLearning";
@@ -57,6 +59,13 @@ function AdministrationPage() {
           highlights={highlights}
         />
       </div>
+      <CareerOverview
+        id="administration-overview"
+        career={publishedCareer}
+        title="Datos de la carrera"
+        showSummary={false}
+        showHighlights={false}
+      />
       <CareerLearning
         topics={learning}
         label={`Áreas de aprendizaje de ${title}`}
@@ -69,6 +78,7 @@ function AdministrationPage() {
         imageAlt="Presentación de gestión empresarial en un entorno de trabajo"
         image={coverImage}
       />
+      <CareerCurriculum id="administration" career={publishedCareer} />
       <CareerDocuments
         documents={documents}
         title="Conoce tu formación en Administración"
