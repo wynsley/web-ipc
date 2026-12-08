@@ -89,10 +89,24 @@ function AlumniStatsPreview({ data }) {
           key={index}
           className="rounded-xl border border-line bg-soft/60 p-4 text-center"
         >
-          <p className="font-hani text-3xl font-bold text-orange">
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="font-hani text-3xl font-bold text-orange"
+          >
             {item.number}
-          </p>
-          <p className="mt-1 font-poppins text-xs text-ink">{item.label}</p>
+          </Paragraph>
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="mt-1 font-poppins text-xs text-ink"
+          >
+            {item.label}
+          </Paragraph>
         </div>
       ))}
     </div>
@@ -113,7 +127,10 @@ function GraduatesPreview({ data }) {
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Title level="h5" text={item.name} />
-                <Badge variant="institutional" text={`Promoción ${item.year}`} />
+                <Badge
+                  variant="institutional"
+                  text={`Promoción ${item.year}`}
+                />
               </div>
               <Paragraph
                 size="sm"
@@ -162,7 +179,11 @@ function PrivacyPreview({ data }) {
         <div className="rounded-lg border-l-4 border-blue-light bg-blue/10 p-3.5">
           {data.noticeTitle && <Title level="h5" text={data.noticeTitle} />}
           {data.noticeBody && (
-            <Paragraph size="sm" className="mt-1 text-xs" text={data.noticeBody} />
+            <Paragraph
+              size="sm"
+              className="mt-1 text-xs"
+              text={data.noticeBody}
+            />
           )}
         </div>
       )}

@@ -3,6 +3,7 @@ import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { inquiryNextActions } from "../../../helpers/inquiryMeta";
 import { Button } from "../../atoms/button";
 import { Select } from "../../atoms/select";
+import { Label } from "../../atoms/label";
 
 export function InquiryActionsBar({
   inquiry,
@@ -52,12 +53,12 @@ export function InquiryActionsBar({
 
       {canAssign && (
         <div className="flex items-center gap-2">
-          <label
+          <Label
             htmlFor={assigneeSelectId}
             className="font-poppins text-xs font-semibold text-muted"
           >
             Responsable
-          </label>
+          </Label>
           <Select
             id={assigneeSelectId}
             value={inquiry.assignedToId ?? ""}

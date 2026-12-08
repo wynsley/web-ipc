@@ -23,7 +23,6 @@ function AccountingPage() {
       tone: "light",
       pdfUrl: publishedDocs["accounting.study_plan"].fileUrl,
       fileName: publishedDocs["accounting.study_plan"].fileName,
-      isReference: false,
     },
     publishedDocs["accounting.curriculum"] && {
       id: "accounting-curriculum",
@@ -33,7 +32,6 @@ function AccountingPage() {
       tone: "dark",
       pdfUrl: publishedDocs["accounting.curriculum"].fileUrl,
       fileName: publishedDocs["accounting.curriculum"].fileName,
-      isReference: false,
     },
   ].filter(Boolean);
 

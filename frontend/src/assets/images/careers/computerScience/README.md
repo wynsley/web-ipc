@@ -110,6 +110,3 @@ Prompt final:
 
 Create one premium editorial 3D technology illustration for a computing degree website carousel. Portrait 3:4 composition. A luminous orange glass shield and solid metal lock hovering over a detailed blue circuit board, information security. Consistent art direction: deep institutional navy #1A3983 and charcoal blue #232E42 studio background, cool blue #4FA3D1 glass and brushed metal materials, restrained warm orange #E08433 highlights. Large distinctive central subject in upper two thirds, cinematic studio lighting, refined physically based rendering, tactile realistic materials, crisp detail, sophisticated technology campaign. Lower quarter darker empty negative space for HTML title overlay. No text, no letters, no logos, no watermark, no people, no border. Full bleed single image, not a collage.
 
-## PDF de referencia
-
-computacion-referencia.pdf: documento ficticio de dos páginas creado el 2 de octubre de 2026 con ReportLab. Página 1: plan de estudios de ejemplo; página 2: malla curricular ilustrativa. Ambas incluyen la indicación "REFERENCIA NO OFICIAL". No establece cursos, créditos, duración ni requisitos reales. Las dos tarjetas de documentación apuntan a este archivo mediante el visor global existente. Reemplazar por documentos oficiales cuando estén disponibles.

@@ -1,7 +1,7 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RoleRoute } from "./components/organisms/roleRoute";
 import { WorkspaceDashboard } from "./components/organisms/workspaceDashboard";
-import { AccessPage } from "./components/pages/accessPage";
 import { AreaPage } from "./components/pages/areaPage";
 import { WorkspacePage } from "./components/pages/workspacePage";
 import { WORKSPACE_AREAS } from "./data/workspaceAreas";
@@ -12,6 +12,13 @@ import { Button } from "./components/atoms/button";
 import { Paragraph } from "./components/atoms/paragraph";
 
 import { useUnsavedChanges } from "./context/unsavedChangesContext";
+
+// El acceso (con el generador de QR del autenticador) solo se descarga sin sesión.
+const AccessPage = lazy(() =>
+  import("./components/pages/accessPage").then((module) => ({
+    default: module.AccessPage,
+  })),
+);
 
 export function AdminApp() {
   const { confirmExit } = useUnsavedChanges();
@@ -46,10 +53,12 @@ export function AdminApp() {
         <Route
           path="/"
           element={
-            <AccessPage
-              onAuthenticated={onAuthenticated}
-              initialNotice={notice}
-            />
+            <Suspense fallback={<main className="min-h-svh bg-surface" />}>
+              <AccessPage
+                onAuthenticated={onAuthenticated}
+                initialNotice={notice}
+              />
+            </Suspense>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

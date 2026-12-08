@@ -3,6 +3,7 @@ import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { Button } from "../../atoms/button";
 import { Input } from "../../atoms/input";
 import { Select } from "../../atoms/select";
+import { Label } from "../../atoms/label";
 
 export function AuditFiltersBar({
   actor,
@@ -74,7 +75,7 @@ export function AuditFiltersBar({
           ["from", from, "Desde", "Fecha inicial"],
           ["to", to, "Hasta", "Fecha final"],
         ].map(([key, value, caption, label]) => (
-          <label key={key} className="relative block min-w-0">
+          <Label key={key} className="relative block min-w-0">
             <span className="pointer-events-none absolute top-1 left-3 font-poppins text-[10px] font-semibold tracking-wider text-muted uppercase">
               {caption}
             </span>
@@ -87,7 +88,7 @@ export function AuditFiltersBar({
               onChange={(event) => onFilterChange(key, event.target.value)}
               className="min-h-11 pt-4 pr-2 pb-1 pl-3 text-base tabular-nums sm:min-h-10 sm:text-sm"
             />
-          </label>
+          </Label>
         ))}
       </div>
 

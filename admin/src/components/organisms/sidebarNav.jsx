@@ -69,10 +69,7 @@ export function SidebarNav({ admin, busy, onLogout }) {
             : "hidden lg:mt-6 lg:flex lg:flex-1 lg:flex-col lg:gap-5"
         }
       >
-        <nav
-          aria-label="Navegación del panel"
-          className="flex flex-col gap-1"
-        >
+        <nav aria-label="Navegación del panel" className="flex flex-col gap-1">
           <Link nav onClick={close} to="/" end className="min-h-11 lg:min-h-10">
             <FiGrid aria-hidden="true" className="shrink-0 text-[17px]" />
             <Paragraph as="span" text="Escritorio" />
@@ -88,9 +85,15 @@ export function SidebarNav({ admin, busy, onLogout }) {
               }
             >
               {showGroupHeadings && (
-                <p className="mb-1.5 px-3 font-poppins text-[11px] font-semibold tracking-wider text-muted/80 uppercase">
+                <Paragraph
+                  variant="inherit"
+                  size="inherit"
+                  weight="inherit"
+                  align="inherit"
+                  className="mb-1.5 px-3 font-poppins text-[11px] font-semibold tracking-wider text-muted/80 uppercase"
+                >
                   {group.navLabel}
-                </p>
+                </Paragraph>
               )}
               <div className="flex flex-col gap-1">
                 {group.areas.map(({ slug, path, Icon, title, pending }) => (

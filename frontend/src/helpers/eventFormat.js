@@ -73,12 +73,3 @@ export const getUpcomingEvents = (events, now = Date.now()) =>
 /** Eventos que ya terminaron, del más reciente al más antiguo. */
 export const getPastEvents = (events, now = Date.now()) =>
   events.filter((e) => isPastEvent(e, now)).sort(byDateDesc);
-
-/** Eventos marcados como destacados (featured: true), los más recientes primero. */
-export const getFeaturedEvents = (events) =>
-  events.filter((e) => e.featured).sort(byDateDesc);
-
-/** Evento futuro más cercano. Si ya pasaron todos, devuelve el último. */
-export function getUpcomingEvent(events) {
-  return getUpcomingEvents(events)[0] ?? getPastEvents(events)[0];
-}

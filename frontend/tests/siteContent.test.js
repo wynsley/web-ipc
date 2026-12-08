@@ -189,8 +189,8 @@ test("resolvers de Etapa 2 mapean historia, equipo, egresados, bienestar y priva
 test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras", () => {
   const docs = applyPublishedDocuments(
     [
-      { id: "plan", title: "Ref Plan", description: "Ref", pdfUrl: "/old.pdf", isReference: true },
-      { id: "malla", title: "Ref Malla", description: "Ref", pdfUrl: "/old2.pdf", isReference: true },
+      { id: "plan", title: "Ref Plan", description: "Ref", pdfUrl: "/old.pdf" },
+      { id: "malla", title: "Ref Malla", description: "Ref", pdfUrl: "/old2.pdf" },
     ],
     ["administration.study_plan", "administration.curriculum"],
     {
@@ -203,10 +203,8 @@ test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras
     },
   );
   assert.equal(docs[0].title, "Plan Oficial 2027");
-  assert.equal(docs[0].isReference, false);
   assert.equal(docs[0].pdfUrl, "/api/v1/documents/administration.study_plan/file");
   // Sin PDF oficial publicado no se ofrece el archivo de referencia.
-  assert.equal(docs[1].isReference, false);
   assert.equal(docs[1].pdfUrl, null);
   assert.equal(docs[1].title, "Ref Malla");
 

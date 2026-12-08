@@ -20,6 +20,7 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { InquiryDetailPanel } from "./inquiryDetailPanel";
 import { InquiryQuickReplyButtons } from "./inquiryQuickReplyButtons";
+import { Paragraph } from "../../atoms/paragraph";
 
 export function InquiryCard({
   inquiry,
@@ -113,9 +114,9 @@ export function InquiryCard({
 
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           {!isExpanded ? (
-            <p className="line-clamp-2 min-w-0 flex-1 font-poppins text-sm text-muted sm:line-clamp-none sm:truncate">
+            <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" className="line-clamp-2 min-w-0 flex-1 font-poppins text-sm text-muted sm:line-clamp-none sm:truncate">
               {inquiry.message}
-            </p>
+            </Paragraph>
           ) : (
             <span className="font-poppins text-xs text-muted tabular-nums">
               Recibida el {exactTimestamp}

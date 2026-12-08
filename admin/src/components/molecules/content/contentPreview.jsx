@@ -45,7 +45,15 @@ function ContactPreview({ data }) {
 function FeesPreview({ data }) {
   return (
     <div className="rounded-xl border border-blue-light/30 bg-blue-deep p-5 text-white">
-      <p className="font-hani text-lg font-bold">{data.sectionTitle}</p>
+      <Paragraph
+        variant="inherit"
+        size="inherit"
+        weight="inherit"
+        align="inherit"
+        className="font-hani text-lg font-bold"
+      >
+        {data.sectionTitle}
+      </Paragraph>
       <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {data.items.map((item, index) => (
           <div
@@ -60,9 +68,15 @@ function FeesPreview({ data }) {
         ))}
       </dl>
       {data.footnote && (
-        <p className="mt-4 border-t border-white/15 pt-3 font-poppins text-xs text-white/80">
+        <Paragraph
+          variant="inherit"
+          size="inherit"
+          weight="inherit"
+          align="inherit"
+          className="mt-4 border-t border-white/15 pt-3 font-poppins text-xs text-white/80"
+        >
           {data.footnote}
-        </p>
+        </Paragraph>
       )}
     </div>
   );
@@ -80,14 +94,26 @@ function StatsPreview({ data }) {
               : "border-line bg-soft/60 text-ink"
           }`}
         >
-          <p className="font-hani text-3xl font-bold text-orange">
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="font-hani text-3xl font-bold text-orange"
+          >
             {item.prefix}
             {item.value}
             {item.suffix}
-          </p>
-          <p className="mt-1 font-poppins text-xs opacity-85">
+          </Paragraph>
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="mt-1 font-poppins text-xs opacity-85"
+          >
             {item.description}
-          </p>
+          </Paragraph>
         </div>
       ))}
     </div>
@@ -106,7 +132,11 @@ function ProcessPreview({ data }) {
         </ul>
         <div className="mt-4 border-t border-line pt-3">
           <Badge variant="institutional" text={data.modality} />
-          <Paragraph size="sm" className="mt-1.5" text={data.modalityDescription} />
+          <Paragraph
+            size="sm"
+            className="mt-1.5"
+            text={data.modalityDescription}
+          />
           <Paragraph
             size="sm"
             className="mt-1 text-xs"
@@ -123,7 +153,15 @@ function ProcessPreview({ data }) {
                 {String(index + 1).padStart(2, "0")}.
               </strong>{" "}
               <strong className="text-ink">{step.title}</strong>
-              <p className="text-xs text-muted">{step.description}</p>
+              <Paragraph
+                variant="inherit"
+                size="inherit"
+                weight="inherit"
+                align="inherit"
+                className="text-xs text-muted"
+              >
+                {step.description}
+              </Paragraph>
             </li>
           ))}
         </ol>
@@ -138,11 +176,19 @@ function IdentityPreview({ data }) {
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-line bg-soft/60 p-4">
           <Title level="h5" text={data.missionTitle} />
-          <Paragraph size="sm" className="mt-2 text-ink" text={data.missionText} />
+          <Paragraph
+            size="sm"
+            className="mt-2 text-ink"
+            text={data.missionText}
+          />
         </div>
         <div className="rounded-lg border border-line bg-soft/60 p-4">
           <Title level="h5" text={data.visionTitle} />
-          <Paragraph size="sm" className="mt-2 text-ink" text={data.visionText} />
+          <Paragraph
+            size="sm"
+            className="mt-2 text-ink"
+            text={data.visionText}
+          />
         </div>
       </div>
       <div className="rounded-lg border border-line bg-soft/60 p-4">
@@ -173,7 +219,11 @@ function AgreementsPreview({ data }) {
           className="rounded-lg border border-line bg-soft/60 p-3.5"
         >
           <Title level="h5" text={item.title} />
-          <Paragraph size="sm" className="mt-1 text-xs" text={item.description} />
+          <Paragraph
+            size="sm"
+            className="mt-1 text-xs"
+            text={item.description}
+          />
         </div>
       ))}
     </div>

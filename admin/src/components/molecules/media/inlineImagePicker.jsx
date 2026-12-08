@@ -59,8 +59,22 @@ export function InlineImagePicker({
         </div>
 
         <div className="min-w-40 flex-1">
-          <p className="font-poppins text-xs font-semibold text-ink">{label}</p>
-          <p className="truncate font-poppins text-[11px] text-muted">
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="font-poppins text-xs font-semibold text-ink"
+          >
+            {label}
+          </Paragraph>
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="truncate font-poppins text-[11px] text-muted"
+          >
             {uploading
               ? "Subiendo imagen optimizada…"
               : value?.startsWith("/api/v1/media/")
@@ -68,7 +82,7 @@ export function InlineImagePicker({
                 : value
                   ? value
                   : "Sin fotografía (se mostrará respaldo institucional)"}
-          </p>
+          </Paragraph>
         </div>
 
         <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:[&>button:first-child]:flex-1">

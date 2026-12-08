@@ -79,15 +79,15 @@ function LibraryThumb({ item, selected, disabled, onSelect }) {
             className="px-1.5 py-0 text-[10px]"
           />
         </div>
-        <p
+        <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" 
           title={usageLabel}
           className="truncate font-poppins text-[11px] font-medium text-ink"
         >
           {usageLabel}
-        </p>
-        <p className="font-poppins text-[10px] text-muted">
+        </Paragraph>
+        <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" className="font-poppins text-[10px] text-muted">
           {formatLimaDateTime(item.createdAt)}
-        </p>
+        </Paragraph>
       </div>
     </button>
   );

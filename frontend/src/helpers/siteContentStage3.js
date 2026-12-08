@@ -11,14 +11,13 @@ export function applyPublishedDocuments(baseDocs, slotKeys, publishedDocs) {
     const slotKey = slotKeys[index];
     const official = slotKey ? publishedDocs?.[slotKey] : null;
     // Sin PDF oficial publicado no se abre un archivo de referencia.
-    if (!official) return { ...doc, pdfUrl: null, fileName: null, isReference: false };
+    if (!official) return { ...doc, pdfUrl: null, fileName: null };
     return {
       ...doc,
       title: official.title || doc.title,
       description: official.description || doc.description,
       pdfUrl: official.fileUrl,
       fileName: official.fileName,
-      isReference: false,
     };
   });
 }

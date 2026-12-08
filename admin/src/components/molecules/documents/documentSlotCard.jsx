@@ -122,10 +122,10 @@ export function DocumentSlotCard({
                 ({formatFileSize(doc.sizeBytes)})
               </span>
             </div>
-            <p className="mt-1 text-muted">
+            <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" className="mt-1 text-muted">
               Subido por {doc.uploadedByName} ·{" "}
               {doc.updatedAt ? formatLimaDateTime(doc.updatedAt) : ""}
-            </p>
+            </Paragraph>
           </div>
         ) : (
           <div className="rounded-lg border border-dashed border-line bg-surface/60 p-3 text-center font-poppins text-xs text-muted">
