@@ -24,6 +24,8 @@ src/config/env.js carga backend/.env con la API nativa de Node y valida mediante
 | HOST | IP o localhost, por defecto 127.0.0.1 | Interfaz de escucha; 0.0.0.0 si el proxy está en otro contenedor |
 | TRUST_PROXY | IP o CIDR separados por comas, vacío por defecto | Proxies inversos desde los que se aceptan X-Forwarded-For / X-Real-IP |
 | DB_POOL_MAX | Entero 1–100, por defecto 10 | Conexiones máximas del pool de PostgreSQL (PrismaPg) |
+| MEDIA_DIRECTORY | Ruta absoluta, opcional; por defecto backend/.local/media | Imágenes privadas; almacenamiento persistente con copia de seguridad |
+| DOCUMENT_DIRECTORY | Ruta absoluta, opcional; por defecto backend/.local/documents | PDF oficiales; almacenamiento persistente con copia de seguridad |
 | TEST_DATABASE_URL | URL interna del ejecutor de pruebas, secreta | Exclusivamente ipc_backend_auth_test; no configurar para el servidor |
 
 X-Forwarded-For y X-Real-IP solo se leen cuando la conexión viene de una dirección de TRUST_PROXY; el proxy debe sobrescribir esas cabeceras. Sin TRUST_PROXY se usa la IP del socket. No se habilitó CORS ni se integró el frontend. Las notas siguientes corresponden a etapas anteriores.
@@ -100,3 +102,7 @@ La carpeta .vscode sigue ignorada por Git; las reglas y dependencias del backend
 backend/jsconfig.json delimita los archivos src/**/*.js y configura resolución NodeNext para los imports ESM. checkJs está desactivado: no se añade comprobación general de tipos, TypeScript ni JSDoc. El autocompletado depende de la información que pueda inferir el editor; los modelos de Prisma requerirán definir o introspectar el esquema y generar su cliente en la etapa correspondiente.
 
 Siguiente paso solicitado: configurar Prisma contra el PostgreSQL y la base que indique el usuario. Confirmar destino y si contiene tablas antes de elegir introspección o migraciones; no reutilizar automáticamente las bases creadas en el intento anterior.
+
+## Dependencias y generador de Prisma (B-03)
+
+`backend/package.json` declara `pg` de forma explícita porque `@prisma/adapter-pg` lo usa como dependencia en tiempo de ejecución. El generador sigue siendo `prisma-client-js`: Prisma 7.10 lo admite sin avisos, y el generador nuevo `prisma-client` produce TypeScript, que este proyecto (solo JavaScript) no compila. Revisar al subir de versión mayor de Prisma.

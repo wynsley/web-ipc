@@ -12,7 +12,8 @@ export function formatLimaCsvDate(value) {
 export function safeCsvCell(raw) {
   let value = raw === null || raw === undefined ? "" : String(raw);
   value = value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  if (/^[\t ]*[=+\-@]/.test(value) || value.startsWith("\t")) {
+  // Cualquier espacio inicial (también saltos de línea) antes de = + - @ o |.
+  if (/^\s*[=+\-@|]/.test(value) || value.startsWith("\t")) {
     value = "'" + value;
   }
   if (/[",\n]/.test(value)) {

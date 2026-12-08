@@ -336,6 +336,8 @@ test("Consultas administrativas: permisos por rol, toma atómica, asignación, e
     assert.equal(safeCsvCell("=SUM(A1)"), "'=SUM(A1)");
     assert.equal(safeCsvCell("  @HYPERLINK(1)"), "'  @HYPERLINK(1)");
     assert.equal(safeCsvCell("\t+1"), "'\t+1");
+    assert.equal(safeCsvCell("\n=1+1"), '"\'\n=1+1"');
+    assert.equal(safeCsvCell("|calc"), "'|calc");
 
     const exportAudit = await ctx.db.auditLog.findFirst({
       where: { action: "inquiry.exported", actorId: admissionsSession.admin.id },

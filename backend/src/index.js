@@ -52,7 +52,12 @@ const server = serve(
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
     server.close(async () => {
-      await Promise.all([stopCleanup(), stopInquiryArchive(), stopCampaignAutoFinish(), stopAuthCleanup()]);
+      await Promise.all([
+        stopCleanup(),
+        stopInquiryArchive(),
+        stopCampaignAutoFinish(),
+        stopAuthCleanup(),
+      ]);
       await db.$disconnect();
       process.exit(0);
     });

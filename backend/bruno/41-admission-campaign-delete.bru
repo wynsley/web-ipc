@@ -4,7 +4,7 @@ meta {
   seq: 41
 }
 delete {
-  url: http://127.0.0.1:3000/api/v1/admin/admissions/campaigns/{{campaignId}}
+  url: {{baseUrl}}/api/v1/admin/admissions/campaigns/{{campaignId}}
   body: json
   auth: none
 }

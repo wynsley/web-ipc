@@ -1,40 +1,48 @@
 # IPC Platform
 
-Sitio público del IPC y backend en su etapa de inicialización.
+Plataforma del Instituto Privado Celendín (IPC). Es un monorepo pnpm con tres partes:
 
-## Iniciar
+- `frontend/`: sitio público (React + Vite). Lee el contenido publicado desde la API.
+- `admin/`: panel administrativo en `/admin/` (React + Vite). Tiene login con contraseña y MFA (TOTP), cuentas por rol (una sola Administración; Admisión y Eventos), eventos, consultas, convocatorias, contenido, carreras, documentos PDF, medios y auditoría.
+- `backend/`: API en `/api/v1` (Hono + Prisma 7 + PostgreSQL + Zod).
 
-Desde la raíz, con Node y pnpm disponibles:
+## Requisitos
+
+- Node 22 o superior y pnpm 12.
+- PostgreSQL local para desarrollo y pruebas.
+- `admin/` usa fuentes, logo e imágenes de `frontend/` (ver `admin/vite.config.js`). Para compilar el panel, también en CI o Docker, hace falta el monorepo completo, no solo la carpeta `admin/`.
+
+## Iniciar en desarrollo
 
 ~~~sh
 pnpm install --ignore-scripts
-pnpm dev
+cp backend/.env.example backend/.env   # completar DATABASE_URL, JWT_SECRET y MFA_ENCRYPTION_KEY
+pnpm auth:key && pnpm mfa:key          # generan las claves
+pnpm db:deploy && pnpm db:generate     # aplica migraciones y genera el cliente Prisma
+pnpm admin:bootstrap                   # crea la única cuenta de Administración
+pnpm dev                               # backend :3000, sitio :5173 y panel :5174/admin/
 ~~~
 
-El comando inicia el frontend y el backend. Ctrl+C detiene ambos.
-Backend: http://127.0.0.1:3000.
+`Ctrl+C` detiene los tres. Tras actualizar el repositorio, vuelve a ejecutar `pnpm db:deploy` y `pnpm db:generate` si hay migraciones nuevas.
 
-## Comandos
+## Comandos principales
 
-- pnpm dev:backend — solo backend con Nodemon.
-- pnpm dev:frontend — solo frontend.
-- pnpm format:backend — formatear backend con Prettier.
-- pnpm format:check:backend — comprobar formato.
-- pnpm build — construir frontend.
+- `pnpm lint`: ESLint en las tres partes.
+- `pnpm test:backend`: pruebas con PostgreSQL real, solo sobre la base `ipc_backend_auth_test`.
+- `pnpm test:admin` y `pnpm test:frontend`: pruebas de Node sin navegador.
+- `pnpm build`: compila el sitio y el panel.
+- `GET /api/v1/health`: sonda de disponibilidad (comprueba PostgreSQL).
 
-## Estado
+Lista completa en [docs/SCRIPTS.md](docs/SCRIPTS.md).
 
-Backend mínimo: Hono, adaptador Node, Nodemon y Prettier. Prisma configurado en PostgreSQL/WSL con la primera tabla admins y sus roles. Todavía no hay cuentas, login ni rutas de negocio. El frontend sigue independiente.
+## Documentación
 
-- [Todos los scripts y comandos](docs/SCRIPTS.md)
-- [Guía corta del backend](docs/backend/configuration.md)
-- [Estado y siguiente paso](docs/BACKEND_ADMIN.md)
-- [Arquitectura futura y skill](docs/skills/ipc-backend-admin/SKILL.md)
+- [Configuración del backend y variables de entorno](docs/backend/configuration.md)
+- [Autenticación, MFA y Bruno](docs/backend/authentication.md) (colección en `backend/bruno/`, entorno `environments/local.example.bru` con `baseUrl`)
+- [Historial de cambios del backend y el panel](docs/BACKEND_ADMIN.md)
+- [Auditoría y lista de pendientes](docs/AUDITORIA_IPC_PLATFORM.md)
 - [Estado del frontend](docs/ESTADO_PROYECTO.md)
 
-La arquitectura futura es referencia, no una orden para implementar todas las etapas. Avanzamos en pasos pequeños.
+## Producción
 
-
-## Autenticación del backend
-
-Ya están implementados registro por invitación, activación, login con JWT Bearer y refresh rotativo en Prisma, permisos y logout. En un equipo nuevo configura backend/.env y ejecuta `pnpm auth:key`. Crea la primera cuenta con `pnpm admin:bootstrap` y sigue la [guía de autenticación y Bruno](docs/backend/authentication.md). Pruebas: `pnpm test:backend`, exclusivamente en ipc_backend_auth_test. MFA es el siguiente paso; esta etapa todavía no está habilitada para producción.
+Ejecuta `pnpm db:deploy` antes de arrancar con `NODE_ENV=production`, `ADMIN_ORIGIN=https://…`, `HOST` y `TRUST_PROXY`. Monta `MEDIA_DIRECTORY` y `DOCUMENT_DIRECTORY` en almacenamiento persistente con copias de seguridad. Lo que falta para publicar está en el Bloque 3 de la auditoría.

@@ -4,7 +4,7 @@ meta {
   seq: 32
 }
 post {
-  url: http://127.0.0.1:3000/api/v1/admin/inquiries/{{inquiryId}}/notes
+  url: {{baseUrl}}/api/v1/admin/inquiries/{{inquiryId}}/notes
   body: json
   auth: none
 }
