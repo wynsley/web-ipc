@@ -29,7 +29,7 @@ export function ReissueActivationForm({ onIssued }) {
   }
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <article className="flex flex-col self-start rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
       <div>
         <Title
           level="h3"
