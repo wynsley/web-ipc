@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useMotionPreference } from "./useMotionPreference";
 
 // Espera 2 frames para asegurar que el navegador pintó el "salto" sin animación
 const afterPaint = (fn) =>
@@ -17,6 +18,8 @@ function useCarousel({
   gapRem = 1.25,
 }) {
   const total = slides.length;
+  // Con «reducir movimiento» activado en el sistema no hay avance automático.
+  const prefersReducedMotion = useMotionPreference();
   const isMultiCard = cardsPerView > 1;
 
   /*
@@ -157,14 +160,14 @@ function useCarousel({
 
   /* Autoplay */
   useEffect(() => {
-    if (!autoplay || userPaused || total <= 1) return;
+    if (!autoplay || prefersReducedMotion || userPaused || total <= 1) return;
 
     autoplayRef.current = setInterval(() => {
       goNext(false);
     }, autoplayDelay);
 
     return () => clearInterval(autoplayRef.current);
-  }, [autoplay, userPaused, total, goNext, autoplayDelay]);
+  }, [autoplay, prefersReducedMotion, userPaused, total, goNext, autoplayDelay]);
 
   /*
    * Al llegar a la zona clonada, esperamos a que termine la animación
@@ -228,8 +231,12 @@ function useCarousel({
   const activeDot =
     total > 0 ? (isMultiCard ? safeCurrent % total : safeCurrent) : 0;
 
+  // Las copias del final (multi-card) no deben recibir foco ni leerse dos veces.
+  const isClone = (index) => index >= total;
+
   return {
     extendedSlides,
+    isClone,
     current: safeCurrent,
     next: safeNext,
     sliding: safeSliding,

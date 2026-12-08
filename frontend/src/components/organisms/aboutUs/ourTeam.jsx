@@ -22,6 +22,7 @@ function OurTeam () {
 
   const {
     extendedSlides,
+    isClone,
     activeDot,
     cardWidthExpr,
     translateX,
@@ -76,6 +77,8 @@ function OurTeam () {
             {extendedSlides.map((grad, i) => (
               <div
                 key={`${grad.id}-${i}`}
+                inert={isClone(i)}
+                aria-hidden={isClone(i) || undefined}
                 className="shrink-0"
                 style={{
                   width: `calc(${cardWidthExpr})`,

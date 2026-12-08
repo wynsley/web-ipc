@@ -4,8 +4,14 @@ export function useDialogFocus() {
   useEffect(() => {
     const previous = document.activeElement;
     const dialog = ref.current;
-    const selector =
-      'button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"]';
+    const selector = [
+      "button:not([disabled])",
+      "a[href]",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(", ");
     dialog.querySelector(selector)?.focus();
     function trap(event) {
       if (event.key !== "Tab") return;
