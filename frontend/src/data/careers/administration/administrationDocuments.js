@@ -1,6 +1,6 @@
 import administracionImage from "@assets/images/careers/administration/ADMINISTRACION.webp";
 import contabilidadImage from "@assets/images/careers/accounting/CONTABILIDAD.webp";
-// Documentos de referencia: reemplazar por las versiones oficiales cuando estén disponibles.
+// El PDF oficial llega desde /admin/documentos; sin publicar se muestra unavailableMessage.
 const administrationDocuments = [
   {
     id: "study-plan",
@@ -12,9 +12,7 @@ const administrationDocuments = [
     image: contabilidadImage,
     tone: "light",
     previewImage: "/documents/administracion-plan-estudios-preview.png",
-    pdfUrl: "/pdfs/taller.pdf",
-    fileName: "administracion-plan-estudios-referencia.pdf",
-    isReference: true,
+    pdfUrl: null,
   },
   {
     id: "curriculum",
@@ -26,9 +24,7 @@ const administrationDocuments = [
     image: administracionImage,
     tone: "dark",
     previewImage: "/documents/administracion-malla-curricular-preview.png",
-    pdfUrl: "/pdfs/proceso.pdf",
-    fileName: "administracion-malla-curricular-referencia.pdf",
-    isReference: true,
+    pdfUrl: null,
   },
 ];
 

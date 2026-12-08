@@ -7,6 +7,11 @@ const VARIANTS = {
     iconWrap: "bg-blue-deep/10 text-blue-deep",
     link: "bg-blue-light/30 text-blue-deep hover:bg-blue-deep hover:text-white",
   },
+  "blue-dark": {
+    card: "bg-blue-dark text-white",
+    iconWrap: "bg-white/10 text-white",
+    link: "bg-blue-dark text-white hover:bg-orange hover:text-white",
+  },
   "blue-deep": {
     card: "bg-blue-deep text-white",
     iconWrap: "bg-white/10 text-white",

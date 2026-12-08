@@ -40,6 +40,9 @@ export function createPublicDocumentRoutes(documents) {
     if (result.notModified) return c.body(null, 304);
     const disposition = c.req.query("download") === "1" ? "attachment" : "inline";
     c.header("Content-Type", "application/pdf");
+    // Si alguien abre el PDF directamente, se trata como origen aislado (sin scripts
+    // ni acceso a cookies del sitio). El sitio lo lee con fetch y no se ve afectado.
+    c.header("Content-Security-Policy", "sandbox");
     c.header("Content-Disposition", `${disposition}; filename="${result.fileName}"`);
     return c.body(result.data);
   });

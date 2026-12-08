@@ -148,6 +148,9 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
     assert.equal(publicFile.status, 200);
     const etag = publicFile.headers.get("etag");
     assert.ok(etag);
+    assert.equal(publicFile.headers.get("content-security-policy"), "sandbox");
+    const download = await ctx.app.request(`/api/v1/documents/${slotKey}/file?download=1`);
+    assert.match(download.headers.get("content-disposition"), /^attachment;/);
     assert.equal(
       (
         await ctx.app.request(`/api/v1/documents/${slotKey}/file`, {

@@ -21,6 +21,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 
 const DEFAULT_PAGE_RATIO = 1.414; // A4 vertical
 
+// El servidor responde como adjunto con ?download=1, aunque el navegador ignore `download`.
+const downloadUrl = (url) => url + (url.includes("?") ? "&" : "?") + "download=1";
+
 function PdfViewerModal({ isOpen, ...props }) {
   // El diálogo solo se monta abierto: así el foco y Escape viven con él.
   return isOpen ? <PdfViewerDialog {...props} /> : null;
@@ -86,7 +89,7 @@ function PdfViewerDialog({ pdfUrl, title, onClose }) {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <a
-              href={pdfUrl}
+              href={downloadUrl(pdfUrl)}
               download
               target="_blank"
               rel="noopener noreferrer"
