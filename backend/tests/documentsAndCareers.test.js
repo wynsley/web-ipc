@@ -232,6 +232,18 @@ test("Carreras: catálogo de 4 carreras, permisos solo admin, borrador/publicaci
     assert.equal((await api(admissionsSession, "")).status, 403);
     assert.equal((await api(adminSession, "/carrera-inexistente")).status, 404);
 
+    // Límite de cuerpo de 64 KiB (A-01): 20 KiB llega a validación, 70 KiB se rechaza
+    for (const [size, expected] of [
+      [20 * 1024, 422],
+      [70 * 1024, 413],
+    ]) {
+      const response = await api(adminSession, `/${slug}`, "PATCH", {
+        version: 0,
+        data: { padding: "a".repeat(size) },
+      });
+      assert.equal(response.status, expected);
+    }
+
     // Listado inicial con las 4 carreras oficiales
     const listData = (await (await api(adminSession, "")).json()).data;
     assert.equal(listData.items.length, 4);

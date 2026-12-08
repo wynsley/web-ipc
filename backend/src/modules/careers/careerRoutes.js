@@ -47,7 +47,7 @@ export function createAdminCareerRoutes(careers, auth, config) {
       }
       await next();
     },
-    ...jsonBody(CAREER_JSON_LIMIT),
+    ...jsonBody({ maxBytes: CAREER_JSON_LIMIT }),
   );
 
   routes.get("/", async (c) => c.json({ data: await careers.listAdmin() }));

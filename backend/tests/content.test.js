@@ -123,6 +123,18 @@ test("Contenido institucional: permisos solo admin, esquemas estrictos, borrador
     });
     assert.equal(extraFieldRes.status, 422);
 
+    // Límite de cuerpo de 64 KiB (A-01): 20 KiB llega a validación, 70 KiB se rechaza
+    for (const [size, expected] of [
+      [20 * 1024, 422],
+      [70 * 1024, 413],
+    ]) {
+      const response = await api(adminSession, "/admissions.fees", "PATCH", {
+        version: 0,
+        data: { ...validFeesV1, padding: "a".repeat(size) },
+      });
+      assert.equal(response.status, expected);
+    }
+
     const unsafeUrlRes = await api(adminSession, "/site.contact", "PATCH", {
       version: 0,
       data: {

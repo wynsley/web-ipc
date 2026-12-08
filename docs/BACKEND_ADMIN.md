@@ -1,5 +1,11 @@
 # Backend y administración: punto de entrada
 
+## Límite de cuerpo de Contenido y Carreras (A-01) — 8 de diciembre de 2026
+
+- `contentRoutes.js` y `careerRoutes.js` llamaban `jsonBody(65536)`, que ignoraba el número y aplicaba 16 KiB; guardados grandes (privacidad, equipo docente, carreras con 8 ciclos) recibían `413`. Ahora usan `jsonBody({ maxBytes })` con 64 KiB.
+- `jsonBody` en `middleware/requestBody.js` acepta `{ maxBytes }` o un número, y lanza `TypeError` ante límites no enteros o no positivos.
+- Pruebas: 20 KiB llega a validación (`422`) y 70 KiB da `413` en `/api/v1/admin/content` y `/api/v1/admin/careers`, más una prueba unitaria de `jsonBody`. 91/91 en backend.
+
 ## Correcciones críticas de la auditoría (C-01 a C-04) — 6 de diciembre de 2026
 
 - Retirado el candado de `backend/src/config/env.js` que impedía iniciar con `NODE_ENV=production`. `production` ahora se deriva de `NODE_ENV` (antes estaba fijo en `false`) y la validación quedó en la función pura `parseConfig(source)`, que `loadConfig()` invoca tras leer `.env`.

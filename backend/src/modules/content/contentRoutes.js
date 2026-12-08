@@ -58,7 +58,7 @@ export function createAdminContentRoutes(content, auth, config) {
       }
       await next();
     },
-    ...jsonBody(CONTENT_JSON_LIMIT),
+    ...jsonBody({ maxBytes: CONTENT_JSON_LIMIT }),
   );
 
   routes.get("/", async (c) => {
