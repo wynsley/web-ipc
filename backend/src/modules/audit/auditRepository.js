@@ -18,7 +18,7 @@ function actionCategory(action) {
 }
 
 function isAccountTargetAction(action) {
-  return action.startsWith("admin.") || action.startsWith("auth.");
+  return ["admin.", "auth.", "ops."].some((prefix) => action.startsWith(prefix));
 }
 
 async function enrichAuditEntries(client, rows) {

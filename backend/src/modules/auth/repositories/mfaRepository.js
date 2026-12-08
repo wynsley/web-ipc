@@ -5,6 +5,9 @@ import { recordAudit } from "../../audit/auditRepository.js";
 export function createMfaRepository(db) {
   return {
     createChallenge: (data) => db.mfaChallenge.create({ data }),
+    // Intento fallido sobre una cuenta existente: sin actor, la cuenta como objetivo.
+    recordAuthFailure: (action, adminId, requestId) =>
+      recordAudit(db, action, null, adminId, requestId),
     findChallenge: (tokenHash) => db.mfaChallenge.findUnique({ where: { tokenHash } }),
     async completeMfa(tokenHash, code, crypto, recoveryHashes, refreshHash, requestId) {
       return db.$transaction(async (tx) => {

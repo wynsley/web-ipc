@@ -8,7 +8,12 @@ export function createCredentialRoutes(service, config, throttle) {
   const routes = new Hono();
   routes.post("/login", throttle, async (c) => {
     const data = await readInput(c, loginSchema);
-    const result = await service.login(data, readRefreshCookie(c), c.get("requestId"));
+    const result = await service.login(
+      data,
+      readRefreshCookie(c),
+      c.get("requestId"),
+      c.get("clientIp"),
+    );
     clearAuthCookies(c, config);
     return c.json({ data: result }, 202);
   });

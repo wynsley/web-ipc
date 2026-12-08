@@ -41,7 +41,10 @@ export function createMfaService(repository, tokens, config) {
         digest(refreshToken),
         requestId,
       );
-      if (!result) throw new AppError(401, "INVALID_MFA", "Código o desafío inválido o vencido.");
+      if (!result) {
+        await repository.recordAuthFailure("auth.mfa_failed", challenge.adminId, requestId);
+        throw new AppError(401, "INVALID_MFA", "Código o desafío inválido o vencido.");
+      }
       return {
         ...(await tokens.issue(result.session)),
         refreshToken,

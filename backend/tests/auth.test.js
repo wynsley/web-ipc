@@ -270,17 +270,46 @@ test("Registro y autenticación con PostgreSQL real", async (t) => {
       assert.match(response.headers.get("set-cookie"), /Max-Age=0/);
       assert.equal((await request("/me", undefined, main)).status, 401);
     });
-    await t.test("límite persistente por cuenta, IP y vencimiento de ventana", async () => {
+    await t.test("límite persistente por cuenta + IP, por cuenta e IP, y vencimiento", async () => {
       await db.authRateLimit.deleteMany();
-      for (let i = 0; i < 10; i++) {
+      const accountIpKey = digest("account-ip:" + root.admin.email + ":integration");
+      const accountKey = digest("account:" + root.admin.email);
+      const failedBefore = await db.auditLog.count({
+        where: { action: "auth.login_failed", targetId: root.admin.id, actorId: null },
+      });
+      for (let i = 0; i < 5; i++) {
         assert.equal(
           (await request("/login", { email: root.admin.email, password: "wrong" })).status,
           401,
         );
       }
+      // Cada fallo sobre una cuenta existente queda en auditoría; uno sobre un correo
+      // inexistente no deja rastro.
+      assert.equal(
+        await db.auditLog.count({
+          where: { action: "auth.login_failed", targetId: root.admin.id, actorId: null },
+        }),
+        failedBefore + 5,
+      );
+      const unknownBefore = await db.auditLog.count({ where: { action: "auth.login_failed" } });
+      assert.equal(
+        (await request("/login", { email: "fantasma@example.test", password: "wrong" })).status,
+        401,
+      );
+      assert.equal(
+        await db.auditLog.count({ where: { action: "auth.login_failed" } }),
+        unknownBefore,
+      );
+      // Desde esta IP la cuenta queda frenada, pero el cupo por cuenta (50) sigue libre:
+      // un atacante desde otras IP no bloquea al titular.
       assert.equal((await request("/login", { email: root.admin.email, password })).status, 429);
+      assert.ok((await db.authRateLimit.findUnique({ where: { key: accountKey } })).hits < 50);
       await db.authRateLimit.updateMany({ data: { expiresAt: new Date(0) } });
       assert.equal((await request("/login", { email: root.admin.email, password })).status, 202);
+      // Autenticar limpia el contador de cuenta + IP.
+      assert.equal(await db.authRateLimit.count({ where: { key: accountIpKey } }), 0);
+      await db.authRateLimit.update({ where: { key: accountKey }, data: { hits: 50 } });
+      assert.equal((await request("/login", { email: root.admin.email, password })).status, 429);
       await db.authRateLimit.update({
         where: { key: digest("ip:integration") },
         data: { hits: 30 },

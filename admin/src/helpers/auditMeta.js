@@ -10,6 +10,7 @@ export const AUDIT_CATEGORY_TABS = [
   { id: "content", label: "Contenido" },
   { id: "career", label: "Carreras" },
   { id: "document", label: "Documentos" },
+  { id: "ops", label: "Operaciones" },
 ];
 
 export const AUDIT_CATEGORY_LABELS = {
@@ -23,6 +24,7 @@ export const AUDIT_CATEGORY_LABELS = {
   content: "Contenido",
   career: "Carreras",
   document: "Documentos",
+  ops: "Operaciones",
   other: "Otros",
 };
 
@@ -37,6 +39,14 @@ const SEVERITY_STYLES = {
 export const AUDIT_ACTION_META = {
   // Seguridad y sesiones
   "auth.login": { label: "Inicio de sesión", severity: "institutional" },
+  "auth.login_failed": {
+    label: "Intento de inicio de sesión fallido",
+    severity: "warning",
+  },
+  "auth.mfa_failed": {
+    label: "Verificación MFA fallida",
+    severity: "warning",
+  },
   "auth.logout": { label: "Cierre de sesión", severity: "neutral" },
   "auth.refresh": { label: "Renovación de sesión", severity: "neutral" },
   "auth.refresh_reuse": {
@@ -264,6 +274,16 @@ export const AUDIT_ACTION_META = {
   "career.draft_discarded": {
     label: "Borrador de carrera descartado",
     severity: "warning",
+  },
+
+  // Operaciones de consola (scripts del servidor)
+  "ops.password_recovery_issued": {
+    label: "Recuperación de contraseña emitida desde la consola",
+    severity: "danger",
+  },
+  "ops.factor_recovery_issued": {
+    label: "Recuperación de MFA emitida desde la consola",
+    severity: "danger",
   },
 };
 

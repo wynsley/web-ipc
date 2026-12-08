@@ -49,6 +49,13 @@ test("MFA obligatorio con PostgreSQL", async (t) => {
       assert.equal(response.status, 403);
       assert.equal((await verify(setup, "x".repeat(43))).status, 401);
       assert.equal((await ctx.db.admin.findFirst()).mfaSecret, null);
+      const admin = await ctx.db.admin.findFirst();
+      assert.equal(
+        await ctx.db.auditLog.count({
+          where: { action: "auth.mfa_failed", targetId: admin.id, actorId: null },
+        }),
+        1,
+      );
     });
     await t.test("enrolamiento concurrente crea una sola sesión y códigos privados", async () => {
       const code = createTotp(setup.secret).generate();
