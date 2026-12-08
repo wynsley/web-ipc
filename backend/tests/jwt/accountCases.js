@@ -178,6 +178,18 @@ export async function accountCases(t, context) {
       assert.equal(reissueDeactivated.status, 409);
       assert.equal((await reissueDeactivated.json()).error.code, "ACCOUNT_DEACTIVATED");
 
+      // Desde el panel no se crean administradores; el segundo admin simula datos previos.
+      const adminRegister = await context.request(
+        "/register",
+        {
+          name: "Segundo Admin",
+          email: "admin2@example.test",
+          role: "admin",
+          ...(await context.proof(adminSession)),
+        },
+        adminSession,
+      );
+      assert.equal(adminRegister.status, 422);
       const invitedSecondAdmin = (
         await (
           await context.request(
@@ -185,13 +197,17 @@ export async function accountCases(t, context) {
             {
               name: "Segundo Admin",
               email: "admin2@example.test",
-              role: "admin",
+              role: "admissions",
               ...(await context.proof(adminSession)),
             },
             adminSession,
           )
         ).json()
       ).data;
+      await context.db.admin.update({
+        where: { id: invitedSecondAdmin.admin.id },
+        data: { role: "admin" },
+      });
       assert.equal(
         (
           await context.request("/activate", {
@@ -309,6 +325,24 @@ export async function accountCases(t, context) {
         adminSession,
       );
       assert.equal((await same.json()).error.code, "ROLE_UNCHANGED");
+      const promote = await context.request(
+        "/accounts/role",
+        { id: targetId, role: "admin", ...(await context.proof(adminSession)) },
+        adminSession,
+      );
+      assert.equal(promote.status, 422);
+      const otherAdmin = await context.db.admin.findFirst({
+        where: { role: "admin", id: { not: adminSession.admin.id } },
+      });
+      if (otherAdmin) {
+        const locked = await context.request(
+          "/accounts/role",
+          { id: otherAdmin.id, role: "events", ...(await context.proof(adminSession)) },
+          adminSession,
+        );
+        assert.equal(locked.status, 409);
+        assert.equal((await locked.json()).error.code, "ADMIN_ROLE_LOCKED");
+      }
       const self = await context.request(
         "/accounts/role",
         { id: adminSession.admin.id, role: "events", ...(await context.proof(adminSession)) },

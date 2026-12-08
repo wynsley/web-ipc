@@ -26,14 +26,14 @@ Prefijo /api/v1/auth. Respuestas con `{ "data": ... }`; errores con error.code, 
 
 | Método/ruta | Entrada | Acceso | Resultado |
 | --- | --- | --- | --- |
-| POST /register | name, email, role, password, code | Bearer + CSRF + rol admin + reautenticación (contraseña actual y TOTP nuevo) | 201: cuenta pendiente, activationToken, expiresAt |
+| POST /register | name, email, role (admissions o events), password, code | Bearer + CSRF + rol admin + reautenticación (contraseña actual y TOTP nuevo) | 201: cuenta pendiente, activationToken, expiresAt |
 | POST /activate | token, password | Código único vigente | 200: cuenta activada |
 | POST /login | email, password | Público con límites | 202 con desafío MFA y datos de configuración en el primer acceso |
 | POST /mfa/verify | challengeToken, code | Desafío vigente y segundo factor | 200 con JWT y CSRF, refresh por cookie y diez códigos de recuperación solo en el primer enrolamiento |
 | GET /me | Sin cuerpo | Bearer válido | 200: cuenta y CSRF de su sesión |
 | GET /accounts | Sin cuerpo | Bearer vigente y rol admin | 200: data.accounts con id, name, email, role, isActive y status (active, pending o deactivated); 401 sin sesión y 403 para admissions/events |
 | POST /accounts/deactivate | id (UUID), password, code | Bearer + CSRF + rol admin + reautenticación | 200: data.admin con isActive=false, revoca sesiones/desafíos MFA y protege al último admin activo (409 LAST_ADMIN_PROTECTED) |
-| POST /accounts/role | id, role, password, code | Bearer + CSRF + rol admin + reautenticación | 200: data.admin con el rol nuevo; revoca sus sesiones. 409 INVALID_TARGET (propia cuenta), ROLE_UNCHANGED, ACCOUNT_INACTIVE (desactivada) o LAST_ADMIN_PROTECTED |
+| POST /accounts/role | id, role (admissions o events), password, code | Bearer + CSRF + rol admin + reautenticación | 200: data.admin con el rol nuevo; revoca sus sesiones. 409 INVALID_TARGET (propia cuenta), ROLE_UNCHANGED, ADMIN_ROLE_LOCKED (la cuenta es de administración) o ACCOUNT_INACTIVE (desactivada). 422 si se pide role admin: la administración es una sola cuenta y nadie puede ascender a ella |
 | POST /accounts/reactivate | id, password, code | Bearer + CSRF + rol admin + reautenticación | 200: admin, activationToken (24 h) y expiresAt; reinicia autenticador y códigos de recuperación. 409 ACCOUNT_NOT_DEACTIVATED si no está desactivada |
 | GET /csrf | Sin cuerpo | Cookie refresh vigente + X-IPC-Client | 200: CSRF para recuperar el flujo tras recarga |
 | POST /refresh | {} | Cookie refresh + CSRF | 200: nuevo JWT y nueva cookie refresh |

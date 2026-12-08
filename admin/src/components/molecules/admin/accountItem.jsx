@@ -7,6 +7,10 @@ import { ReauthFields } from "../auth/reauthFields";
 import { SelectField } from "../selectField";
 import { StatusBanner } from "../statusBanner";
 
+// Administration is a single fixed account: the panel only moves staff between
+// non-admin roles and never promotes anyone to admin.
+const STAFF_ROLES = ["admissions", "events"];
+
 const STATUS = {
   active: { label: "Activa", variant: "success" },
   pending: { label: "Pendiente de activación", variant: "warning" },
@@ -49,9 +53,10 @@ export function AccountItem({
   const { label: statusLabel, variant: statusVariant } = STATUS[status];
   const current = action ? ACTIONS[action] : null;
   const canManage = !isSelf && !action;
-  const roleOptions = Object.entries(ROLE_LABELS)
-    .filter(([value]) => value !== account.role)
-    .map(([value, text]) => ({ value, text }));
+  const isAdminAccount = account.role === "admin";
+  const roleOptions = STAFF_ROLES.filter((value) => value !== account.role).map(
+    (value) => ({ value, text: ROLE_LABELS[value] }),
+  );
 
   function submit(event) {
     event.preventDefault();
@@ -82,7 +87,7 @@ export function AccountItem({
             <Badge variant="institutional" text="Último admin activo" />
           )}
 
-          {canManage && status !== "deactivated" && !isProtectedLastAdmin && (
+          {canManage && status !== "deactivated" && !isAdminAccount && (
             <Button
               variant="link"
               size="small"

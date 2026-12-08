@@ -87,6 +87,13 @@ export function createAdminRepository(db) {
             "No puedes cambiar el rol de tu propia cuenta.",
           );
         }
+        if (target.role === "admin") {
+          throw new AppError(
+            409,
+            "ADMIN_ROLE_LOCKED",
+            "El rol de administración no se puede cambiar desde el panel.",
+          );
+        }
         if (!target.isActive && !(await hasPendingActivation(tx, target.id))) {
           throw new AppError(
             409,
@@ -96,16 +103,6 @@ export function createAdminRepository(db) {
         }
         if (target.role === role) {
           throw new AppError(409, "ROLE_UNCHANGED", "La cuenta ya tiene ese rol.");
-        }
-        if (target.role === "admin" && target.isActive) {
-          const activeAdmins = await tx.admin.count({ where: { role: "admin", isActive: true } });
-          if (activeAdmins <= 1) {
-            throw new AppError(
-              409,
-              "LAST_ADMIN_PROTECTED",
-              "No se puede quitar el rol al último administrador activo.",
-            );
-          }
         }
         const admin = await tx.admin.update({
           where: { id: target.id },

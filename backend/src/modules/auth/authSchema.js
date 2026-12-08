@@ -18,13 +18,19 @@ export const reauthSchema = z
   })
   .strict();
 // Operaciones sobre cuentas: exigen contraseña actual + TOTP nuevo (A-04).
-export const registerWithReauthSchema = registerSchema.extend(reauthSchema.shape).strict();
+// Solo existe un administrador (el del bootstrap): desde el panel no se crean ni se
+// ascienden cuentas a "admin"; solo se usan los roles operativos.
+export const staffRoleSchema = z.enum(["admissions", "events"]);
+export const registerWithReauthSchema = registerSchema
+  .extend({ role: staffRoleSchema })
+  .extend(reauthSchema.shape)
+  .strict();
 export const deactivateAccountSchema = z
   .object({ id: z.string().uuid() })
   .extend(reauthSchema.shape)
   .strict();
 export const reactivateAccountSchema = deactivateAccountSchema;
-export const changeRoleSchema = deactivateAccountSchema.extend({ role: roleSchema }).strict();
+export const changeRoleSchema = deactivateAccountSchema.extend({ role: staffRoleSchema }).strict();
 export const changePasswordSchema = reauthSchema.extend({ newPassword: passwordSchema });
 export const issueRecoverySchema = reauthSchema.extend({
   email: emailSchema,
