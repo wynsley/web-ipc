@@ -9,6 +9,8 @@ import { useCardsPerView } from "@/hooks/globals/useCardPowerView";
 import { useCarousel } from "@/hooks/globals/useCarrusel";
 import { CardOurTeam } from "@/components/molecules/aboutUs/cardOurTeam";
 import { Dost } from "@/components/molecules/shared/dots";
+import { ModalMessage } from "@/components/modals/modalMessage";
+import { useModal } from "@/hooks/modal/useModal";
 
 function OurTeam () {
   const { intro, members } = resolveAboutTeam(
@@ -16,6 +18,7 @@ function OurTeam () {
     OUR_TEAM,
   );
   const cardsPerView = useCardsPerView();
+  const { isOpen, openModal, closeModal } = useModal();
 
   const {
     extendedSlides,
@@ -78,7 +81,7 @@ function OurTeam () {
                   width: `calc(${cardWidthExpr})`,
                 }}
               >
-                <CardOurTeam {...grad} />
+                <CardOurTeam {...grad} onContact={openModal} />
               </div>
             ))}
           </div>
@@ -94,6 +97,7 @@ function OurTeam () {
           />
         </div>
       </div>
+      {isOpen && <ModalMessage toggleModal={closeModal} />}
     </section>
   )
 }

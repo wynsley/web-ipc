@@ -1,5 +1,11 @@
 # Backend y administración: punto de entrada
 
+## Inicio y Nosotros (A-06) — 8 de diciembre de 2026
+
+- `HomeBanner` pasa `goTo` a `<Dost />` (los puntos del carrusel cambian de imagen y pausan el autoplay) y deja de leer `isDragging`, que `useCarousel` no devuelve.
+- Portada: «DESCUBRE NUESTRAS CARRERAS» y «¡Tu futuro comienza aquí!».
+- `OurTeam` conecta «Contáctanos» de cada docente al modal de contacto (`ModalMessage`).
+
 ## Panel de Carreras: cursos de la malla — 8 de diciembre de 2026
 
 - El campo de cursos era un textarea que, en cada tecla, partía por líneas, recortaba y quitaba las vacías: Enter no creaba línea nueva y no se podía escribir un espacio al final de una palabra. Ahora cada curso es un campo propio; Enter añade el siguiente y lo enfoca, Retroceso en un curso vacío lo quita. Lo mismo para los ámbitos laborales.

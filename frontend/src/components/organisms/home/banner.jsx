@@ -16,10 +16,10 @@ const SLIDES = [
 const TRANSITION_MS = 700;
 
 function HomeBanner({toggleModal}) {
-  const cta = "¡Tú futuro comienza Aquí!";
-  const title = "DESCRUBRE NUESTRAS CARRERAS";
+  const cta = "¡Tu futuro comienza aquí!";
+  const title = "DESCUBRE NUESTRAS CARRERAS";
 
-  const { current, next, sliding, isDragging, dragHandlers } = useCarousel({
+  const { current, next, sliding, goTo, dragHandlers } = useCarousel({
     slides: SLIDES,
     autoplayDelay: 5000,
     transitionMs: TRANSITION_MS,
@@ -34,7 +34,6 @@ function HomeBanner({toggleModal}) {
         z-0
         select-none
       "
-      style={{ cursor: isDragging ? "grabbing" : "default" }}
       {...dragHandlers}
     >
       {/* Slide actual */}
@@ -85,6 +84,7 @@ function HomeBanner({toggleModal}) {
         dots={SLIDES}
         next={next}
         current={current}
+        goTo={(index) => goTo(index, true)}
         onAbsolute = {true}
         variant="dark"
       />
