@@ -1,4 +1,3 @@
-import { CareerOverview } from "@/components/organisms/careers/shared/careerOverview";
 import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { MyTemplate } from "@/components/templates/myTemplate";
 import { AdministrationHero } from "@/components/organisms/careers/administration/administrationHero";
@@ -16,6 +15,7 @@ import {
 } from "@/context/siteContent/siteContentContext";
 import {
   applyPublishedDocuments,
+  careerFacts,
   mergeCareerBenefits,
   mergeCareerLearning,
   mergeCareerWorkplaces,
@@ -57,15 +57,9 @@ function AdministrationPage() {
           image={coverImage}
           description={description}
           highlights={highlights}
+          facts={careerFacts(publishedCareer)}
         />
       </div>
-      <CareerOverview
-        id="administration-overview"
-        career={publishedCareer}
-        title="Datos de la carrera"
-        showSummary={false}
-        showHighlights={false}
-      />
       <CareerLearning
         topics={learning}
         label={`Áreas de aprendizaje de ${title}`}

@@ -4,9 +4,10 @@ import { revealEase } from "@/components/animations/useRevealMotion";
 import { Image } from "@/components/atoms/image";
 import { Title } from "@/components/atoms/titles";
 import { Paragraph } from "@/components/atoms/paragraph";
+import { CareerFacts } from "@/components/molecules/careers/shared/careerFacts";
 import { AdministrationHighlights } from "@/components/molecules/careers/administration/administrationHighlights";
 
-function AdministrationHero({ title, image, description, highlights }) {
+function AdministrationHero({ title, image, description, highlights, facts = [] }) {
   const reducedMotion = useReducedMotion();
   return (
     <section
@@ -60,6 +61,11 @@ function AdministrationHero({ title, image, description, highlights }) {
               variant="primary"
               className="mt-8 max-w-116 font-poppins leading-relaxed"
               text={description}
+            />
+            <CareerFacts
+              items={facts}
+              tone="dark"
+              className="mt-8 max-w-3xl"
             />
           </Motion.div>
         </div>

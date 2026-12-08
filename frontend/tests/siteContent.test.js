@@ -280,8 +280,8 @@ test("A-05: datos publicados de carreras llegan a ficha, malla e Inicio", () => 
     ],
   };
   assert.deepEqual(careerFacts(published), [
-    { label: "Duración", value: "3 años" },
-    { label: "Modalidad", value: "Semipresencial" },
+    { key: "duration", label: "Duración", value: "3 años" },
+    { key: "modality", label: "Modalidad", value: "Semipresencial" },
   ]);
   assert.deepEqual(careerFacts(null), []);
 

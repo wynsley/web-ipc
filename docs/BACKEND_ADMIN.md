@@ -3,7 +3,8 @@
 ## Carreras publicadas en el sitio público (A-05) — 8 de diciembre de 2026
 
 - Nuevas secciones compartidas en `frontend/src/components/organisms/careers/shared/`: `careerOverview.jsx` (resumen, duración, modalidad, título obtenido y destacados) y `careerCurriculum.jsx` (malla por años, solo si hay `curriculumCycles`). Solo aparecen cuando la carrera está publicada; sin publicar, la página queda como antes.
-- Computación y Traducción muestran resumen, datos, destacados y malla. Administración añade «Datos de la carrera» (resumen y destacados ya estaban en su portada) y la malla.
+- Computación: sección «Lo esencial de la carrera» (resumen, datos con iconos y destacados). Traducción: el resumen, los datos y los destacados se integran en su introducción. Administración: los datos van dentro de la portada. Componentes `molecules/careers/shared/careerFacts.jsx` y `careerHighlightList.jsx`.
+- Campo laboral: las fotos llenan el recuadro (`object-cover`, sin bandas azules), muestran el nombre del ámbito y hacen un zoom suave al pasar el cursor.
 - Contabilidad: `AccountingHero` usa el título y la portada publicados.
 - Inicio: `CareersSection` y `CareersCarousel` usan título y portada publicados (`mergeCareerCards`).
 - Helpers en `helpers/siteContentStage3.js`: `careerFacts`, `buildCurriculumYears`, `careerSlugFromHref`, `mergeCareerCards`; hook `usePublishedCareers`. Prueba nueva en `frontend/tests/siteContent.test.js` (17/17).

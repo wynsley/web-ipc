@@ -3,7 +3,7 @@ import { TranslationHeroHeading } from "@/components/molecules/careers/languageT
 import { TranslationHeroComparison } from "@/components/molecules/careers/languageTranslation/translationHeroComparison";
 import { TranslationHeroIntro } from "@/components/molecules/careers/languageTranslation/translationHeroIntro";
 
-function LanguageTranslationHero({ title, image }) {
+function LanguageTranslationHero({ title, image, career }) {
   return (
     <section
       aria-labelledby="translation-title"
@@ -14,7 +14,7 @@ function LanguageTranslationHero({ title, image }) {
         <TranslationHeroHeading title={title} />
       </div>
       <TranslationHeroComparison />
-      <TranslationHeroIntro />
+      <TranslationHeroIntro career={career} />
     </section>
   );
 }

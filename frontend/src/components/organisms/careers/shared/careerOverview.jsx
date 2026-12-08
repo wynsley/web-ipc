@@ -1,53 +1,46 @@
-import { AccountingDetails } from "@/components/molecules/careers/accounting/accountingDetails";
-import { AccountingCapabilities } from "@/components/molecules/careers/accounting/accountingCapabilities";
-import { CareerSectionHeading } from "@/components/molecules/careers/shared/careerSectionHeading";
+import { Title } from "@/components/atoms/titles";
+import { ScrollReveal } from "@/components/layouts/scrollReveal";
+import { CareerFacts } from "@/components/molecules/careers/shared/careerFacts";
+import { CareerHighlightList } from "@/components/molecules/careers/shared/careerHighlightList";
 import { careerFacts } from "@/helpers/siteContentStage3";
 
-// Datos publicados desde /admin/carreras: resumen, duración, modalidad,
-// título obtenido y destacados. Sin carrera publicada no se muestra nada.
-function CareerOverview({
-  id,
-  career,
-  eyebrow = "Conoce la carrera",
-  title,
-  showSummary = true,
-  showHighlights = true,
-  className = "bg-neutral-white",
-}) {
+// Resumen, datos clave y destacados publicados desde /admin/carreras.
+// Sin carrera publicada no se muestra nada.
+function CareerOverview({ id, career, title = "Lo esencial de la carrera" }) {
   if (!career) return null;
   const facts = careerFacts(career);
-  const highlights =
-    showHighlights && Array.isArray(career.highlights)
-      ? career.highlights.map((item, index) => ({
-          id: `${id}-highlight-${index + 1}`,
-          title: item.title,
-          description: item.description,
-        }))
-      : [];
-  if (!facts.length && !highlights.length && !(showSummary && career.shortSummary)) {
-    return null;
-  }
+  const highlights = Array.isArray(career.highlights) ? career.highlights : [];
+  if (!career.shortSummary && !facts.length && !highlights.length) return null;
 
   return (
     <section
       aria-labelledby={id}
-      className={`px-5 py-16 sm:px-8 lg:px-12 lg:py-22 ${className}`}
+      className="bg-neutral-white px-6 py-16 sm:px-10 lg:px-16 lg:py-24"
     >
-      <div
-        className={`mx-auto grid max-w-7xl items-start gap-10 lg:gap-16 ${highlights.length ? "lg:grid-cols-2" : ""}`}
-      >
-        <div>
-          <CareerSectionHeading
+      <ScrollReveal className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <Title
             id={id}
-            eyebrow={eyebrow}
-            title={title || career.title}
-            description={showSummary ? career.shortSummary : undefined}
-            descriptionClassName="mt-5 text-neutral-black/80"
+            level="h2"
+            variant="institutional"
+            weight="bold"
+            className="font-hani leading-tight text-balance"
+            text={title}
           />
-          {facts.length > 0 && <AccountingDetails items={facts} />}
+          {career.shortSummary && (
+            <p className="mt-6 max-w-[60ch] font-poppins text-base leading-relaxed text-pretty text-neutral-black/80 sm:text-lg">
+              {career.shortSummary}
+            </p>
+          )}
         </div>
-        {highlights.length > 0 && <AccountingCapabilities items={highlights} />}
-      </div>
+        <div className="lg:col-span-7">
+          <CareerFacts items={facts} />
+          <CareerHighlightList
+            items={highlights}
+            className={facts.length ? "mt-10" : ""}
+          />
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

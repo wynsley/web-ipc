@@ -1,4 +1,3 @@
-import { CareerOverview } from "@/components/organisms/careers/shared/careerOverview";
 import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { MyTemplate } from "@/components/templates/myTemplate";
 import { LanguageTranslationHero } from "@/components/organisms/careers/languageTranslation/languageTranslationHero";
@@ -50,12 +49,12 @@ function LanguageTranslationPage() {
   return (
     <MyTemplate className="[&_article]:rounded-sm [&_li]:rounded-sm [&_button]:rounded-sm [&_.rounded-xl]:rounded-sm [&_section[id]]:scroll-mt-28">
       <div className="pt-4 sm:pt-6 md:pt-0">
-        <LanguageTranslationHero title={title} image={heroImage} />
+        <LanguageTranslationHero
+          title={title}
+          image={heroImage}
+          career={publishedCareer}
+        />
       </div>
-      <CareerOverview
-        id="language-translation-overview"
-        career={publishedCareer}
-      />
       <LanguageTranslationLearning topics={learning} />
       <LanguageTranslationJourney steps={translationSteps} />
       <LanguageTranslationWorkplaces

@@ -320,18 +320,25 @@ section[aria-labelledby="career-learning-title"] .continuous-carousel::after {
 /* En pantallas táctiles las fotografías permanecen nítidas. */
 @media (hover: hover) and (pointer: fine) {
   .workplace-tile__image {
-    filter: blur(0.65px) brightness(0.7);
-    transition: filter 250ms ease;
+    filter: brightness(0.88);
+    transition:
+      filter 300ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .workplace-tile:hover .workplace-tile__image {
-    filter: blur(0) brightness(1);
+    filter: brightness(1);
+    transform: scale(1.03);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .workplace-tile__image {
     transition: none;
+  }
+
+  .workplace-tile:hover .workplace-tile__image {
+    transform: none;
   }
 }
 

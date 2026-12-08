@@ -106,9 +106,9 @@ export function buildCurriculumYears(publishedCareer) {
 export function careerFacts(publishedCareer) {
   if (!publishedCareer) return [];
   return [
-    { label: "Duración", value: publishedCareer.duration },
-    { label: "Modalidad", value: publishedCareer.modality },
-    { label: "Título obtenido", value: publishedCareer.degreeTitle },
+    { key: "duration", label: "Duración", value: publishedCareer.duration },
+    { key: "modality", label: "Modalidad", value: publishedCareer.modality },
+    { key: "degree", label: "Título obtenido", value: publishedCareer.degreeTitle },
   ].filter(({ value }) => typeof value === "string" && value.trim());
 }
 
