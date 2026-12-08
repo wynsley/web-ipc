@@ -1,6 +1,6 @@
 # Imágenes del hero de Inicio
 
-Generadas el 11 de octubre de 2026 con la herramienta integrada ImageGen. Tres escenas ficticias e ilustrativas; no representan alumnado ni instalaciones reales del IPC. Sustituyen BANNER2, BANNER3 y BANNER4 únicamente en HomeBanner. Se conserva `/BANNER_HOME.webp`, la imagen de infraestructura, y los recursos anteriores para otros posibles consumidores.
+Generadas el 11 de octubre de 2026 con la herramienta integrada ImageGen. Tres escenas ficticias e ilustrativas; no representan alumnado ni instalaciones reales del IPC. Sustituyen BANNER2, BANNER3 y BANNER4 únicamente en HomeBanner. Se conserva la imagen de infraestructura (antes `public/BANNER_HOME.webp`, desde el 8 de diciembre de 2026 `hero-campus.webp` para que el panel también la muestre), y los recursos anteriores para otros posibles consumidores.
 
 Composición panorámica con personas a la derecha, espacio para texto a la izquierda y colores azules, neutros y acentos naranja. Se renderizan como fondos decorativos con Image, respaldo bg-blue-dark, degradado y carrusel existentes.
 

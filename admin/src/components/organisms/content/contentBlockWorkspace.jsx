@@ -14,12 +14,15 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { ActivitiesBlockEditor } from "../../molecules/content/editors/activitiesBlockEditor";
 import { AgreementsBlockEditor } from "../../molecules/content/editors/agreementsBlockEditor";
 import { AlumniStatsBlockEditor } from "../../molecules/content/editors/alumniStatsBlockEditor";
 import { ContactBlockEditor } from "../../molecules/content/editors/contactBlockEditor";
 import { FeesBlockEditor } from "../../molecules/content/editors/feesBlockEditor";
 import { GraduatesBlockEditor } from "../../molecules/content/editors/graduatesBlockEditor";
+import { HeroBlockEditor } from "../../molecules/content/editors/heroBlockEditor";
 import { IdentityBlockEditor } from "../../molecules/content/editors/identityBlockEditor";
+import { InfrastructureBlockEditor } from "../../molecules/content/editors/infrastructureBlockEditor";
 import { PrivacyBlockEditor } from "../../molecules/content/editors/privacyBlockEditor";
 import { ProcessBlockEditor } from "../../molecules/content/editors/processBlockEditor";
 import { StatsBlockEditor } from "../../molecules/content/editors/statsBlockEditor";
@@ -45,6 +48,9 @@ const EDITORS = {
   "alumni.graduates": GraduatesBlockEditor,
   "studentLife.wellbeing": WellbeingBlockEditor,
   "privacy.policy": PrivacyBlockEditor,
+  "home.hero": HeroBlockEditor,
+  "studentLife.activities": ActivitiesBlockEditor,
+  "studentLife.infrastructure": InfrastructureBlockEditor,
 };
 
 export function ContentBlockWorkspace({

@@ -87,6 +87,7 @@ model Image {
   storageKey String?   @unique @db.VarChar(80)
   orphanedAt DateTime? @db.Timestamptz(3)
   deletedAt  DateTime? @db.Timestamptz(3)
+  replacedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   @@map("images")

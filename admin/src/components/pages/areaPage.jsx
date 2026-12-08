@@ -38,6 +38,7 @@ const PANELS = {
     () => import("../organisms/documents/documentsPanel"),
     "DocumentsPanel",
   ),
+  medios: lazyPanel(() => import("../organisms/media/mediaPanel"), "MediaPanel"),
   auditoria: lazyPanel(
     () => import("../organisms/audit/auditPanel"),
     "AuditPanel",

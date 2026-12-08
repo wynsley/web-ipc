@@ -1,5 +1,13 @@
 # Backend y administración: punto de entrada
 
+## Portada y galerías editables, sección Medios y cierre del correo — 8 de diciembre de 2026
+
+- **Contenido (15 bloques):** nuevos `home.hero` (frase, título y 1–6 fotos del carrusel de Inicio), `studentLife.activities` (3–12 actividades con foto) y `studentLife.infrastructure` (7–14 espacios con foto y categoría) en `backend/src/modules/content/contentCatalogMedia.js`. Cada foto es de la Biblioteca (`imageUrl`) o una foto base del sitio (`preset`), así publicar solo textos conserva las fotos actuales. Sin publicación, el sitio usa su contenido base. Detalle en [content.md](backend/content.md).
+- **Sitio:** `HomeBanner`, `StudentLifeActivities` e `InfrastructureGallery` leen los bloques mediante `helpers/siteContentMedia.js` y `data/mediaPresets.js` (se retiraron `data/studentLife/activities.js` e `infraestructure.js`). Corregido el título «ROFMACIÓN» → «FORMACIÓN» y «PARTICIPAR» → «PARTICIPA».
+- **Panel:** editores `heroBlockEditor`, `activitiesBlockEditor` e `infrastructureBlockEditor` con orden (subir/bajar), molécula `PhotoSlotField` (foto + texto alternativo, muestra la foto base mientras no se elija otra) y vista previa `contentPreviewMedia.jsx`.
+- **Medios (`/admin/medios`, solo admin):** subir, reemplazar (misma URL, se actualiza en todos sus usos) y eliminar imágenes sin uso. `PUT` y `DELETE /api/v1/admin/images/:id`, `409 IMAGE_IN_USE` con `error.details.usages`; las revisiones restaurables de Contenido cuentan como uso. Migración `20261208230000_image_replaced_at`. Auditoría `image.replaced` e `image.deleted`. Detalle en [media.md](backend/media.md). `AppError` admite un quinto argumento `details`, que se devuelve en `error.details`.
+- **Correo:** V1 sin correo automático (WhatsApp y Gmail desde el panel). Retirada `backend/src/infrastructure/mail/`; decisión anotada en `references/scope.md`.
+
 ## Medios y bajos de la auditoría (M-01 a M-07, B-01 a B-03) — 8 de diciembre de 2026
 
 - **M-06:** `GET /api/v1/health` (`SELECT 1`, 503 si falla, `no-store`). Logs JSON de errores y jobs con `errorName`/`errorCode` (`src/infrastructure/logging.js`), nunca mensajes ni SQL. Los jobs comparten `src/jobs/scheduleJob.js`.

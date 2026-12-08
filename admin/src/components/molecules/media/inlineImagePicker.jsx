@@ -16,6 +16,9 @@ export function InlineImagePicker({
   alt = "",
   disabled = false,
   errorMessage = "",
+  // Foto que se muestra si no se elige ninguna (p. ej. la foto base del sitio).
+  fallbackSrc = "",
+  fallbackLabel = "",
   onChange,
 }) {
   const [open, setOpen] = useState(false);
@@ -25,6 +28,7 @@ export function InlineImagePicker({
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState("");
   const preview = useImagePreview({ file: null, url: value });
+  const previewSrc = preview.src || (!value ? fallbackSrc : "");
 
   async function handleFileSelect(file) {
     setUploading(true);
@@ -44,9 +48,9 @@ export function InlineImagePicker({
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface/60 p-2.5">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-line bg-blue-dark">
-          {preview.src ? (
+          {previewSrc ? (
             <Image
-              src={preview.src}
+              src={previewSrc}
               alt={alt || label}
               className="h-full w-full"
               imageClassName="object-cover object-top"
@@ -81,7 +85,9 @@ export function InlineImagePicker({
                 ? "Guardada en el servidor (Biblioteca IPC)"
                 : value
                   ? value
-                  : "Sin fotografía (se mostrará respaldo institucional)"}
+                  : fallbackSrc
+                    ? fallbackLabel || "Foto base del sitio"
+                    : "Sin fotografía (se mostrará respaldo institucional)"}
           </Paragraph>
         </div>
 
@@ -103,7 +109,9 @@ export function InlineImagePicker({
               type="button"
               variant="danger"
               size="sm"
-              aria-label={`Quitar ${label}`}
+              aria-label={
+                fallbackSrc ? `Volver a la foto base en ${label}` : `Quitar ${label}`
+              }
               disabled={disabled || uploading}
               onClick={() => {
                 setLocalError("");

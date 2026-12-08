@@ -1,6 +1,8 @@
 import { Badge } from "../../atoms/badge";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { MEDIA_BLOCK_KEYS } from "../../../helpers/contentMeta";
+import { ContentPreviewMedia } from "./contentPreviewMedia";
 import { ContentPreviewStage2 } from "./contentPreviewStage2";
 
 function ContactPreview({ data }) {
@@ -238,5 +240,7 @@ export function ContentPreview({ blockKey, data }) {
   if (blockKey === "admissions.process") return <ProcessPreview data={data} />;
   if (blockKey === "about.identity") return <IdentityPreview data={data} />;
   if (blockKey === "home.agreements") return <AgreementsPreview data={data} />;
+  if (MEDIA_BLOCK_KEYS.has(blockKey))
+    return <ContentPreviewMedia blockKey={blockKey} data={data} />;
   return <ContentPreviewStage2 blockKey={blockKey} data={data} />;
 }

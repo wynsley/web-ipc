@@ -107,10 +107,10 @@ test("Contenido institucional: permisos solo admin, esquemas estrictos, borrador
     const listRes = await api(adminSession, "");
     assert.equal(listRes.status, 200);
     const listData = (await listRes.json()).data;
-    assert.equal(listData.items.length, 12);
-    assert.equal(listData.counts.all, 12);
+    assert.equal(listData.items.length, 15);
+    assert.equal(listData.counts.all, 15);
     assert.equal(listData.counts.alumni, 2);
-    assert.equal(listData.counts.studentLife, 1);
+    assert.equal(listData.counts.studentLife, 3);
     assert.equal(listData.counts.published, 0);
     assert.equal(listData.items.find((b) => b.key === "admissions.fees").status, "default");
 
@@ -476,6 +476,111 @@ test("Contenido Etapa 2: equipo con foto subida local (privada en borrador, púb
   } finally {
     await ctx.db.auditLog.deleteMany({ where: { action: { startsWith: "content." } } });
     await ctx.db.contentBlock.deleteMany({ where: { key: { in: keys } } });
+    if (imageIds.length) await ctx.db.image.deleteMany({ where: { id: { in: imageIds } } });
+    await ctx.db.$disconnect();
+  }
+});
+
+test("Contenido: hero y galerías exigen foto (Biblioteca o base) y publican imágenes", async () => {
+  const ctx = await createJwtContext();
+  const imageIds = [];
+  try {
+    await ctx.db.contentBlock.deleteMany({
+      where: { key: { in: ["home.hero", "studentLife.activities", "studentLife.infrastructure"] } },
+    });
+    const session = await ctx.login();
+    const headers = {
+      Authorization: "Bearer " + session.accessToken,
+      "X-IPC-Client": "admin",
+      "X-CSRF-Token": session.csrf,
+    };
+    const api = (path, method = "GET", input) =>
+      ctx.app.request("/api/v1/admin/content" + path, {
+        method,
+        headers: { ...headers, "Content-Type": "application/json" },
+        ...(input !== undefined && { body: JSON.stringify(input) }),
+      });
+
+    const hero = (await (await api("/home.hero")).json()).data;
+    assert.equal(hero.status, "default");
+    assert.equal(hero.draftData.slides[0].preset, "hero-campus");
+
+    const noPhoto = await api("/home.hero", "PATCH", {
+      version: 0,
+      data: { ...hero.draftData, slides: [{ imageUrl: "", preset: "", alt: "" }] },
+    });
+    assert.equal(noPhoto.status, 422);
+    assert.ok((await noPhoto.json()).error.fields["data.slides.0.imageUrl"]);
+
+    const badPreset = await api("/home.hero", "PATCH", {
+      version: 0,
+      data: { ...hero.draftData, slides: [{ imageUrl: "", preset: "otro", alt: "" }] },
+    });
+    assert.equal(badPreset.status, 422);
+
+    const pixels = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: "white" },
+    })
+      .png()
+      .toBuffer();
+    const body = new FormData();
+    body.append("image", new File([pixels], "hero.png", { type: "image/png" }));
+    const uploaded = await ctx.app.request("/api/v1/admin/images", {
+      method: "POST",
+      headers,
+      body,
+    });
+    const imageUrl = (await uploaded.json()).data.imageUrl;
+    imageIds.push(imageUrl.split("/").pop());
+    assert.equal((await ctx.app.request(imageUrl)).status, 404);
+
+    const published = await api("/home.hero/publish", "POST", {
+      version: 0,
+      data: {
+        ...hero.draftData,
+        slides: [{ imageUrl, preset: "", alt: "Fachada nueva" }, hero.draftData.slides[1]],
+      },
+    });
+    assert.equal(published.status, 200);
+    assert.equal((await ctx.app.request(imageUrl)).status, 200);
+    const publicHero = await ctx.app.request("/api/v1/content/home.hero");
+    assert.equal((await publicHero.json()).data.data.slides[0].imageUrl, imageUrl);
+
+    const deleteInUse = await ctx.app.request(
+      imageUrl.replace("/api/v1/media/", "/api/v1/admin/images/"),
+      { method: "DELETE", headers },
+    );
+    assert.equal(deleteInUse.status, 409);
+
+    // Retirada de la portada, sigue protegida por la revisión restaurable.
+    const republished = await api("/home.hero/publish", "POST", {
+      version: 1,
+      data: hero.draftData,
+    });
+    assert.equal(republished.status, 200);
+    const deleteInHistory = await ctx.app.request(
+      imageUrl.replace("/api/v1/media/", "/api/v1/admin/images/"),
+      { method: "DELETE", headers },
+    );
+    assert.equal(deleteInHistory.status, 409);
+    assert.deepEqual((await deleteInHistory.json()).error.details.usages, [
+      { type: "revision", label: "Portada principal (hero)" },
+    ]);
+
+    const infra = (await (await api("/studentLife.infrastructure")).json()).data;
+    const tooFew = await api("/studentLife.infrastructure", "PATCH", {
+      version: 0,
+      data: { ...infra.draftData, items: infra.draftData.items.slice(0, 3) },
+    });
+    assert.equal(tooFew.status, 422);
+    assert.equal(
+      (await api("/studentLife.activities/publish", "POST", { version: 0 })).status,
+      200,
+    );
+  } finally {
+    await ctx.db.contentBlock.deleteMany({
+      where: { key: { in: ["home.hero", "studentLife.activities", "studentLife.infrastructure"] } },
+    });
     if (imageIds.length) await ctx.db.image.deleteMany({ where: { id: { in: imageIds } } });
     await ctx.db.$disconnect();
   }

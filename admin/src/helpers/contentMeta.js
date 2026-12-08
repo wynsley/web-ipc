@@ -8,6 +8,13 @@ export const CONTENT_SECTION_TABS = [
   { id: "studentLife", label: "Vida estudiantil" },
 ];
 
+// Bloques con fotos (hero y galerías): vista previa propia.
+export const MEDIA_BLOCK_KEYS = new Set([
+  "home.hero",
+  "studentLife.activities",
+  "studentLife.infrastructure",
+]);
+
 export const AGREEMENT_ICON_OPTIONS = [
   { value: "buildings", text: "Universidad / Institución" },
   { value: "student", text: "Educación / Colegio" },

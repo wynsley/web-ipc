@@ -2,22 +2,18 @@ import { BannerDescription } from "../../molecules/home/bannerDescriptions";
 import { useCarousel } from "../../../hooks/globals/useCarrusel";
 import { Dost } from "../../molecules/shared/dots";
 import { Image } from "../../atoms/image";
-import digitalImage from "@assets/images/home/hero-digital.webp";
-import teamImage from "@assets/images/home/hero-team.webp";
-import languagesImage from "@assets/images/home/hero-languages.webp";
-
-const SLIDES = [
-  { src: "/BANNER_HOME.webp", alt: "Infraestructura del instituto" },
-  { src: digitalImage, alt: "Escena ilustrativa de aprendizaje digital" },
-  { src: teamImage, alt: "Escena ilustrativa de un proyecto de gestión en equipo" },
-  { src: languagesImage, alt: "Escena ilustrativa de práctica de interpretación" },
-];
+import { useSiteBlock } from "../../../context/siteContent/siteContentContext";
+import { MEDIA_PRESETS } from "../../../data/mediaPresets";
+import { resolveHomeHero } from "../../../helpers/siteContentMedia";
 
 const TRANSITION_MS = 700;
 
 function HomeBanner({toggleModal}) {
-  const cta = "¡Tu futuro comienza aquí!";
-  const title = "DESCUBRE NUESTRAS CARRERAS";
+  // Frase, título y fotos editables desde /admin (bloque home.hero).
+  const { eyebrow: cta, title, slides: SLIDES } = resolveHomeHero(
+    useSiteBlock("home.hero"),
+    MEDIA_PRESETS,
+  );
 
   const { current, next, sliding, goTo, dragHandlers } = useCarousel({
     slides: SLIDES,
@@ -80,6 +76,7 @@ function HomeBanner({toggleModal}) {
           cta={cta} 
         />
       </div>
+      {SLIDES.length > 1 && (
       <Dost
         dots={SLIDES}
         next={next}
@@ -88,6 +85,7 @@ function HomeBanner({toggleModal}) {
         onAbsolute = {true}
         variant="dark"
       />
+      )}
     </section>
   );
 }

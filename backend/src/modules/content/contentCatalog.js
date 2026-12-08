@@ -4,8 +4,9 @@ import {
   TIMELINE_ICON_KEYS,
   WELLBEING_ICON_KEYS,
 } from "./contentCatalogStage2.js";
+import { MEDIA_CONTENT_CATALOG, MEDIA_PRESET_KEYS } from "./contentCatalogMedia.js";
 
-export { ALUMNI_STAT_ICON_KEYS, TIMELINE_ICON_KEYS, WELLBEING_ICON_KEYS };
+export { ALUMNI_STAT_ICON_KEYS, MEDIA_PRESET_KEYS, TIMELINE_ICON_KEYS, WELLBEING_ICON_KEYS };
 
 export const CONTENT_SECTIONS = [
   { id: "all", label: "Todos" },
@@ -25,6 +26,8 @@ export const AGREEMENT_ICON_KEYS = [
   "monitor",
   "laptop",
 ];
+
+const [HOME_HERO, ...STUDENT_LIFE_GALLERIES] = MEDIA_CONTENT_CATALOG;
 
 export const CONTENT_CATALOG = [
   {
@@ -52,6 +55,7 @@ export const CONTENT_CATALOG = [
       tiktokUrl: "",
     },
   },
+  HOME_HERO,
   {
     key: "admissions.fees",
     section: "admissions",
@@ -215,6 +219,7 @@ export const CONTENT_CATALOG = [
     },
   },
   ...STAGE2_CONTENT_CATALOG,
+  ...STUDENT_LIFE_GALLERIES,
 ];
 
 const catalogMap = new Map(CONTENT_CATALOG.map((item) => [item.key, item]));

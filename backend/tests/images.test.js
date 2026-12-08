@@ -240,3 +240,114 @@ test("Imágenes: límite de subidas es independiente del límite de autenticaci�
     await ctx.db.$disconnect();
   }
 });
+
+test("Medios: reemplazar y borrar solo con rol admin, sin borrar imágenes en uso", async () => {
+  const ctx = await createJwtContext();
+  const ids = [];
+  let eventId;
+  try {
+    const session = await ctx.login();
+    const headers = {
+      Authorization: "Bearer " + session.accessToken,
+      "X-IPC-Client": "admin",
+      "X-CSRF-Token": session.csrf,
+    };
+    const png = (background) =>
+      sharp({ create: { width: 20, height: 20, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const form = async (background) => {
+      const body = new FormData();
+      body.append("image", new File([await png(background)], "f.png", { type: "image/png" }));
+      return body;
+    };
+    const upload = async () => {
+      const res = await ctx.app.request("/api/v1/admin/images", {
+        method: "POST",
+        headers,
+        body: await form("red"),
+      });
+      assert.equal(res.status, 201);
+      const url = (await res.json()).data.imageUrl;
+      ids.push(url.split("/").pop());
+      return url;
+    };
+    const media = (url, method, body, extra = {}) =>
+      ctx.app.request(url.replace("/api/v1/media/", "/api/v1/admin/images/"), {
+        method,
+        headers: { ...headers, ...extra },
+        body,
+      });
+
+    const usedUrl = await upload();
+    const freeUrl = await upload();
+    const created = await ctx.app.request("/api/v1/admin/events", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Evento con foto",
+        location: "IPC",
+        description: "Prueba de medios",
+        startsAt: "2030-06-01T10:00:00-05:00",
+        imageUrl: usedUrl,
+      }),
+    });
+    assert.equal(created.status, 201);
+    eventId = (await created.json()).data.id;
+    assert.equal(
+      (
+        await ctx.app.request(`/api/v1/admin/events/${eventId}/publish`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ version: 1 }),
+        })
+      ).status,
+      200,
+    );
+    const before = await ctx.app.request(usedUrl);
+    const oldEtag = before.headers.get("etag");
+    const oldBytes = Buffer.from(await before.arrayBuffer());
+
+    // Permisos y CSRF
+    await ctx.db.admin.update({ where: { id: session.admin.id }, data: { role: "events" } });
+    assert.equal((await media(freeUrl, "DELETE")).status, 403);
+    assert.equal((await media(freeUrl, "PUT", await form("blue"))).status, 403);
+    await ctx.db.admin.update({ where: { id: session.admin.id }, data: { role: "admin" } });
+    assert.equal((await media(freeUrl, "DELETE", undefined, { "X-CSRF-Token": "" })).status, 403);
+    assert.equal((await media("/api/v1/media/no-es-uuid", "DELETE")).status, 404);
+
+    // En uso: 409 con la lista de usos
+    const blocked = await media(usedUrl, "DELETE");
+    assert.equal(blocked.status, 409);
+    const blockedBody = await blocked.json();
+    assert.equal(blockedBody.error.code, "IMAGE_IN_USE");
+    assert.equal(blockedBody.error.details.usages[0].label, "Evento con foto");
+
+    // Reemplazo: misma URL, archivo y ETag nuevos
+    assert.equal((await media(usedUrl, "PUT", await form("blue"))).status, 200);
+    const after = await ctx.app.request(usedUrl, { headers: { "If-None-Match": oldEtag } });
+    assert.equal(after.status, 200);
+    assert.notEqual(after.headers.get("etag"), oldEtag);
+    assert.equal(Buffer.from(await after.arrayBuffer()).equals(oldBytes), false);
+    assert.equal(
+      (await media(usedUrl, "PUT", "texto", { "Content-Type": "text/plain" })).status,
+      415,
+    );
+
+    // Borrado de imagen libre
+    assert.equal((await media(freeUrl, "DELETE")).status, 204);
+    assert.equal(await ctx.db.image.findUnique({ where: { id: freeUrl.split("/").pop() } }), null);
+    assert.equal((await media(freeUrl, "DELETE")).status, 404);
+    assert.equal((await media(freeUrl, "PUT", await form("blue"))).status, 404);
+
+    const actions = await ctx.db.auditLog.findMany({
+      where: { targetId: { in: ids }, action: { in: ["image.replaced", "image.deleted"] } },
+      select: { action: true },
+    });
+    assert.deepEqual(actions.map((row) => row.action).sort(), ["image.deleted", "image.replaced"]);
+  } finally {
+    if (eventId) await ctx.db.event.deleteMany({ where: { id: eventId } });
+    await ctx.db.image.deleteMany({ where: { id: { in: ids } } });
+    await ctx.db.$disconnect();
+  }
+});

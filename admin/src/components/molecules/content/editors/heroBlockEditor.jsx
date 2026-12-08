@@ -1,0 +1,93 @@
+import { FiPlus } from "react-icons/fi";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
+import { Button } from "../../../atoms/button";
+import { Paragraph } from "../../../atoms/paragraph";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { EditableItemHeader } from "./editableItemHeader";
+import { PhotoSlotField } from "./photoSlotField";
+
+const MAX_SLIDES = 6;
+
+export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const setSlides = (update) =>
+    onChange((current) => ({ ...current, slides: update(current.slides) }));
+
+  return (
+    <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Field
+          label="Frase destacada"
+          value={data.eyebrow}
+          maxLength={80}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "eyebrow")}
+          onChange={(event) =>
+            onChange((current) => ({ ...current, eyebrow: event.target.value }))
+          }
+        />
+        <Field
+          label="Título principal"
+          value={data.title}
+          maxLength={80}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "title")}
+          onChange={(event) =>
+            onChange((current) => ({ ...current, title: event.target.value }))
+          }
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Title level="h4" text={`Fotos del carrusel (1 a ${MAX_SLIDES})`} />
+          <Paragraph
+            size="sm"
+            text="Usa fotos horizontales con espacio libre a la izquierda: ahí va el texto sobre un degradado oscuro. Se recortan al ancho de la pantalla."
+          />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || data.slides.length >= MAX_SLIDES}
+          onClick={() =>
+            setSlides((slides) => [...slides, { imageUrl: "", preset: "", alt: "" }])
+          }
+        >
+          <FiPlus aria-hidden="true" />
+          Añadir foto
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
+        {data.slides.map((slide, index) => (
+          <section
+            key={index}
+            className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
+          >
+            <EditableItemHeader
+              title={`Foto ${index + 1}`}
+              index={index}
+              total={data.slides.length}
+              disabled={disabled}
+              onMove={(from, to) => setSlides((slides) => moveItem(slides, from, to))}
+              onRemove={(i) => setSlides((slides) => removeItemAt(slides, i))}
+            />
+            <PhotoSlotField
+              item={slide}
+              label={`Foto ${index + 1} del carrusel`}
+              errorPath={`slides.${index}`}
+              fieldErrors={fieldErrors}
+              disabled={disabled}
+              onChange={(patch) =>
+                setSlides((slides) => updateItemAt(slides, index, patch))
+              }
+            />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

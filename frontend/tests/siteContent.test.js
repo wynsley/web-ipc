@@ -303,3 +303,47 @@ test("A-05: datos publicados de carreras llegan a ficha, malla e Inicio", () => 
   assert.equal(cards[1].img, "acc.webp");
   assert.deepEqual(mergeCareerCards(base, {}), base);
 });
+
+test("hero y galerías usan fotos de Biblioteca, fotos base o el contenido base", async () => {
+  const {
+    resolveHomeHero,
+    resolveStudentLifeActivities,
+    resolveStudentLifeInfrastructure,
+  } = await import("../src/helpers/siteContentMedia.js");
+  const presets = { "hero-campus": "/campus.webp", "space-library": "/lib.webp" };
+
+  const fallback = resolveHomeHero(null, presets);
+  assert.equal(fallback.slides.length, 4);
+  assert.equal(fallback.slides[0].src, "/campus.webp");
+  assert.equal(fallback.slides[1].src, "");
+
+  const hero = resolveHomeHero(
+    {
+      eyebrow: "Nueva frase",
+      title: "Nuevo título",
+      slides: [{ imageUrl: "/api/v1/media/abc", preset: "hero-campus", alt: "Foto" }],
+    },
+    presets,
+  );
+  assert.equal(hero.title, "Nuevo título");
+  assert.deepEqual(hero.slides, [{ src: "/api/v1/media/abc", alt: "Foto" }]);
+
+  assert.equal(resolveStudentLifeActivities({ items: [] }, presets).items.length, 6);
+
+  const infra = resolveStudentLifeInfrastructure(
+    {
+      title: "T",
+      intro: "I",
+      note: "",
+      items: [
+        { title: "A", category: "Aulas", description: "d", imageUrl: "", preset: "space-library", alt: "" },
+        { title: "B", category: "Aulas", description: "d", imageUrl: "", preset: "", alt: "" },
+        { title: "C", category: "Patio", description: "d", imageUrl: "", preset: "", alt: "" },
+      ],
+    },
+    presets,
+  );
+  assert.deepEqual(infra.categories, ["Aulas", "Patio"]);
+  assert.equal(infra.spaces[0].image, "/lib.webp");
+  assert.equal(infra.spaces[0].alt, "A");
+});

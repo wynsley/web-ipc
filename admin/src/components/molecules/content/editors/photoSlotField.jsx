@@ -1,0 +1,40 @@
+import { MEDIA_PRESETS } from "@ipc/media-presets";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { Field } from "../../field";
+import { InlineImagePicker } from "../../media/inlineImagePicker";
+
+// Foto de un bloque con imágenes: Biblioteca/equipo/enlace, o la foto base del
+// sitio (preset) mientras no se elija otra. Incluye el texto alternativo.
+export function PhotoSlotField({
+  item,
+  label,
+  errorPath,
+  fieldErrors,
+  disabled,
+  onChange,
+}) {
+  const presetSrc = MEDIA_PRESETS[item.preset] || "";
+  return (
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+      <InlineImagePicker
+        label={label}
+        value={item.imageUrl || ""}
+        alt={item.alt}
+        disabled={disabled}
+        fallbackSrc={presetSrc}
+        fallbackLabel="Foto actual del sitio"
+        errorMessage={fieldErrorFor(fieldErrors, `${errorPath}.imageUrl`)}
+        onChange={(imageUrl) => onChange({ imageUrl })}
+      />
+      <Field
+        label="Descripción de la foto (texto alternativo)"
+        value={item.alt}
+        maxLength={160}
+        placeholder="Ej.: Estudiantes en el laboratorio de cómputo"
+        disabled={disabled}
+        errorMessage={fieldErrorFor(fieldErrors, `${errorPath}.alt`)}
+        onChange={(event) => onChange({ alt: event.target.value })}
+      />
+    </div>
+  );
+}

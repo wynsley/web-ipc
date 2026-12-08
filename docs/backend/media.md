@@ -10,6 +10,11 @@ Estado del 18 de noviembre de 2026. Se admiten enlaces HTTPS directos a imágene
 - PostgreSQL conserva metadatos y auditoría. El guardado fallido intenta eliminar el archivo nuevo; una caída entre archivo y registro puede dejar un archivo huérfano que recoge el mantenimiento.
 - **Biblioteca reutilizable (`GET /api/v1/admin/images?page=1`, añadido el 19 de noviembre de 2026)**: accesible para `admin`, `events` y `admissions` (`no-store`, 12 por página, orden descendente). Excluye registros marcados con `deletedAt`, calcula en lote `isPublished`, `usageCount` y `usages` (eventos, convocatorias de admisión y bloques de contenido), y permite reutilizar imágenes desde la pestaña «Biblioteca» en Eventos y Convocatoria sin duplicar subidas. Petición manual en `backend/bruno/50-images-list.bru`.
 
+- **Gestión manual (`/admin/medios`, 8 de diciembre de 2026, solo rol `admin`)**:
+  - `PUT /api/v1/admin/images/:id` (multipart, campo `image`, CSRF): reemplaza el archivo conservando el id y la URL, de modo que todos los usos muestran la foto nueva al instante (también en el sitio público si ya está publicada). Guarda `replacedAt` (migración `20261208230000_image_replaced_at`) y la ETag pasa a `"<id>-<replacedAt>"` para que el navegador no reutilice la versión anterior. Borra el archivo viejo tras confirmar. Comparte límite de intentos con la subida. Auditoría `image.replaced`.
+  - `DELETE /api/v1/admin/images/:id` (CSRF, 204): bloquea la fila, comprueba usos y, si no tiene ninguno, la marca `deletedAt`, borra el archivo y la fila. Si se usa responde `409 IMAGE_IN_USE` con `error.details.usages` (lista de `{ type, label }`). Cuentan eventos, convocatorias, carreras, bloques de contenido (borrador y publicado) y revisiones restaurables de contenido (`type: "revision"`), según el alcance acordado. Auditoría `image.deleted`.
+  - El listado incluye `replacedAt` y los usos de tipo `revision`. Un evento o bloque que intente usar la imagen a la vez espera el bloqueo y recibe `422 INVALID_IMAGE`.
+
 ## Migración y limpieza
 
 Desde backend/: pnpm images:migrate copia los bytes heredados a archivos y compara su contenido antes de actualizar metadatos y vaciar data. Conserva el identificador y la URL. Es reanudable; los archivos sobrantes de un intento fallido entran en la limpieza posterior. Se ejecutó en desarrollo: dos imágenes migradas.

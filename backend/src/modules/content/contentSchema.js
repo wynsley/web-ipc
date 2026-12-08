@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   AGREEMENT_ICON_KEYS,
   ALUMNI_STAT_ICON_KEYS,
+  MEDIA_PRESET_KEYS,
   TIMELINE_ICON_KEYS,
   WELLBEING_ICON_KEYS,
 } from "./contentCatalog.js";
@@ -322,6 +323,84 @@ const privacyPolicySchema = z
   })
   .strict();
 
+// Cada foto viene de la Biblioteca (imageUrl) o es una foto base del sitio (preset).
+const photoFields = {
+  imageUrl: optionalImageUrl,
+  preset: z
+    .enum(["", ...MEDIA_PRESET_KEYS], { message: "La foto base seleccionada no es válida." })
+    .default(""),
+  alt: optionalText(160),
+};
+
+function requirePhotos(listKey, label) {
+  return (data, ctx) => {
+    data[listKey].forEach((item, index) => {
+      if (!item.imageUrl && !item.preset) {
+        ctx.addIssue({
+          code: "custom",
+          path: [listKey, index, "imageUrl"],
+          message: `Elige una imagen para ${label} ${index + 1}.`,
+        });
+      }
+    });
+  };
+}
+
+const heroSlideSchema = z.object(photoFields).strict();
+
+const homeHeroSchema = z
+  .object({
+    eyebrow: trimmedText(3, 80, "La frase destacada"),
+    title: trimmedText(3, 80, "El título"),
+    slides: z
+      .array(heroSlideSchema)
+      .min(1, "Incluye al menos una foto en la portada.")
+      .max(6, "Se permiten como máximo 6 fotos en la portada."),
+  })
+  .strict()
+  .superRefine(requirePhotos("slides", "la foto"));
+
+const activityItemSchema = z
+  .object({
+    title: trimmedText(2, 80, "El título de la actividad"),
+    description: trimmedText(10, 300, "La descripción de la actividad"),
+    ...photoFields,
+  })
+  .strict();
+
+const studentLifeActivitiesSchema = z
+  .object({
+    title: trimmedText(5, 120, "El título de la sección"),
+    items: z
+      .array(activityItemSchema)
+      .min(3, "Incluye al menos 3 actividades para completar el carrusel.")
+      .max(12, "Se permiten como máximo 12 actividades."),
+  })
+  .strict()
+  .superRefine(requirePhotos("items", "la actividad"));
+
+const spaceItemSchema = z
+  .object({
+    title: trimmedText(2, 80, "El nombre del espacio"),
+    category: trimmedText(2, 40, "La categoría"),
+    description: trimmedText(10, 240, "La descripción del espacio"),
+    ...photoFields,
+  })
+  .strict();
+
+const studentLifeInfrastructureSchema = z
+  .object({
+    title: trimmedText(5, 120, "El título de la sección"),
+    intro: trimmedText(10, 400, "La introducción"),
+    note: optionalText(160),
+    items: z
+      .array(spaceItemSchema)
+      .min(7, "El mosaico necesita al menos 7 espacios con foto.")
+      .max(14, "Se permiten como máximo 14 espacios."),
+  })
+  .strict()
+  .superRefine(requirePhotos("items", "el espacio"));
+
 export const BLOCK_DATA_SCHEMAS = {
   "site.contact": siteContactSchema,
   "admissions.fees": admissionsFeesSchema,
@@ -335,6 +414,9 @@ export const BLOCK_DATA_SCHEMAS = {
   "alumni.graduates": alumniGraduatesSchema,
   "studentLife.wellbeing": studentLifeWellbeingSchema,
   "privacy.policy": privacyPolicySchema,
+  "home.hero": homeHeroSchema,
+  "studentLife.activities": studentLifeActivitiesSchema,
+  "studentLife.infrastructure": studentLifeInfrastructureSchema,
 };
 
 const optionalSummary = z

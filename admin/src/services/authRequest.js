@@ -35,6 +35,7 @@ export async function sendApiRequest(path, options, status) {
     error.status = response.status;
     error.code = body?.error?.code;
     error.fields = body?.error?.fields;
+    error.details = body?.error?.details;
     throw error;
   }
   return body?.data;

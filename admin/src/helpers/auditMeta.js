@@ -155,6 +155,14 @@ export const AUDIT_ACTION_META = {
     label: "Imagen subida al servidor",
     severity: "institutional",
   },
+  "image.replaced": {
+    label: "Imagen reemplazada en todos sus usos",
+    severity: "warning",
+  },
+  "image.deleted": {
+    label: "Imagen eliminada del servidor",
+    severity: "danger",
+  },
 
   // Admisión / Consultas
   "inquiry.created": {

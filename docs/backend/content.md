@@ -18,7 +18,7 @@ Migración: `20261119153339_add_institutional_content`.
 - `content_blocks`: `id` (UUID), `key` (único), `draftData` (JSONB), `publishedData` (JSONB nullable), `publishedVersion`, `hasDraftChanges`, `draftMediaIds`, `publishedMediaIds`, `version`, `publishedAt`, `publishedById`, `publishedByName`, `updatedById`, `updatedByName`, `createdAt`, `updatedAt`.
 - `content_revisions`: `id` (UUID), `blockId` (FK cascada), `revisionNumber` (único por `blockId`), `data` (JSONB), `mediaIds`, `summary` (máx. 300), `restoredFromRevision` (nullable), `actorId`, `actorName`, `createdAt`.
 
-## Catálogo de bloques implementado (Etapas 1 y 2 — 12 bloques)
+## Catálogo de bloques implementado (Etapas 1 y 2 + bloques con fotos — 15 bloques)
 
 | Clave (`key`) | Sección | Contenido administrado | Consumidores públicos |
 | --- | --- | --- | --- |
@@ -34,6 +34,11 @@ Migración: `20261119153339_add_institutional_content`.
 | `alumni.stats` | `alumni` | 1–6 indicadores de titulación, empleabilidad y empresas aliadas | `StatisticsGradautes` (`/alumni`) |
 | `alumni.graduates` | `alumni` | Introducción y 1–20 egresados destacados con promoción y foto (`/api/v1/media/:id` o `https://`) | `FeaturedGraduatesSection` (`/alumni`) |
 | `studentLife.wellbeing` | `studentLife` | Título, introducción y 1–9 pilares de bienestar y convivencia | `StudentLifeWellbeing` (`/student-life`) |
+| `home.hero` | `home` | Frase destacada, título y 1–6 fotos del carrusel con texto alternativo | `HomeBanner` (`/`) |
+| `studentLife.activities` | `studentLife` | Título y 3–12 actividades con foto, título y descripción | `StudentLifeActivities` (`/student-life`) |
+| `studentLife.infrastructure` | `studentLife` | Título, introducción, nota opcional y 7–14 espacios con foto, categoría y descripción (los 7 primeros forman el mosaico; el visor muestra todos) | `InfrastructureGallery` (`/student-life`) |
+
+Fotos de los tres últimos bloques (8 de diciembre de 2026): cada elemento lleva `imageUrl` (Biblioteca `/api/v1/media/:id` o `https://`) y `preset`, la clave de una foto base del sitio (`contentCatalogMedia.js`, `MEDIA_PRESET_KEYS`). El contenido base usa los presets, de modo que publicar solo textos conserva las fotos actuales. Si se elige una imagen, tiene prioridad sobre el preset. Cada elemento debe tener una de las dos (422 en `data.<lista>.<n>.imageUrl`). El sitio resuelve los presets con `frontend/src/data/mediaPresets.js`, que el panel reutiliza mediante el alias `@ipc/media-presets` para la vista previa.
 
 ## Endpoints
 

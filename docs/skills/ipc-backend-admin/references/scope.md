@@ -44,13 +44,15 @@ Próximo evento para contador: selección determinista por destacado/fecha y des
 
 Subidas y enlaces, biblioteca reutilizable, recorte básico y optimización; PDF confirmado, video posible. Recomendado para V1: videos enlazados desde proveedores aprobados; subida propia requiere decisión de volumen, costo y procesamiento.
 
-Registrar autor de subida/cambios. No se exige gestión de créditos; mantener alt descriptivo cuando sea informativo. Impedir borrar recursos referenciados, incluidas revisiones restaurables. Reemplazo explícito mostrando usos afectados.
+Registrar autor de subida/cambios. No se exige gestión de créditos; mantener alt descriptivo cuando sea informativo. Impedir borrar recursos referenciados, incluidas revisiones restaurables. Reemplazo explícito mostrando usos afectados. Implementado el 8 de diciembre de 2026 en `/admin/medios` (ver docs/backend/media.md).
 
 Todo el contenido institucional editable: inicio/banners, carreras, equipo/docentes, egresados/testimonios, convenios, contactos, horarios, costos y documentos. Inventariar el frontend antes de modelar cada bloque; no certificar datos de muestra. Campos definidos, texto sencillo, preview e historial; publicar directamente. Restaurar crea nueva revisión. No permitir cambiar diseños libremente.
 
 ## Consultas
 
-Bandeja, estados, notas internas, filtros/exportación y atención por canales externos. Notificar por correo es opcional; destinatario pendiente. Persistencia es fuente de verdad.
+Bandeja, estados, notas internas, filtros/exportación y atención por canales externos. Persistencia es fuente de verdad.
+
+**Decisión del 8 de diciembre de 2026: V1 sale sin correo automático.** Las consultas se responden desde el panel con WhatsApp y Gmail web (enlaces con mensaje sugerido); las invitaciones y la recuperación asistida se entregan por enlace que copia el administrador. Se retiró la carpeta vacía `backend/src/infrastructure/mail/`. Un envío automático (avisos de consultas nuevas, invitaciones) queda para una versión posterior y requiere dominio, correo institucional, SPF/DKIM y proveedor SMTP.
 
 Recomendado: new, in_progress, resolved, archived. Responsable opcional, sin asignación inicial; admin asigna a admisión o a sí mismo. Admisión puede tomar consultas libres con operación atómica; no implementar reparto automático complejo para uno o dos operadores.
 

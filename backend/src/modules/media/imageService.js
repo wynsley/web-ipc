@@ -4,6 +4,8 @@ import { z } from "zod";
 import { AppError } from "../../middleware/errors.js";
 
 const canUploadImages = (role) => role === "admin" || role === "events" || role === "admissions";
+// Reemplazar o borrar afecta a todas las áreas que usan la imagen: solo administración.
+const canManageImages = (role) => role === "admin";
 
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 function matchesEtag(header, etag) {
@@ -45,8 +47,49 @@ export function createImageService(repository, auth, storage) {
     if (!canUploadImages(actor.admin.role))
       throw new AppError(403, "FORBIDDEN", "No tienes permisos para subir imágenes.");
   }
+  function assertCanManage(actor) {
+    if (!canManageImages(actor.admin.role))
+      throw new AppError(
+        403,
+        "FORBIDDEN",
+        "Solo el rol administración puede gestionar los medios.",
+      );
+  }
+  function assertId(id) {
+    if (!z.uuid().safeParse(id).success)
+      throw new AppError(404, "IMAGE_NOT_FOUND", "Imagen no encontrada.");
+  }
   return {
     assertCanUpload,
+    assertCanManage,
+    async remove(id, actor, requestId) {
+      assertCanManage(actor);
+      assertId(id);
+      const image = await repository.remove(id, actor.admin.id, requestId);
+      // Si falla el borrado del archivo, la fila queda marcada y el job la limpia.
+      try {
+        if (image.storageKey) await storage.remove(image.storageKey);
+        await repository.purge(id);
+      } catch {
+        // Sin acción: la limpieza programada reintenta.
+      }
+    },
+    async replace(id, file, actor, requestId) {
+      assertCanManage(actor);
+      assertId(id);
+      const data = await normalizeImage(file);
+      const key = randomUUID() + ".webp";
+      await storage.write(key, data);
+      let result;
+      try {
+        result = await repository.replace(id, key, actor.admin.id, requestId);
+      } catch (error) {
+        await storage.remove(key).catch(() => {});
+        throw error;
+      }
+      if (result.previousKey) await storage.remove(result.previousKey).catch(() => {});
+      return { imageUrl: "/api/v1/media/" + id, replacedAt: result.replacedAt.toISOString() };
+    },
     list(actor, page) {
       assertCanUpload(actor);
       return repository.list(page);
@@ -77,7 +120,8 @@ export function createImageService(repository, auth, storage) {
       }
       const image = await repository.findById(id);
       if (!image || image.deletedAt) throw missing();
-      const etag = `"${id}"`;
+      // La URL no cambia al reemplazar: la ETag sí, para que el navegador descargue la nueva.
+      const etag = image.replacedAt ? `"${id}-${image.replacedAt.getTime()}"` : `"${id}"`;
       if (isPublic && matchesEtag(ifNoneMatch, etag)) {
         return { isPublic, etag, notModified: true, data: null };
       }

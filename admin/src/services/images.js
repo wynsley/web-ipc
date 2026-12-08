@@ -42,3 +42,33 @@ export function loadPrivateImage(url, signal) {
     return response.blob();
   });
 }
+
+function sendImageCommand(id, method, body, status) {
+  return authenticated((session) =>
+    sendApiRequest(
+      "admin/images/" + encodeURIComponent(id),
+      {
+        method,
+        ...(body && { body }),
+        headers: {
+          Authorization: "Bearer " + session.accessToken,
+          "X-IPC-Client": "admin",
+          "X-CSRF-Token": session.csrfToken,
+        },
+      },
+      status,
+    ),
+  );
+}
+
+// Cambia el archivo conservando la URL: se actualiza en todos sus usos.
+export function replaceImage(id, file) {
+  const body = new FormData();
+  body.append("image", file);
+  return sendImageCommand(id, "PUT", body, 200);
+}
+
+// 409 IMAGE_IN_USE trae error.details.usages con los lugares donde aparece.
+export function deleteImage(id) {
+  return sendImageCommand(id, "DELETE", null, 204);
+}

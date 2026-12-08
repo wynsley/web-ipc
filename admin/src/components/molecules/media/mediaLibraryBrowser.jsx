@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FiCheck, FiRefreshCw } from "react-icons/fi";
 import { Image } from "@ipc/image";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
+import { mediaPreviewUrl, usageLabel as formatUsage } from "../../../helpers/mediaUsage";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { listImages } from "../../../services/images";
 import { Badge } from "../../atoms/badge";
@@ -10,19 +11,10 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Pagination } from "../pagination";
 import { StatusBanner } from "../statusBanner";
 
-const USAGE_PREFIX = {
-  event: "Evento",
-  campaign: "Convocatoria",
-  content: "Contenido",
-  career: "Carrera",
-};
-
 function LibraryThumb({ item, selected, disabled, onSelect }) {
-  const preview = useImagePreview({ file: null, url: item.imageUrl });
+  const preview = useImagePreview({ file: null, url: mediaPreviewUrl(item) });
   const firstUsage = item.usages?.[0];
-  const usageLabel = firstUsage
-    ? `${USAGE_PREFIX[firstUsage.type] || "Uso"}: ${firstUsage.label}`
-    : "Sin usos activos";
+  const usageLabel = firstUsage ? formatUsage(firstUsage) : "Sin usos activos";
 
   return (
     <button
