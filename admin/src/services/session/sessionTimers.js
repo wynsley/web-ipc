@@ -52,7 +52,9 @@ export function syncSessionTimers(session) {
 subscribeChannel((data) => {
   if (data?.type === "session" && data.session) {
     if (isRecoveryPending()) return;
-    setLastActivityAt(Math.max(getLastActivityAt(), data.session.obtainedAt));
+    if (Number.isFinite(data.activityAt)) {
+      setLastActivityAt(Math.max(getLastActivityAt(), data.activityAt));
+    }
     applySession(data.session, "");
   } else if (data?.type === "logout") {
     applySession(null, data.notice || "");

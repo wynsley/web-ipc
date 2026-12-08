@@ -1,3 +1,8 @@
+// Ninguna llamada de acceso (auth/*) puede quedar colgada: refresh corre dentro del
+// lock compartido entre pestañas y bloquearía a todas. Las subidas de archivos no
+// llevan este límite para no cortar conexiones lentas.
+export const AUTH_REQUEST_TIMEOUT_MS = 30_000;
+
 const unavailable =
   "No se pudo contactar con el servicio de acceso. Inténtalo de nuevo.";
 
@@ -7,9 +12,11 @@ export async function sendApiRequest(path, options, status) {
     response = await fetch("/api/v1/" + path, {
       ...options,
       credentials: "same-origin",
-      signal: ["auth/mfa/verify", "auth/csrf", "auth/logout"].includes(path)
-        ? AbortSignal.timeout(30_000)
-        : undefined,
+      signal:
+        options.signal ??
+        (path.startsWith("auth/")
+          ? AbortSignal.timeout(AUTH_REQUEST_TIMEOUT_MS)
+          : undefined),
     });
   } catch {
     throw new Error(unavailable);

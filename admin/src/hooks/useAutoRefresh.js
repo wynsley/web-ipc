@@ -1,8 +1,18 @@
 import { useEffect, useRef } from "react";
+import { getLastActivityAt } from "../services/session/sessionStore";
+
+// Sin interacción real durante este tiempo, el panel deja de consultar en segundo plano:
+// un monitor desatendido no mantiene viva la sesión en el servidor.
+export const AUTO_REFRESH_IDLE_PAUSE_MS = 5 * 60_000;
 
 export function useAutoRefresh(
   onRefresh,
-  { intervalMs = 30_000, minResumeGapMs = 10_000, paused = false } = {},
+  {
+    intervalMs = 30_000,
+    minResumeGapMs = 10_000,
+    idlePauseMs = AUTO_REFRESH_IDLE_PAUSE_MS,
+    paused = false,
+  } = {},
 ) {
   const callbackRef = useRef(onRefresh);
   const lastRunRef = useRef(0);
@@ -17,6 +27,7 @@ export function useAutoRefresh(
 
     function trigger() {
       if (document.visibilityState !== "visible") return;
+      if (Date.now() - getLastActivityAt() > idlePauseMs) return;
       lastRunRef.current = Date.now();
       callbackRef.current();
     }
@@ -36,5 +47,5 @@ export function useAutoRefresh(
       document.removeEventListener("visibilitychange", handleResume);
       window.removeEventListener("online", handleResume);
     };
-  }, [intervalMs, minResumeGapMs, paused]);
+  }, [intervalMs, minResumeGapMs, idlePauseMs, paused]);
 }

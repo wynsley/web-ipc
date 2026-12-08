@@ -1,3 +1,6 @@
+// Margen ante relojes desfasados: se renueva un poco antes de que el token venza.
+export const CLOCK_SKEW_MS = 15_000;
+
 export function parseSession(data) {
   const { accessToken, tokenType, csrfToken, expiresIn, admin } = data ?? {};
   if (
@@ -20,6 +23,6 @@ export function parseSession(data) {
     accessToken,
     csrfToken,
     obtainedAt: now,
-    expiresAt: now + expiresIn * 1000,
+    expiresAt: now + Math.max(0, expiresIn * 1000 - CLOCK_SKEW_MS),
   };
 }

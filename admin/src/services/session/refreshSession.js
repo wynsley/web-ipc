@@ -5,6 +5,7 @@ import { pauseForBroadcast, withSessionLock } from "./sessionLock";
 import {
   EXPIRED_NOTICE,
   applySession,
+  getLastActivityAt,
   getSession,
   setNextRetryAt,
   shareRefresh,
@@ -28,7 +29,7 @@ export function refreshSession() {
         if (isRecoveryPending()) return null;
         setNextRetryAt(0);
         applySession(session, "");
-        broadcastSession(session);
+        broadcastSession(session, getLastActivityAt());
         await pauseForBroadcast();
         return session;
       } catch (error) {

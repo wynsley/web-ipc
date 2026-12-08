@@ -75,5 +75,5 @@ export function acceptSession(session) {
   setLastActivityAt(Date.now());
   setNextRetryAt(0);
   applySession(session, "");
-  broadcastSession(session);
+  broadcastSession(session, getLastActivityAt());
 }

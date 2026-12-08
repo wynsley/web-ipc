@@ -3,8 +3,10 @@ const channel =
     ? new BroadcastChannel("ipc-admin-auth")
     : null;
 
-export function broadcastSession(session) {
-  channel?.postMessage({ type: "session", session });
+// activityAt es la última interacción real de quien envía: una renovación automática
+// no debe contar como actividad en las demás pestañas.
+export function broadcastSession(session, activityAt) {
+  channel?.postMessage({ type: "session", session, activityAt });
 }
 
 export function broadcastLogout(notice = "") {
