@@ -6,6 +6,7 @@ import { Image } from "@/components/atoms/image";
 import { Dost } from "@/components/molecules/shared/dots";
 import { Title } from "@/components/atoms/titles";
 import { Paragraph } from "@/components/atoms/paragraph";
+import { ExpandableText } from "@/components/molecules/shared/expandableText";
 import { motion as Motion } from "motion/react";
 import { staggerContainer } from "@/components/animations/animation";
 
@@ -16,7 +17,7 @@ const GAP_REM = 1.25;
 const TRANSITION_MS = 700;
 const getEventImage = (item) => item.image;
 
-function FeatureEvents({ events }) {
+function FeatureEvents({ events, onOpenEvent }) {
   const [paused, setPaused] = useState(false);
   const reducedMotion = useMotionPreference();
   const cardsPerView = useCardsPerView("default");
@@ -157,11 +158,18 @@ function FeatureEvents({ events }) {
                         duration-500 ease-out group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr]"
                       >
                         <div className="min-h-0 overflow-hidden">
-                          <Paragraph
-                            text={item.description}
+                          <ExpandableText
+                            text={item.description ?? item.shortDescription}
+                            lines={3}
                             className="font-poppins"
                             size="small"
                             variant="ternary"
+                            buttonClassName="text-orange"
+                            onMore={
+                              onOpenEvent && !isClone
+                                ? () => onOpenEvent(item.id)
+                                : undefined
+                            }
                           />
                         </div>
                       </div>
