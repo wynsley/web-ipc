@@ -51,7 +51,7 @@ function GalleryLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      className="fixed inset-0 z-9999 grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-blue-dark"
+      className="fixed inset-0 z-9999 grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-black/75 backdrop-blur-md"
     >
       <LightboxTopBar
         position={position + 1}
@@ -65,6 +65,7 @@ function GalleryLightbox({
       >
         <Image
           fill
+          transparent
           src={shown.image}
           alt={shown.alt ?? shown.title ?? ""}
           draggable={false}

@@ -12,7 +12,7 @@ export const eventFields = z
       .optional(),
     featured: z.boolean().optional(),
     title: z.string().trim().min(1).max(160),
-    description: z.string().trim().min(1).max(2000),
+    description: z.string().trim().min(1).max(600),
     location: z.string().trim().min(1).max(200),
     imageUrl: z
       .union([

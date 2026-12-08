@@ -68,7 +68,10 @@ function EventsPage() {
       )}
       <EventNotices events={noticeEvents} />
       {featuredEvents.length > 0 && (
-        <FeatureEvents events={featuredEvents} />
+        <FeatureEvents
+          events={featuredEvents}
+          onOpenEvent={openCalendar}
+        />
       )}
       {failed && events && (
         <Paragraph
