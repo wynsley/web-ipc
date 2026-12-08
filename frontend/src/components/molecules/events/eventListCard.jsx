@@ -1,6 +1,6 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { AddToCalendarMenu } from "./addToCalendarMenu";
-import { formatEventSchedule, isPastEvent } from "@/data/events/evenst";
+import { formatEventSchedule, isPastEvent } from "@/helpers/eventFormat";
 import { getCategoryStyle } from "@/data/events/categoryStiles";
 import { Title } from "@/components/atoms/titles";
 import { Paragraph } from "@/components/atoms/paragraph";

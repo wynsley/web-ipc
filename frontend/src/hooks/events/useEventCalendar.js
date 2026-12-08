@@ -3,7 +3,7 @@ import {
   getPastEvents,
   getUpcomingEvents,
   isPastEvent,
-} from "@/data/events/evenst";
+} from "@/helpers/eventFormat";
 import {
   addDays,
   addMonths,

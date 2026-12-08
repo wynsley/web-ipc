@@ -6,7 +6,7 @@ import {
 } from "@/components/animations/eventsSlides";
 import { EventsControls } from "./eventsControls";
 import { useEventsCarousel } from "@/hooks/events/useEventCarousel";
-import { formatEventDate } from "@/data/events/evenst";
+import { formatEventDate } from "@/helpers/eventFormat";
 import { EventsCountdownBand } from "@/components/molecules/events/eventCountDown";
 import { Image } from "@/components/atoms/image";
 import { Button } from "@/components/atoms/button";

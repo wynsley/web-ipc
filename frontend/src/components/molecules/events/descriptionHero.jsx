@@ -4,7 +4,7 @@ import {
   formatEventDay,
   formatEventMonth,
   formatEventYear,
-} from "@/data/events/evenst";
+} from "@/helpers/eventFormat";
 import { FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { Title } from "@/components/atoms/titles";
 import { Paragraph } from "@/components/atoms/paragraph";

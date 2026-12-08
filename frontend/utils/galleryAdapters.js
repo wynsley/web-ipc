@@ -1,4 +1,4 @@
-import { formatEventSchedule } from "@/data/events/evenst";
+import { formatEventSchedule } from "@/helpers/eventFormat";
 
 /** Convierte un evento al formato común de las galerías. */
 export const eventToItem = (event) => ({

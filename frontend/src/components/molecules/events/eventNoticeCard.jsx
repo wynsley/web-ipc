@@ -1,7 +1,7 @@
 import { FaBan, FaCalendarAlt, FaClock } from "react-icons/fa";
 import { Paragraph } from "@/components/atoms/paragraph";
 import { Title } from "@/components/atoms/titles";
-import { formatEventSchedule } from "@/data/events/evenst";
+import { formatEventSchedule } from "@/helpers/eventFormat";
 
 const STATUS_META = {
   cancelled: {
