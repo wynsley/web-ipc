@@ -6,6 +6,12 @@
 - `jsonBody` en `middleware/requestBody.js` acepta `{ maxBytes }` o un número, y lanza `TypeError` ante límites no enteros o no positivos.
 - Pruebas: 20 KiB llega a validación (`422`) y 70 KiB da `413` en `/api/v1/admin/content` y `/api/v1/admin/careers`, más una prueba unitaria de `jsonBody`. 91/91 en backend.
 
+## Vista previa de PDF en el panel (A-03) — 8 de diciembre de 2026
+
+- `fetchDocumentBlob` usa `helpers/documentPreview.js` (`readPdfResponse`), que lanza el error con `status`; así `authenticated()` renueva el token ante un `401` y reintenta.
+- La vista previa ya no usa `window.open` tras el `await` (los navegadores la bloqueaban): se muestra en `molecules/documents/documentPreviewDialog.jsx`, un `<dialog>` modal con `<iframe>` del PDF, enlace «Abrir en pestaña» (clic directo, no bloqueable) y cierre con botón o Escape. La URL `blob:` se libera al cerrar.
+- Pruebas: `admin/tests/documentPreview.test.js` (20/20 en admin). Comprobado en Chromium con Playwright que el diálogo abre, carga el PDF en el iframe y se cierra con Escape y con el botón.
+
 ## Reemplazo de PDF publicado bloqueado (A-02) — 8 de diciembre de 2026
 
 - `documentRepository.upsertUpload` responde `409 DOCUMENT_PUBLISHED` si la ranura está publicada; el PDF nuevo se descarta y el público no cambia. Para reemplazarlo: «Retirar», subir y «Publicar» (mismo criterio que Eventos y que el borrado).

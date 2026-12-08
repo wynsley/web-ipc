@@ -12,6 +12,7 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { DocumentPreviewDialog } from "../../molecules/documents/documentPreviewDialog";
 import { DocumentSlotCard } from "../../molecules/documents/documentSlotCard";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { TabsBar } from "../../molecules/tabsBar";
@@ -30,6 +31,7 @@ export function DocumentsPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,15 +80,25 @@ export function DocumentsPanel() {
     setError("");
     try {
       const blob = await fetchDocumentBlob(doc.fileUrl);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener,noreferrer");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      const pdf =
+        blob.type === "application/pdf"
+          ? blob
+          : new Blob([blob], { type: "application/pdf" });
+      setPreview({ title: doc.title, url: URL.createObjectURL(pdf) });
     } catch (err) {
       setError(err.message || "No se pudo abrir la vista previa del PDF.");
     } finally {
       setBusyKey("");
     }
   }, []);
+
+  const closePreview = useCallback(() => setPreview(null), []);
+
+  // Libera la URL del PDF al cerrar la vista previa o salir del panel.
+  useEffect(() => {
+    if (!preview) return undefined;
+    return () => URL.revokeObjectURL(preview.url);
+  }, [preview]);
 
   return (
     <section className="mt-6">
@@ -206,6 +218,8 @@ export function DocumentsPanel() {
           ))}
         </ul>
       )}
+
+      <DocumentPreviewDialog preview={preview} onClose={closePreview} />
     </section>
   );
 }

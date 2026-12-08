@@ -1,6 +1,7 @@
 import { createAdminClient } from "./adminClient";
 import { authenticated } from "./postAuthenticatedAuth";
 import { sendApiRequest } from "./authRequest";
+import { PREVIEW_ERROR, readPdfResponse } from "../helpers/documentPreview";
 
 const request = createAdminClient("admin/documents");
 
@@ -63,14 +64,16 @@ export function deleteDocumentDraft(slotKey, version) {
 
 export function fetchDocumentBlob(fileUrl) {
   return authenticated(async (session) => {
-    const response = await fetch(fileUrl, {
-      method: "GET",
-      headers: { Authorization: "Bearer " + session.accessToken },
-      credentials: "same-origin",
-    });
-    if (!response.ok) {
-      throw new Error("No se pudo abrir la vista previa del PDF.");
+    let response;
+    try {
+      response = await fetch(fileUrl, {
+        method: "GET",
+        headers: { Authorization: "Bearer " + session.accessToken },
+        credentials: "same-origin",
+      });
+    } catch {
+      throw new Error(PREVIEW_ERROR);
     }
-    return response.blob();
+    return readPdfResponse(response);
   });
 }
