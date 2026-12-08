@@ -141,6 +141,8 @@ const computerScienceBenefits = [
 const computerScienceDocuments = [
   {
     id: "computing-study-plan",
+    unavailableMessage:
+      "El plan de estudios de Computación e Informática aún no está publicado. Vuelve a consultarlo pronto.",
     image: studyPlanImage,
     title: "Plan de estudios",
     description:
@@ -151,6 +153,8 @@ const computerScienceDocuments = [
   },
   {
     id: "computing-curriculum",
+    unavailableMessage:
+      "La malla curricular de Computación e Informática aún no está publicada. Vuelve a consultarla pronto.",
     image: curriculumImage,
     title: "Malla curricular",
     description:

@@ -1,8 +1,17 @@
+// Mensaje para el visitante cuando un documento aún no se publicó.
+export function documentUnavailableMessage(item) {
+  return (
+    item?.unavailableMessage ||
+    `«${item?.title || "Este documento"}» aún no está disponible. Vuelve a consultarlo pronto.`
+  );
+}
+
 export function applyPublishedDocuments(baseDocs, slotKeys, publishedDocs) {
   return baseDocs.map((doc, index) => {
     const slotKey = slotKeys[index];
     const official = slotKey ? publishedDocs?.[slotKey] : null;
-    if (!official) return doc;
+    // Sin PDF oficial publicado no se abre un archivo de referencia.
+    if (!official) return { ...doc, pdfUrl: null, fileName: null, isReference: false };
     return {
       ...doc,
       title: official.title || doc.title,
@@ -23,7 +32,7 @@ const TITULATION_SLOTS = [
 export function applyPublishedTitulation(baseSteps, publishedDocs) {
   return baseSteps.map((step, index) => {
     const official = publishedDocs?.[TITULATION_SLOTS[index]];
-    if (!official) return step;
+    if (!official) return { ...step, pdfUrl: null };
     return {
       ...step,
       title: official.title || step.title,

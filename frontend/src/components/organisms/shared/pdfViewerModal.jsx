@@ -32,6 +32,16 @@ function PdfViewerModal({ isOpen, pdfUrl, title, onClose }) {
     };
   }, [isOpen]);
 
+  // Cierra con Escape, igual que el aviso de documento no disponible
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    function handleKey(event) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen, onClose]);
+
   // Ajusta el ancho del PDF según el tamaño de pantalla (responsive)
   useEffect(() => {
     function handleResize() {
@@ -203,8 +213,11 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
         ref={scrollRef}
         className="flex-1 overflow-auto bg-neutral-100 p-3 sm:p-6"
       >
+        {/* react-pdf 11 usa Suspense por defecto: sin suspense={false} el
+            <Suspense> del provider ocultaba el modal en bucle (parpadeo). */}
         <Document
           key={renderKey}
+          suspense={false}
           file={pdfUrl}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
           loading={

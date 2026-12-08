@@ -4,6 +4,8 @@ import contabilidadImage from "@assets/images/careers/accounting/CONTABILIDAD.we
 const administrationDocuments = [
   {
     id: "study-plan",
+    unavailableMessage:
+      "El plan de estudios de Administración de Empresas aún no está publicado. Vuelve a consultarlo pronto.",
     title: "Plan de estudios",
     description:
       "Conoce las áreas de formación y descubre cómo desarrollar una visión integral de la empresa.",
@@ -16,6 +18,8 @@ const administrationDocuments = [
   },
   {
     id: "curriculum",
+    unavailableMessage:
+      "La malla curricular de Administración de Empresas aún no está publicada. Vuelve a consultarla pronto.",
     title: "Malla curricular",
     description:
       "Explora las áreas de aprendizaje y empieza a imaginar tu recorrido profesional.",

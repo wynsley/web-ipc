@@ -6,6 +6,12 @@
 - `jsonBody` en `middleware/requestBody.js` acepta `{ maxBytes }` o un número, y lanza `TypeError` ante límites no enteros o no positivos.
 - Pruebas: 20 KiB llega a validación (`422`) y 70 KiB da `413` en `/api/v1/admin/content` y `/api/v1/admin/careers`, más una prueba unitaria de `jsonBody`. 91/91 en backend.
 
+## PDFs del sitio público: parpadeo y documentos no publicados — 8 de diciembre de 2026
+
+- Causa del parpadeo: `react-pdf` 11 usa Suspense por defecto. El `<Document>` de `frontend/src/components/organisms/shared/pdfViewerModal.jsx` suspendía y el `<Suspense>` de `PdfViewerProvider` ocultaba el modal (`display: none`) una y otra vez, volviendo a pedir el PDF. Se pasa `suspense={false}` para usar sus props `loading`/`error`; el modal también cierra con Escape.
+- Sin PDF oficial publicado ya no se abren los PDFs de referencia de `public/`: `applyPublishedDocuments`/`applyPublishedTitulation` dejan `pdfUrl: null` y «Ver más»/«Ver Aquí» abren `organisms/shared/pdfUnavailableModal.jsx` con un aviso propio de cada documento (`unavailableMessage` en los datos de Administración, Computación, Traducción y Titulación; `documentUnavailableMessage` como respaldo). Contabilidad sigue ocultando su sección si no hay PDFs publicados.
+- Verificado en Chromium (Playwright): un PDF publicado se abre sin ocultarse y con una sola descarga; los no publicados muestran el aviso. `pnpm test:frontend` 16/16 y build correcto.
+
 ## Vista previa de PDF en el panel (A-03) — 8 de diciembre de 2026
 
 - `fetchDocumentBlob` usa `helpers/documentPreview.js` (`readPdfResponse`), que lanza el error con `status`; así `authenticated()` renueva el token ante un `401` y reintenta.

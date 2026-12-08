@@ -21,6 +21,7 @@ import {
   applyPublishedDocuments,
   applyPublishedTitulation,
   buildAccountingCurriculumYears,
+  documentUnavailableMessage,
   mergeCareerBenefits,
   mergeCareerLearning,
   mergeCareerWorkplaces,
@@ -200,7 +201,10 @@ test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras
   assert.equal(docs[0].title, "Plan Oficial 2027");
   assert.equal(docs[0].isReference, false);
   assert.equal(docs[0].pdfUrl, "/api/v1/documents/administration.study_plan/file");
-  assert.equal(docs[1].isReference, true);
+  // Sin PDF oficial publicado no se ofrece el archivo de referencia.
+  assert.equal(docs[1].isReference, false);
+  assert.equal(docs[1].pdfUrl, null);
+  assert.equal(docs[1].title, "Ref Malla");
 
   const titulation = applyPublishedTitulation(
     [
@@ -218,6 +222,14 @@ test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras
   );
   assert.equal(titulation[2].title, "Cronograma 2027");
   assert.equal(titulation[2].pdfUrl, "/api/v1/documents/alumni.schedule/file");
+  assert.equal(titulation[0].pdfUrl, null);
+  assert.equal(titulation[1].pdfUrl, null);
+
+  assert.equal(
+    documentUnavailableMessage({ title: "Malla curricular", unavailableMessage: "Aún no." }),
+    "Aún no.",
+  );
+  assert.match(documentUnavailableMessage({ title: "Malla curricular" }), /«Malla curricular» aún no está disponible/);
 
   const learning = mergeCareerLearning(
     [{ title: "Old", image: "IMG_A" }],

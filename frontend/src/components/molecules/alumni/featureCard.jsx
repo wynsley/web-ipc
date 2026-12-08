@@ -19,7 +19,8 @@ function FeatureCard({
   title,
   description,
   linkText = "Ver más",
-  pdfUrl = "#",
+  pdfUrl = null,
+  unavailableMessage = "",
   variant = "white",
   raised = false,
   className = "",
@@ -71,7 +72,7 @@ function FeatureCard({
         <div className="absolute flex items-end pt-4 pr-2">
           <button
             type="button"
-            onClick={() => openPdf(pdfUrl, title)}
+            onClick={() => openPdf(pdfUrl, title, unavailableMessage)}
             className={`
               inline-flex items-center gap-1.5 w-fit
               rounded-tr-2xl px-4 py-2
