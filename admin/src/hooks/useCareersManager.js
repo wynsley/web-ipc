@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDraftGuard } from "../context/unsavedChangesContext";
+import { cleanCareerDraft } from "../helpers/careerDraft";
 import {
   areContentValuesEqual,
   cloneContentData,
@@ -139,14 +140,22 @@ export function useCareersManager() {
       activeCareer &&
       draft &&
       runMutation(
-        () => saveCareerDraft(activeCareer.slug, activeCareer.version, draft),
+        () => saveCareerDraft(
+            activeCareer.slug,
+            activeCareer.version,
+            cleanCareerDraft(draft),
+          ),
         "Borrador de carrera guardado.",
       ),
     publish: () =>
       activeCareer &&
       draft &&
       runMutation(
-        () => publishCareer(activeCareer.slug, activeCareer.version, draft),
+        () => publishCareer(
+            activeCareer.slug,
+            activeCareer.version,
+            cleanCareerDraft(draft),
+          ),
         "Información de la carrera publicada en el sitio web.",
       ),
     discardDraft: () =>

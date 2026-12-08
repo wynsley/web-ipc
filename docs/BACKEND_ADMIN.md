@@ -1,5 +1,11 @@
 # Backend y administración: punto de entrada
 
+## Panel de Carreras: cursos de la malla — 8 de diciembre de 2026
+
+- El campo de cursos era un textarea que, en cada tecla, partía por líneas, recortaba y quitaba las vacías: Enter no creaba línea nueva y no se podía escribir un espacio al final de una palabra. Ahora cada curso es un campo propio; Enter añade el siguiente y lo enfoca, Retroceso en un curso vacío lo quita. Lo mismo para los ámbitos laborales.
+- `careerEditor.jsx` se dividió en `editorSection.jsx`, `pairListSection.jsx`, `stringListEditor.jsx`, `curriculumCyclesSection.jsx` y `removeButton.jsx` (usa el átomo `IconButton`, que gana la variante `danger`).
+- `helpers/careerDraft.js` (`cleanCareerDraft`) quita filas vacías antes de guardar o publicar; prueba en `admin/tests/careerDraft.test.js` (23/23).
+
 ## Carreras publicadas en el sitio público (A-05) — 8 de diciembre de 2026
 
 - Nuevas secciones compartidas en `frontend/src/components/organisms/careers/shared/`: `careerOverview.jsx` (resumen, duración, modalidad, título obtenido y destacados) y `careerCurriculum.jsx` (malla por años, solo si hay `curriculumCycles`). Solo aparecen cuando la carrera está publicada; sin publicar, la página queda como antes.

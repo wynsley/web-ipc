@@ -5,6 +5,8 @@ const variants = {
     "bg-transparent text-muted hover:bg-white/10 hover:text-ink",
   soft: "border border-line bg-soft text-blue-light hover:border-blue-light/40 hover:bg-blue hover:text-white",
   light: "bg-white/10 text-white hover:bg-white/20",
+  danger:
+    "border border-[#f87171]/30 bg-transparent text-[#fca5a5] hover:bg-[#991b1b] hover:text-white",
 };
 
 export function IconButton({
