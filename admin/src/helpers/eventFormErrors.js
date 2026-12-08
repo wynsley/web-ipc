@@ -1,3 +1,5 @@
+export const EVENT_DESCRIPTION_MAX = 600;
+
 export function normalizeEventErrors(fields = {}) {
   const errors = {};
   for (const [path, messages] of Object.entries(fields)) {
@@ -23,6 +25,9 @@ export function validateEventForm(form) {
   const end = form.elements.namedItem("endsAt").value;
   if (start && end && end <= start)
     errors.endsAt = "La finalización debe ser posterior al inicio.";
+  const description = form.elements.namedItem("description").value.trim();
+  if (description.length > EVENT_DESCRIPTION_MAX)
+    errors.description = `Resume la descripción a ${EVENT_DESCRIPTION_MAX} caracteres como máximo.`;
   const highlights = form.elements
     .namedItem("highlights")
     .value.split("\n")

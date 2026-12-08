@@ -14,6 +14,7 @@ import {
   normalizeEventErrors,
   validateEventForm,
   focusEventError,
+  EVENT_DESCRIPTION_MAX,
 } from "../../../helpers/eventFormErrors";
 import {
   fromLimaInputValue,
@@ -186,7 +187,8 @@ export function EventForm({ event, inline = false, onSaved, onCancel }) {
           name="description"
           errorMessage={fieldErrors.description}
           defaultValue={event?.description}
-          maxLength={2000}
+          maxLength={EVENT_DESCRIPTION_MAX}
+          showCount
           required
         />
         <EventImageField

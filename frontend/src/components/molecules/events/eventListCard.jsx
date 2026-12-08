@@ -42,7 +42,7 @@ function EventListCard({ event, active = false, onSelect }) {
           text={event.shortDescription}
           size="inherit"
           variant="secondary"
-          className="font-poppins"
+          className={`font-poppins break-words ${active ? "" : "line-clamp-3"}`}
         />
         <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-poppins text-xs text-neutral-500">
           <span className="flex items-end gap-1.5 text-blue">
