@@ -101,6 +101,7 @@ function ActivitiesCarousel({ slides, cardsPerView }) {
                 title={slide.title}
                 description={slide.description}
                 image={slide.image}
+                imageCrop={slide.imageCrop}
                 alt={slide.alt}
               />
             </div>

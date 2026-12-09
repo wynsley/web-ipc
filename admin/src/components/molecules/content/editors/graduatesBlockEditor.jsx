@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
@@ -99,7 +100,13 @@ export function GraduatesBlockEditor({
                 fieldErrors,
                 `items.${index}.photoUrl`,
               )}
-              onChange={(photoUrl) => updateItem(index, "photoUrl", photoUrl)}
+              onChange={(photoUrl) => {
+                updateItem(index, "photoUrl", photoUrl);
+                updateItem(index, "imageCrop", undefined);
+              }}
+              framePreset={IMAGE_FRAMES.graduate}
+              crop={item.imageCrop}
+              onCropChange={(imageCrop) => updateItem(index, "imageCrop", imageCrop)}
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">

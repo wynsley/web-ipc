@@ -7,7 +7,7 @@ import { Paragraph } from "@/components/atoms/paragraph";
 import { CareerFacts } from "@/components/molecules/careers/shared/careerFacts";
 import { AdministrationHighlights } from "@/components/molecules/careers/administration/administrationHighlights";
 
-function AdministrationHero({ title, image, description, highlights, facts = [] }) {
+function AdministrationHero({ title, image, imageCrop, description, highlights, facts = [] }) {
   const reducedMotion = useReducedMotion();
   return (
     <section
@@ -23,6 +23,7 @@ function AdministrationHero({ title, image, description, highlights, facts = [] 
         >
           <Image
             src={image}
+            crop={imageCrop}
             fill
             fallbackClassName="bg-linear-to-br from-blue-dark to-blue"
             overlayClassName="bg-linear-to-r from-neutral-black/80 via-neutral-black/50 to-neutral-black/25"

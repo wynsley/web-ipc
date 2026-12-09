@@ -518,6 +518,15 @@ test("Contenido: hero y galer√≠as exigen foto (Biblioteca o base) y publican im√
     });
     assert.equal(badPreset.status, 422);
 
+    const badCrop = await api("/home.hero", "PATCH", {
+      version: 0,
+      data: {
+        ...hero.draftData,
+        slides: [{ ...hero.draftData.slides[0], imageCrop: { x: 120, y: 50, zoom: 1 } }],
+      },
+    });
+    assert.equal(badCrop.status, 422);
+
     const pixels = await sharp({
       create: { width: 16, height: 16, channels: 3, background: "white" },
     })
@@ -538,13 +547,18 @@ test("Contenido: hero y galer√≠as exigen foto (Biblioteca o base) y publican im√
       version: 0,
       data: {
         ...hero.draftData,
-        slides: [{ imageUrl, preset: "", alt: "Fachada nueva" }, hero.draftData.slides[1]],
+        slides: [
+          { imageUrl, preset: "", alt: "Fachada nueva", imageCrop: { x: 70, y: 30, zoom: 1.2 } },
+          hero.draftData.slides[1],
+        ],
       },
     });
     assert.equal(published.status, 200);
     assert.equal((await ctx.app.request(imageUrl)).status, 200);
     const publicHero = await ctx.app.request("/api/v1/content/home.hero");
-    assert.equal((await publicHero.json()).data.data.slides[0].imageUrl, imageUrl);
+    const publicSlide = (await publicHero.json()).data.data.slides[0];
+    assert.equal(publicSlide.imageUrl, imageUrl);
+    assert.deepEqual(publicSlide.imageCrop, { x: 70, y: 30, zoom: 1.2 });
 
     const deleteInUse = await ctx.app.request(
       imageUrl.replace("/api/v1/media/", "/api/v1/admin/images/"),

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Image } from "@ipc/image";
+import { isLowResolution } from "../../../helpers/imageFrames";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { Button } from "../../atoms/button";
 import { Label } from "../../atoms/label";
@@ -10,6 +12,12 @@ import { MediaSourceTabs } from "../media/mediaSourceTabs";
 
 const TAB_TO_MODE = { file: "upload", library: "library", link: "url" };
 const MODE_TO_TAB = { upload: "file", library: "library", url: "link" };
+const POSTER_SIZE = { width: 1080, height: 1350 };
+// Altura máxima del afiche en la web (34rem en escritorio) a escala.
+const POSTER_VIEWS = [
+  { id: "desktop", label: "Escritorio", maxHeight: "max-h-72" },
+  { id: "mobile", label: "Celular", maxHeight: "max-h-48" },
+];
 
 export function CampaignBannerField({
   mode,
@@ -28,6 +36,8 @@ export function CampaignBannerField({
   onError,
 }) {
   const isLocal = mode === "upload" || mode === "library";
+  const [size, setSize] = useState(null);
+  const lowResolution = isLowResolution(size, POSTER_SIZE);
   const preview = useImagePreview({
     file: mode === "upload" ? file : null,
     url: isLocal ? savedUrl : url,
@@ -97,7 +107,7 @@ export function CampaignBannerField({
         <div className="space-y-2.5 rounded-lg border border-line bg-card p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="font-poppins text-xs font-semibold text-muted">
-              Vista previa del afiche completo
+              Así se verá en la web
             </span>
             <Button
               type="button"
@@ -121,13 +131,54 @@ export function CampaignBannerField({
             <Paragraph size="sm" variant="danger" text={preview.error} />
           )}
           {!preview.loading && !preview.error && preview.src && (
-            <div className="mx-auto max-w-md overflow-hidden rounded-lg border border-line bg-blue-dark/80 p-2">
-              <Image
-                src={preview.src}
-                alt={alt || "Vista previa del afiche de admisión"}
-                className="mx-auto aspect-[4/5] max-h-96 w-full rounded-md"
-                imageClassName="object-contain"
-              />
+            <div className="space-y-3">
+              <div
+                className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 font-poppins text-xs ${
+                  lowResolution
+                    ? "border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#fbbf24]"
+                    : "border-line bg-surface/70 text-muted"
+                }`}
+              >
+                <span>
+                  Medida recomendada:{" "}
+                  <strong className="font-semibold text-ink">
+                    {POSTER_SIZE.width} × {POSTER_SIZE.height} px (vertical)
+                  </strong>
+                </span>
+                {size && (
+                  <span className="tabular-nums">
+                    Tu afiche: {size.width} × {size.height} px
+                  </span>
+                )}
+                <span className="basis-full">
+                  {lowResolution
+                    ? "Es más pequeño de lo recomendado: puede verse borroso al ampliarlo. Puedes usarlo igual."
+                    : "Cualquier otra forma también sirve: el marco se ajusta al afiche y nunca lo recorta."}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-end justify-center gap-5 rounded-lg bg-[#1e3a8a]/40 p-4">
+                {POSTER_VIEWS.map((view) => (
+                  <figure key={view.id} className="grid justify-items-center gap-1.5">
+                    <div className="w-fit max-w-full overflow-hidden rounded-xl border border-white/15 bg-blue-deep p-1.5 shadow-xl">
+                      <Image
+                        src={preview.src}
+                        alt={view.id === "desktop" ? alt || "Vista previa del afiche de admisión" : ""}
+                        className="overflow-hidden rounded-lg bg-blue-dark"
+                        imageClassName={`mx-auto h-auto w-auto max-w-full object-contain ${view.maxHeight}`}
+                        onLoad={(event) =>
+                          setSize({
+                            width: event.target.naturalWidth,
+                            height: event.target.naturalHeight,
+                          })
+                        }
+                      />
+                    </div>
+                    <figcaption className="font-poppins text-[11px] text-muted">
+                      {view.label}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
           )}
         </div>

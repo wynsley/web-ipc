@@ -36,7 +36,11 @@ function ComputerSciencePage() {
 
   const title = publishedCareer?.title || career.title;
   const heroContent = publishedCareer?.coverImageUrl
-    ? { ...computerScienceHero, background: publishedCareer.coverImageUrl }
+    ? {
+        ...computerScienceHero,
+        background: publishedCareer.coverImageUrl,
+        backgroundCrop: publishedCareer.coverImageCrop,
+      }
     : computerScienceHero;
   const learning = mergeCareerLearning(computerScienceLearning, publishedCareer);
   const workplaces = mergeCareerWorkplaces(
@@ -74,6 +78,7 @@ function ComputerSciencePage() {
       <CareerBenefits
         benefits={benefits}
         image={heroContent.background}
+        imageCrop={heroContent.backgroundCrop}
         {...computerScienceContent.benefits}
       />
       <CareerCurriculum id="computer-science" career={publishedCareer} />

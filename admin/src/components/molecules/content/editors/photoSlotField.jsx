@@ -12,6 +12,7 @@ export function PhotoSlotField({
   fieldErrors,
   disabled,
   onChange,
+  framePreset,
 }) {
   const presetSrc = MEDIA_PRESETS[item.preset] || "";
   return (
@@ -26,7 +27,10 @@ export function PhotoSlotField({
         size="lg"
         emptyLabel="Falta elegir una foto: es obligatoria para publicar"
         errorMessage={fieldErrorFor(fieldErrors, `${errorPath}.imageUrl`)}
-        onChange={(imageUrl) => onChange({ imageUrl })}
+        onChange={(imageUrl) => onChange({ imageUrl, imageCrop: undefined })}
+        framePreset={framePreset}
+        crop={item.imageCrop}
+        onCropChange={(imageCrop) => onChange({ imageCrop })}
       />
       <Field
         label="Descripción de la foto (texto alternativo)"

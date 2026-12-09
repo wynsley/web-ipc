@@ -15,6 +15,7 @@ function AccountingHero({ onRequest }) {
     >
       <BrandedHeroFrame
         image={image}
+        imageCrop={published?.coverImageUrl ? published.coverImageCrop : undefined}
         variant="institutional"
         className="h-136 sm:min-h-80"
       >

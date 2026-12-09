@@ -1,6 +1,6 @@
 import { Image } from "@/components/atoms/image";
 
-function GraduateCard ({ name, description, year, photo, isHovered, onMouseEnter, onMouseLeave }) {
+function GraduateCard ({ name, description, year, photo, photoCrop, isHovered, onMouseEnter, onMouseLeave }) {
   return (
     <div
       onMouseEnter={onMouseEnter}
@@ -15,6 +15,7 @@ function GraduateCard ({ name, description, year, photo, isHovered, onMouseEnter
         <Image
           fill
           src={photo}
+          crop={photoCrop}
           alt={name}
           draggable={false}
           imageClassName="object-cover select-none"

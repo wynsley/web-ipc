@@ -321,12 +321,21 @@ test("hero y galerías usan fotos de Biblioteca, fotos base o el contenido base"
     {
       eyebrow: "Nueva frase",
       title: "Nuevo título",
-      slides: [{ imageUrl: "/api/v1/media/abc", preset: "hero-campus", alt: "Foto" }],
+      slides: [
+        {
+          imageUrl: "/api/v1/media/abc",
+          preset: "hero-campus",
+          alt: "Foto",
+          imageCrop: { x: 70, y: 40, zoom: 1.2 },
+        },
+      ],
     },
     presets,
   );
   assert.equal(hero.title, "Nuevo título");
-  assert.deepEqual(hero.slides, [{ src: "/api/v1/media/abc", alt: "Foto" }]);
+  assert.deepEqual(hero.slides, [
+    { src: "/api/v1/media/abc", crop: { x: 70, y: 40, zoom: 1.2 }, alt: "Foto" },
+  ]);
 
   assert.equal(resolveStudentLifeActivities({ items: [] }, presets).items.length, 6);
 

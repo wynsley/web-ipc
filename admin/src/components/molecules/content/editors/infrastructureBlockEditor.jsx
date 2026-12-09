@@ -7,6 +7,7 @@ import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
@@ -107,6 +108,7 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
               onRemove={(i) => setItems((items) => removeItemAt(items, i))}
             />
             <PhotoSlotField
+              framePreset={IMAGE_FRAMES.infrastructure}
               item={item}
               label="Foto del espacio"
               errorPath={`items.${index}`}

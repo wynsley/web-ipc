@@ -7,6 +7,7 @@ import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
@@ -76,6 +77,7 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
               onRemove={(i) => setItems((items) => removeItemAt(items, i))}
             />
             <PhotoSlotField
+              framePreset={IMAGE_FRAMES.activity}
               item={item}
               label="Foto de la actividad"
               errorPath={`items.${index}`}

@@ -32,6 +32,9 @@ function AdministrationPage() {
 
   const title = publishedCareer?.title || administration.title;
   const coverImage = publishedCareer?.coverImageUrl || administration.img;
+  const coverCrop = publishedCareer?.coverImageUrl
+    ? publishedCareer.coverImageCrop
+    : undefined;
   const description =
     publishedCareer?.shortSummary || administration.hero.description;
   const highlights = publishedCareer?.highlights?.length
@@ -55,6 +58,7 @@ function AdministrationPage() {
         <AdministrationHero
           title={title}
           image={coverImage}
+          imageCrop={coverCrop}
           description={description}
           highlights={highlights}
           facts={careerFacts(publishedCareer)}
@@ -71,6 +75,7 @@ function AdministrationPage() {
         benefits={benefits}
         imageAlt="Presentación de gestión empresarial en un entorno de trabajo"
         image={coverImage}
+        imageCrop={coverCrop}
       />
       <CareerCurriculum id="administration" career={publishedCareer} />
       <CareerDocuments

@@ -140,6 +140,7 @@ export function resolveAboutTeam(published, fallbackMembers) {
       position: member.position,
       description: member.description,
       photo: member.photoUrl || "",
+      photoCrop: member.imageCrop,
       subjects: Array.isArray(member.subjects) ? member.subjects : [],
     })),
   };
@@ -169,6 +170,7 @@ export function resolveAlumniGraduates(published, fallbackItems) {
       description: item.description,
       year: item.year,
       photo: item.photoUrl || "",
+      photoCrop: item.imageCrop,
     })),
   };
 }

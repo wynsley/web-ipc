@@ -116,15 +116,15 @@ function AdmissionsExamBanner({ content, onRegister }) {
           type="button"
           onClick={() => setZoomed(true)}
           aria-label={`Ampliar ${bannerAlt}`}
-          className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-white/15 bg-blue-deep p-2.5 text-left shadow-2xl transition-transform duration-300 hover:-translate-y-0.5 hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange sm:p-3"
+          className="group mx-auto block w-fit max-w-full cursor-zoom-in overflow-hidden rounded-2xl border border-white/15 bg-blue-deep p-2.5 text-left shadow-2xl transition-transform duration-300 hover:-translate-y-0.5 hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange sm:p-3"
         >
           <Image
             src={bannerUrl}
             alt={bannerAlt}
             loading="eager"
             onError={() => setFailedUrl(bannerUrl)}
-            className="w-full overflow-hidden rounded-xl bg-blue-dark"
-            imageClassName="mx-auto h-auto max-h-[34rem] w-full object-contain"
+            className="overflow-hidden rounded-xl bg-blue-dark"
+            imageClassName="mx-auto h-auto max-h-[34rem] w-auto max-w-full object-contain"
           />
           <span className="mt-2.5 flex items-center justify-center gap-2 font-poppins text-xs font-medium text-neutral-white/80 transition-colors group-hover:text-orange">
             <FiMaximize2 aria-hidden="true" className="size-3.5" />

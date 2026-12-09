@@ -35,6 +35,7 @@ function HomeBanner({toggleModal}) {
       {/* Slide actual */}
       <Image
         src={SLIDES[current].src}
+        crop={SLIDES[current].crop}
         alt=""
         fill
         loading="eager"
@@ -51,7 +52,14 @@ function HomeBanner({toggleModal}) {
             transition: `opacity ${TRANSITION_MS}ms ease-in-out`,
           }}
         >
-          <Image src={SLIDES[next].src} alt="" fill loading="eager" draggable={false} />
+          <Image
+            src={SLIDES[next].src}
+            crop={SLIDES[next].crop}
+            alt=""
+            fill
+            loading="eager"
+            draggable={false}
+          />
         </div>
       )}
 

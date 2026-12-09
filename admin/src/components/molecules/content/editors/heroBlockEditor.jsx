@@ -6,6 +6,7 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
@@ -82,6 +83,7 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
               onRemove={(i) => setSlides((slides) => removeItemAt(slides, i))}
             />
             <PhotoSlotField
+              framePreset={IMAGE_FRAMES.hero}
               item={slide}
               label={`Foto ${index + 1} del carrusel`}
               errorPath={`slides.${index}`}

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { FiImage, FiMaximize2, FiX } from "react-icons/fi";
+import { FiCrop, FiImage, FiMaximize2, FiX } from "react-icons/fi";
 import { Image } from "@ipc/image";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { uploadImage } from "../../../services/images";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Field } from "../field";
+import { ImageFramer } from "./imageFramer";
 import { ImageLightbox } from "./imageLightbox";
 import { LocalImageInput } from "./localImageInput";
 import { MediaLibraryBrowser } from "./mediaLibraryBrowser";
@@ -29,8 +30,13 @@ export function InlineImagePicker({
   // md: retrato cuadrado; lg: foto horizontal grande (portada y galerías).
   size = "md",
   onChange,
+  // Encuadre opcional: forma de la foto en la web (IMAGE_FRAMES) y su valor.
+  framePreset,
+  crop,
+  onCropChange,
 }) {
   const [zoomed, setZoomed] = useState(false);
+  const [framing, setFraming] = useState(false);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(
     value && !value.startsWith("/api/v1/media/") ? "link" : "file",
@@ -68,6 +74,7 @@ export function InlineImagePicker({
             <Image
               src={previewSrc}
               alt={alt || label}
+              crop={framePreset ? crop : undefined}
               className="h-full w-full"
               imageClassName="object-cover transition-transform duration-200 group-hover:scale-105"
             />
@@ -116,6 +123,22 @@ export function InlineImagePicker({
         </div>
 
         <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:[&>button:first-child]:flex-1">
+          {framePreset && previewSrc && (
+            <Button
+              type="button"
+              variant={framing ? "primary" : "secondary"}
+              size="sm"
+              aria-expanded={framing}
+              disabled={disabled || uploading}
+              onClick={() => {
+                setOpen(false);
+                setFraming((prev) => !prev);
+              }}
+            >
+              <FiCrop aria-hidden="true" />
+              {framing ? "Cerrar encuadre" : "Encuadrar"}
+            </Button>
+          )}
           <Button
             type="button"
             variant="secondary"
@@ -123,6 +146,7 @@ export function InlineImagePicker({
             disabled={disabled || uploading}
             onClick={() => {
               setLocalError("");
+              setFraming(false);
               setOpen((prev) => !prev);
             }}
           >
@@ -195,6 +219,20 @@ export function InlineImagePicker({
               }}
             />
           )}
+        </div>
+      )}
+
+      {framing && framePreset && previewSrc && (
+        <div className="rounded-xl border border-blue-light/30 bg-card p-3 sm:p-4">
+          <ImageFramer
+            key={previewSrc}
+            src={previewSrc}
+            crop={crop}
+            preset={framePreset}
+            disabled={disabled}
+            onChange={onCropChange}
+            onError={() => setLocalError("No se pudo mostrar la imagen para encuadrarla.")}
+          />
         </div>
       )}
 

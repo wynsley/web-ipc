@@ -126,6 +126,7 @@ export function resolveHomeHero(published, presets) {
     title: source.title || DEFAULT_HOME_HERO.title,
     slides: source.slides.map((slide) => ({
       src: resolvePhotoSrc(slide, presets),
+      crop: slide.imageCrop,
       alt: slide.alt || "",
     })),
   }
@@ -142,6 +143,7 @@ export function resolveStudentLifeActivities(published, presets) {
       title: item.title,
       description: item.description,
       image: resolvePhotoSrc(item, presets),
+      imageCrop: item.imageCrop,
       alt: item.alt || item.title,
     })),
   }
@@ -157,6 +159,7 @@ export function resolveStudentLifeInfrastructure(published, presets) {
     title: item.title,
     description: item.description,
     image: resolvePhotoSrc(item, presets),
+    imageCrop: item.imageCrop,
     alt: item.alt || item.title,
   }))
   return {

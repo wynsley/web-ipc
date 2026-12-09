@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageCropSchema } from "../media/imageCropSchema.js";
 import {
   AGREEMENT_ICON_KEYS,
   ALUMNI_STAT_ICON_KEYS,
@@ -225,6 +226,7 @@ const teamMemberSchema = z
     position: trimmedText(2, 100, "El cargo"),
     description: trimmedText(5, 320, "La reseña"),
     photoUrl: optionalImageUrl,
+    imageCrop: imageCropSchema.optional(),
     subjects: z
       .array(trimmedText(2, 100, "Cada asignatura"))
       .max(10, "Se permiten como máximo 10 asignaturas por integrante.")
@@ -270,6 +272,7 @@ const graduateItemSchema = z
       .trim()
       .regex(/^\d{4}$/, "Ingresa un año de promoción de 4 dígitos (ej. 2023)."),
     photoUrl: optionalImageUrl,
+    imageCrop: imageCropSchema.optional(),
   })
   .strict();
 
@@ -326,6 +329,7 @@ const privacyPolicySchema = z
 // Cada foto viene de la Biblioteca (imageUrl) o es una foto base del sitio (preset).
 const photoFields = {
   imageUrl: optionalImageUrl,
+  imageCrop: imageCropSchema.optional(),
   preset: z
     .enum(["", ...MEDIA_PRESET_KEYS], { message: "La foto base seleccionada no es válida." })
     .default(""),

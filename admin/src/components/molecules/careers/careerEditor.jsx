@@ -1,4 +1,5 @@
 import { fieldErrorFor } from "../../../helpers/contentMeta";
+import { IMAGE_FRAMES } from "../../../helpers/imageFrames";
 import { Field } from "../field";
 import { InlineImagePicker } from "../media/inlineImagePicker";
 import { TextareaField } from "../textareaField";
@@ -23,7 +24,16 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
           disabled={disabled}
           errorMessage={fieldErrorFor(fieldErrors, "coverImageUrl")}
           onChange={(coverImageUrl) =>
-            onChange((current) => ({ ...current, coverImageUrl }))
+            onChange((current) => ({
+              ...current,
+              coverImageUrl,
+              coverImageCrop: undefined,
+            }))
+          }
+          framePreset={IMAGE_FRAMES.careerCover}
+          crop={data.coverImageCrop}
+          onCropChange={(coverImageCrop) =>
+            onChange((current) => ({ ...current, coverImageCrop }))
           }
         />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

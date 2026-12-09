@@ -2,7 +2,7 @@ import { Image } from "@/components/atoms/image"
 import { Paragraph } from "@/components/atoms/paragraph"
 import { Title } from "@/components/atoms/titles"
 
-function ActivityCard({ title, description, image, alt }) {
+function ActivityCard({ title, description, image, imageCrop, alt }) {
   return (
     <article className="group relative isolate h-full">
       <span
@@ -14,6 +14,7 @@ function ActivityCard({ title, description, image, alt }) {
         <Image
           fill
           src={image}
+          crop={imageCrop}
           alt={alt}
           decoding="async"
           draggable={false}

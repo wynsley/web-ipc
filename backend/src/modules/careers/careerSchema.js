@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageCropSchema } from "../media/imageCropSchema.js";
 
 const LOCAL_MEDIA_PATTERN =
   /^\/api\/v1\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -53,6 +54,7 @@ export const careerDataSchema = z
     modality: trimmedText(2, 60, "La modalidad"),
     degreeTitle: trimmedText(4, 120, "El título obtenido"),
     coverImageUrl: optionalImageUrl,
+    coverImageCrop: imageCropSchema.optional(),
     highlights: z
       .array(titledDescriptionSchema)
       .max(4, "Se permiten como máximo 4 destacados.")

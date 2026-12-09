@@ -3,6 +3,7 @@ import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
@@ -119,7 +120,13 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 fieldErrors,
                 `members.${index}.photoUrl`,
               )}
-              onChange={(photoUrl) => updateMember(index, "photoUrl", photoUrl)}
+              onChange={(photoUrl) => {
+                updateMember(index, "photoUrl", photoUrl);
+                updateMember(index, "imageCrop", undefined);
+              }}
+              framePreset={IMAGE_FRAMES.team}
+              crop={member.imageCrop}
+              onCropChange={(imageCrop) => updateMember(index, "imageCrop", imageCrop)}
             />
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
