@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import {
   FiArrowLeft,
   FiEdit3,
   FiRefreshCw,
   FiRotateCcw,
-  FiSave,
-  FiUploadCloud,
 } from "react-icons/fi";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
 import { useCareersManager } from "../../../hooks/useCareersManager";
@@ -15,6 +13,8 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { CareerEditor } from "../../molecules/careers/careerEditor";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { StickyActionBar } from "../../molecules/stickyActionBar";
+import { useFeedback } from "../../../context/feedbackContext";
 
 function careerBadge(career) {
   if (career.published && career.hasDraftChanges) {
@@ -29,7 +29,14 @@ function careerBadge(career) {
 
 export function CareersPanel() {
   const manager = useCareersManager();
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const { confirm, notify } = useFeedback();
+
+  useEffect(() => {
+    if (manager.notice) notify({ text: manager.notice });
+  }, [manager.notice, notify]);
+  useEffect(() => {
+    if (manager.error) notify({ text: manager.error, tone: "danger" });
+  }, [manager.error, notify]);
 
   if (manager.activeCareer && manager.draft) {
     const badge = careerBadge(manager.activeCareer);
@@ -78,9 +85,6 @@ export function CareersPanel() {
           />
         </div>
 
-        {manager.notice && (
-          <StatusBanner role="status" variant="success" text={manager.notice} />
-        )}
         {manager.error && (
           <StatusBanner role="alert" variant="danger" text={manager.error} />
         )}
@@ -93,41 +97,7 @@ export function CareersPanel() {
             disabled={manager.busy}
           />
 
-          <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Button
-                type="button"
-                variant="primary"
-                disabled={manager.busy}
-                onClick={manager.publish}
-              >
-                <FiUploadCloud aria-hidden="true" />
-                {manager.busy ? "Guardando…" : "Publicar en la web"}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={
-                  manager.busy ||
-                  (!manager.dirty && manager.activeCareer.version > 0)
-                }
-                onClick={manager.saveDraft}
-              >
-                <FiSave aria-hidden="true" />
-                Guardar borrador
-              </Button>
-              {manager.dirty && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={manager.busy}
-                  onClick={manager.resetLocal}
-                >
-                  Deshacer cambios locales
-                </Button>
-              )}
-            </div>
-
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5">
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -138,13 +108,22 @@ export function CareersPanel() {
               >
                 Cargar textos base
               </Button>
-              {manager.activeCareer.hasDraftChanges && !confirmDiscard && (
+              {manager.activeCareer.hasDraftChanges && (
                 <Button
                   type="button"
                   variant="danger"
                   size="sm"
                   disabled={manager.busy}
-                  onClick={() => setConfirmDiscard(true)}
+                  onClick={async () => {
+                      const accepted = await confirm({
+                        tone: "danger",
+                        title: "¿Descartar el borrador?",
+                        message:
+                          "Se borrarán los cambios guardados que aún no están en la web y el editor volverá a la versión publicada (o al contenido base).",
+                        confirmText: "Descartar borrador",
+                      });
+                      if (accepted) await manager.discardDraft();
+                    }}
                 >
                   <FiRotateCcw aria-hidden="true" />
                   Descartar borrador
@@ -153,38 +132,21 @@ export function CareersPanel() {
             </div>
           </div>
 
-          {confirmDiscard && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#f87171]/40 bg-[#ef4444]/10 p-3">
-              <Paragraph
-                size="sm"
-                className="text-ink"
-                text="¿Descartar el borrador guardado y volver a la versión publicada (o base)?"
-              />
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  disabled={manager.busy}
-                  onClick={async () => {
-                    await manager.discardDraft();
-                    setConfirmDiscard(false);
-                  }}
-                >
-                  Sí, descartar
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={manager.busy}
-                  onClick={() => setConfirmDiscard(false)}
-                >
-                  Cancelar
-                </Button>
-              </div>
-            </div>
-          )}
+          <StickyActionBar
+            dirty={manager.dirty}
+            busy={manager.busy}
+            statusText={
+              manager.dirty
+                ? "Cambios sin guardar"
+                : manager.activeCareer.hasDraftChanges
+                  ? "Borrador guardado, aún no está en la web"
+                  : "Sin cambios: el editor coincide con la web"
+            }
+            canSave={manager.dirty || manager.activeCareer.version === 0}
+            onUndo={manager.resetLocal}
+            onSave={manager.saveDraft}
+            onPublish={manager.publish}
+          />
         </div>
       </div>
     );

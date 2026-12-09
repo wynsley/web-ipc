@@ -1,3 +1,4 @@
+import { ensureItemKeys } from "./itemKeys.js";
 export const CONTENT_SECTION_TABS = [
   { id: "all", label: "Todos" },
   { id: "general", label: "Sitio y contacto" },
@@ -77,8 +78,9 @@ export function contentStatusMeta(block) {
   };
 }
 
+// Copia editable de un bloque, con id estable en cada elemento de sus listas.
 export function cloneContentData(value) {
-  return structuredClone(value);
+  return ensureItemKeys(structuredClone(value));
 }
 
 export function areContentValuesEqual(a, b) {

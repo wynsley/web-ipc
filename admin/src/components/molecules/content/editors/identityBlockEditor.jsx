@@ -9,6 +9,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const valuesChanges = useListChanges("values", data.values, onChange);
@@ -105,7 +106,7 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={valuesListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.values.map((item, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(item, index)}>
             <RemovedItems changes={valuesChanges} at={index} itemLabel="Valor" full={data.values.length >= 8} disabled={disabled} />
             <div
               {...valuesChanges.itemProps(index)}

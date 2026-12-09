@@ -12,16 +12,12 @@ export function CurrentCampaignCard({
   campaign,
   busy,
   isEditing,
-  confirmAction,
   onEdit,
   onCancelEdit,
   onSavedEdit,
   onPublish,
   onUnpublish,
   onRequestConfirm,
-  onCancelConfirm,
-  onConfirmFinish,
-  onConfirmDelete,
 }) {
   const preview = useImagePreview({ file: null, url: campaign.bannerUrl });
   const isPublished = campaign.status === "published";
@@ -141,9 +137,8 @@ export function CurrentCampaignCard({
             />
           ) : (
             <Button
-              variant={confirmAction === "delete" ? "danger" : "outline"}
+              variant="outline"
               size="sm"
-              aria-expanded={confirmAction === "delete"}
               text="Descartar borrador"
               disabled={busy}
               onClick={() => onRequestConfirm("delete")}
@@ -164,9 +159,8 @@ export function CurrentCampaignCard({
             </Button>
           )}
           <Button
-            variant={confirmAction === "finish" ? "danger" : "outline"}
+            variant="outline"
             size="sm"
-            aria-expanded={confirmAction === "finish"}
             text="Finalizar convocatoria"
             disabled={busy}
             onClick={() => onRequestConfirm("finish")}
@@ -174,66 +168,7 @@ export function CurrentCampaignCard({
         </div>
       </div>
 
-      {confirmAction === "finish" && (
-        <div
-          role="alertdialog"
-          aria-label="Confirmar finalización de convocatoria"
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f59e0b]/35 bg-[#f59e0b]/10 px-5 py-3.5"
-        >
-          <Paragraph
-            size="sm"
-            variant="ink"
-            className="max-w-2xl"
-            text={`¿Finalizar «${campaign.title}»? Dejará de mostrarse en /admissions, pasará al Historial de solo lectura y quedará libre el espacio para preparar la siguiente convocatoria.`}
-          />
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              text="Cancelar"
-              disabled={busy}
-              onClick={onCancelConfirm}
-            />
-            <Button
-              variant="danger"
-              size="sm"
-              text="Sí, finalizar y archivar"
-              disabled={busy}
-              onClick={onConfirmFinish}
-            />
-          </div>
-        </div>
-      )}
 
-      {confirmAction === "delete" && !isPublished && (
-        <div
-          role="alertdialog"
-          aria-label="Confirmar descarte de borrador"
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f87171]/35 bg-[#ef4444]/10 px-5 py-3.5"
-        >
-          <Paragraph
-            size="sm"
-            variant="danger"
-            text={`¿Descartar definitivamente el borrador «${campaign.title}»? Esta acción no se puede deshacer.`}
-          />
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              text="Cancelar"
-              disabled={busy}
-              onClick={onCancelConfirm}
-            />
-            <Button
-              variant="danger"
-              size="sm"
-              text="Sí, descartar"
-              disabled={busy}
-              onClick={onConfirmDelete}
-            />
-          </div>
-        </div>
-      )}
 
       {isEditing && (
         <div className="border-t border-line bg-surface/45 p-5 sm:p-6">

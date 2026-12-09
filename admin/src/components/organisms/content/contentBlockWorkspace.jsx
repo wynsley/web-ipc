@@ -6,11 +6,13 @@ import {
   FiEye,
   FiRefreshCw,
   FiRotateCcw,
-  FiSave,
-  FiUploadCloud,
 } from "react-icons/fi";
 import { ContentLiveContext } from "../../../context/contentLiveContext";
-import { liveContentData } from "../../../helpers/contentChanges";
+import {
+  countChanges,
+  liveContentData,
+  summarizeChanges,
+} from "../../../helpers/contentChanges";
 import { contentStatusMeta } from "../../../helpers/contentMeta";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
@@ -38,7 +40,9 @@ import { ContentSaveStatus } from "../../molecules/content/contentSaveStatus";
 import { ContentRevisionHistory } from "../../molecules/content/contentRevisionHistory";
 import { Field } from "../../molecules/field";
 import { StatusBanner } from "../../molecules/statusBanner";
+import { StickyActionBar } from "../../molecules/stickyActionBar";
 import { TabsBar } from "../../molecules/tabsBar";
+import { useFeedback } from "../../../context/feedbackContext";
 
 const EDITORS = {
   "site.contact": ContactBlockEditor,
@@ -84,7 +88,16 @@ export function ContentBlockWorkspace({
   onLoadDefaults,
 }) {
   const [previewSource, setPreviewSource] = useState("draft");
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const { confirm, notify } = useFeedback();
+
+  // Los resultados se avisan con un aviso flotante, visible desde cualquier
+  // punto del formulario.
+  useEffect(() => {
+    if (notice) notify({ text: notice });
+  }, [notice, notify]);
+  useEffect(() => {
+    if (error) notify({ text: error, tone: "danger" });
+  }, [error, notify]);
 
   const editorRef = useRef(null);
 
@@ -112,6 +125,14 @@ export function ContentBlockWorkspace({
   const status = contentStatusMeta(block);
   const canCompareLive = Boolean(block.publishedData);
   const live = liveContentData(block);
+  const pending = countChanges(summarizeChanges(live, draft));
+  const differences =
+    pending === 1 ? "1 diferencia con la web" : `${pending} diferencias con la web`;
+  const barStatus = dirty
+    ? `Cambios sin guardar · ${differences}`
+    : pending > 0
+      ? `Borrador guardado · ${differences}`
+      : "Sin cambios: el editor coincide con la web";
   const previewData =
     previewSource === "published" && canCompareLive
       ? block.publishedData
@@ -185,14 +206,7 @@ export function ContentBlockWorkspace({
         />
       </div>
 
-      {workspaceTab !== "edit" && (
-        <>
-          {notice && (
-            <StatusBanner role="status" variant="success" text={notice} />
-          )}
-          {error && <StatusBanner role="alert" variant="danger" text={error} />}
-        </>
-      )}
+      {error && <StatusBanner role="alert" variant="danger" text={error} />}
 
       {workspaceTab === "edit" && Editor && (
         <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
@@ -219,40 +233,7 @@ export function ContentBlockWorkspace({
               placeholder="Ej. Actualización de tarifas y horarios 2027"
             />
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={busy}
-                  onClick={onPublish}
-                >
-                  <FiUploadCloud aria-hidden="true" />
-                  {busy ? "Guardando…" : "Publicar en la web"}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy || (!dirty && block.version > 0)}
-                  onClick={onSaveDraft}
-                >
-                  <FiSave aria-hidden="true" />
-                  Guardar borrador
-                </Button>
-
-                {dirty && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={onResetLocal}
-                  >
-                    Deshacer cambios locales
-                  </Button>
-                )}
-              </div>
-
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -264,13 +245,22 @@ export function ContentBlockWorkspace({
                   Cargar textos base
                 </Button>
 
-                {block.hasDraftChanges && !confirmDiscard && (
+                {block.hasDraftChanges && (
                   <Button
                     type="button"
                     variant="danger"
                     size="sm"
                     disabled={busy}
-                    onClick={() => setConfirmDiscard(true)}
+                    onClick={async () => {
+                      const accepted = await confirm({
+                        tone: "danger",
+                        title: "¿Descartar el borrador?",
+                        message:
+                          "Se borrarán los cambios guardados que aún no están en la web y el editor volverá a la versión publicada (o al contenido base).",
+                        confirmText: "Descartar borrador",
+                      });
+                      if (accepted) await onDiscardDraft();
+                    }}
                   >
                     <FiRotateCcw aria-hidden="true" />
                     Descartar borrador
@@ -278,49 +268,17 @@ export function ContentBlockWorkspace({
                 )}
               </div>
             </div>
-
-            <div aria-live="polite" className="space-y-3 empty:hidden">
-              {notice && !error && (
-                <StatusBanner role="status" variant="success" text={notice} />
-              )}
-              {error && (
-                <StatusBanner role="alert" variant="danger" text={error} />
-              )}
-            </div>
-
-            {confirmDiscard && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#f87171]/40 bg-[#ef4444]/10 p-3">
-                <Paragraph
-                  size="sm"
-                  className="text-ink"
-                  text="¿Descartar el borrador guardado y volver a la versión publicada (o base)?"
-                />
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="sm"
-                    disabled={busy}
-                    onClick={async () => {
-                      await onDiscardDraft();
-                      setConfirmDiscard(false);
-                    }}
-                  >
-                    Sí, descartar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => setConfirmDiscard(false)}
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </div>
-            )}
           </div>
+
+          <StickyActionBar
+            dirty={dirty}
+            busy={busy}
+            statusText={barStatus}
+            canSave={dirty || block.version === 0}
+            onUndo={onResetLocal}
+            onSave={onSaveDraft}
+            onPublish={onPublish}
+          />
         </div>
       )}
 

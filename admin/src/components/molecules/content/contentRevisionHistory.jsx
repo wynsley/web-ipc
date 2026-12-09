@@ -6,6 +6,7 @@ import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Pagination } from "../pagination";
 import { ContentPreview } from "./contentPreview";
+import { useFeedback } from "../../../context/feedbackContext";
 
 export function ContentRevisionHistory({
   blockKey,
@@ -16,7 +17,7 @@ export function ContentRevisionHistory({
   onRestore,
 }) {
   const [expanded, setExpanded] = useState(null);
-  const [confirming, setConfirming] = useState(null);
+  const { confirm } = useFeedback();
 
   if (!revisions) {
     return (
@@ -46,7 +47,6 @@ export function ContentRevisionHistory({
       <ul className="grid grid-cols-1 gap-3">
         {revisions.items.map((rev) => {
           const isOpen = expanded === rev.revisionNumber;
-          const isConfirming = confirming === rev.revisionNumber;
 
           return (
             <li
@@ -101,13 +101,21 @@ export function ContentRevisionHistory({
                     {isOpen ? "Ocultar contenido" : "Ver contenido"}
                   </Button>
 
-                  {!rev.isCurrentPublished && !isConfirming && (
+                  {!rev.isCurrentPublished && (
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
                       disabled={busy}
-                      onClick={() => setConfirming(rev.revisionNumber)}
+                      onClick={async () => {
+                        const accepted = await confirm({
+                          title: `¿Volver a publicar la revisión #${rev.revisionNumber}?`,
+                          message:
+                            "Su contenido pasará a la web como una revisión nueva; el historial no se borra. Se descartará cualquier borrador pendiente de este bloque.",
+                          confirmText: "Restaurar y publicar",
+                        });
+                        if (accepted) await onRestore(rev.revisionNumber);
+                      }}
                     >
                       <FiRotateCcw aria-hidden="true" />
                       Restaurar
@@ -116,38 +124,6 @@ export function ContentRevisionHistory({
                 </div>
               </div>
 
-              {isConfirming && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3">
-                  <Paragraph
-                    size="sm"
-                    className="text-ink"
-                    text={`¿Publicar la revisión #${rev.revisionNumber} como una nueva revisión vigente? Se descartará cualquier borrador pendiente en este bloque.`}
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={async () => {
-                        await onRestore(rev.revisionNumber);
-                        setConfirming(null);
-                      }}
-                    >
-                      Sí, restaurar ahora
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => setConfirming(null)}
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
-              )}
 
               {isOpen && (
                 <div className="mt-4 border-t border-line pt-4">

@@ -10,6 +10,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function GraduatesBlockEditor({
   data,
@@ -74,7 +75,7 @@ export function GraduatesBlockEditor({
 
       <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(item, index)}>
           <RemovedItems changes={itemsChanges} at={index} itemLabel="Egresado" full={data.items.length >= 20} disabled={disabled} />
           <section
             {...itemsChanges.itemProps(index)}

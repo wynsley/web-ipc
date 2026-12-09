@@ -128,30 +128,30 @@ export function useInquiriesManager(admin) {
     if (expandedId) setDetailRevision((value) => value + 1);
   }
 
-  function selectStatusTab(nextStatus) {
-    if (busy || nextStatus === status || !confirmExit()) return;
+  async function selectStatusTab(nextStatus) {
+    if (busy || nextStatus === status || !(await confirmExit())) return;
     resetViewFeedback();
     setStatus(nextStatus);
   }
 
-  function updateFilter(field, value) {
-    if (busy || !confirmExit()) return;
+  async function updateFilter(field, value) {
+    if (busy || !(await confirmExit())) return;
     resetViewFeedback();
     if (field === "career") setCareer(value);
     else if (field === "shift") setShift(value);
     else if (field === "assigned") setAssigned(value);
   }
 
-  function submitSearch(event) {
+  async function submitSearch(event) {
     event.preventDefault();
     const trimmed = searchInput.trim();
-    if (busy || trimmed === query || !confirmExit()) return;
+    if (busy || trimmed === query || !(await confirmExit())) return;
     resetViewFeedback();
     setQuery(trimmed);
   }
 
-  function resetFilters() {
-    if (busy || !confirmExit()) return;
+  async function resetFilters() {
+    if (busy || !(await confirmExit())) return;
     resetViewFeedback();
     setCareer("all");
     setShift("all");
@@ -160,15 +160,15 @@ export function useInquiriesManager(admin) {
     setQuery("");
   }
 
-  function goToPage(nextPage) {
-    if (busy || nextPage < 1 || !confirmExit()) return;
+  async function goToPage(nextPage) {
+    if (busy || nextPage < 1 || !(await confirmExit())) return;
     setExpandedId(null);
     setActionError("");
     setPage(nextPage);
   }
 
-  function toggleDetail(id) {
-    if (busy || !confirmExit()) return;
+  async function toggleDetail(id) {
+    if (busy || !(await confirmExit())) return;
     setActionError("");
     setExpandedId((current) => (current === id ? null : id));
   }
@@ -202,7 +202,7 @@ export function useInquiriesManager(admin) {
   }
 
   async function mutateInquiry(inquiry, task) {
-    if (busy || !confirmExit()) return;
+    if (busy || !(await confirmExit())) return;
     setBusy(true);
     setActionError("");
     setNotice("");

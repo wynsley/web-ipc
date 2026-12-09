@@ -12,6 +12,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 const MAX_SLIDES = 6;
 
@@ -67,7 +68,7 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div ref={slidesListRef} className="grid grid-cols-1 gap-4">
         {data.slides.map((slide, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(slide, index)}>
           <RemovedItems changes={slidesChanges} at={index} itemLabel="Diapositiva" full={data.slides.length >= MAX_SLIDES} disabled={disabled} />
           <section
             {...slidesChanges.itemProps(index)}

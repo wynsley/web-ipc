@@ -6,6 +6,7 @@ import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
 import { RemoveButton } from "./removeButton";
 import { StringListEditor } from "./stringListEditor";
+import { itemKey } from "../../../helpers/itemKeys";
 
 const MAX_CYCLES = 8;
 const MAX_COURSES = 12;
@@ -48,7 +49,7 @@ export function CurriculumCyclesSection({
           const courses = cycle.courses?.length ? cycle.courses : [""];
           return (
             <div
-              key={index}
+              key={itemKey(cycle, index)}
               className="grid grid-cols-1 content-start gap-3 rounded-lg border border-line bg-card p-3.5"
             >
               <div className="flex items-center justify-between gap-2">

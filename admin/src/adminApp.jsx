@@ -72,8 +72,8 @@ export function AdminApp() {
         element={
           <WorkspacePage
             admin={session.admin}
-            onLogout={() => {
-              if (confirmExit()) logoutSession();
+            onLogout={async () => {
+              if (await confirmExit()) logoutSession();
             }}
           />
         }

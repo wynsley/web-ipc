@@ -11,6 +11,7 @@ import {
   toLimaInputValue,
 } from "../../../helpers/eventDates";
 import { changeEventSchedule } from "../../../services/events";
+import { useFeedback } from "../../../context/feedbackContext";
 const labels = {
   reschedule: "Reprogramar evento",
   postpone: "Posponer evento",
@@ -28,6 +29,7 @@ export function EventScheduleForm({
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const confirmExit = useDraftGuard(dirty, busy);
+  const { confirm } = useFeedback();
   useEffect(() => {
     formRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }, []);
@@ -57,12 +59,15 @@ export function EventScheduleForm({
       }
     }
     if (
-      !window.confirm(
-        labels[action] +
-          " «" +
-          event.title +
-          "»? El aviso será público si el evento está publicado.",
-      )
+      !(await confirm({
+        tone: action === "cancel" ? "danger" : "primary",
+        title: `¿${labels[action]} «${event.title}»?`,
+        message: event.published
+          ? "El aviso se mostrará en la web pública junto al evento."
+          : "El evento está en borrador: el aviso se verá cuando lo publiques.",
+        confirmText: labels[action],
+        cancelText: "Volver",
+      }))
     )
       return;
     setBusy(true);
@@ -137,8 +142,8 @@ export function EventScheduleForm({
           <Button
             variant="secondary"
             text="Volver sin cambiar"
-            onClick={() => {
-              if (confirmExit()) onCancel();
+            onClick={async () => {
+              if (await confirmExit()) onCancel();
             }}
           />
         </div>

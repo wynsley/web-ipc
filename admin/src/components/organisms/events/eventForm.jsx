@@ -230,8 +230,8 @@ export function EventForm({ event, inline = false, onSaved, onCancel }) {
             variant="secondary"
             text="Cancelar"
             disabled={busy}
-            onClick={() => {
-              if (confirmExit()) onCancel();
+            onClick={async () => {
+              if (await confirmExit()) onCancel();
             }}
           />
         </div>

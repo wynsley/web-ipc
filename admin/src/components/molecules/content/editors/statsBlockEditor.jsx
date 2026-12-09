@@ -9,6 +9,7 @@ import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 const SLOT_LABELS = [
   "Indicador 1 (superior en Inicio / izquierda en Vida estudiantil)",
@@ -34,7 +35,7 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
         text="El diseño reserva exactamente 3 indicadores institucionales para mantener el equilibrio visual en Inicio y Vida estudiantil."
       />
       {data.items.map((item, index) => (
-        <Fragment key={index}>
+        <Fragment key={itemKey(item, index)}>
         <RemovedItems changes={itemsChanges} at={index} itemLabel="Indicador" full={data.items.length >= 3} disabled={disabled} />
         <section
           {...itemsChanges.itemProps(index)}

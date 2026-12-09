@@ -8,6 +8,7 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { LocalImageInput } from "./localImageInput";
+import { useFeedback } from "../../../context/feedbackContext";
 
 const MAX_LISTED_USAGES = 3;
 
@@ -41,6 +42,7 @@ function UsageList({ usages }) {
 
 export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onError }) {
   const [mode, setMode] = useState("idle");
+  const { confirm } = useFeedback();
   const preview = useImagePreview({ file: null, url: mediaPreviewUrl(item) });
   const status = mediaStatus(item);
   const inUse = item.usageCount > 0;
@@ -99,35 +101,6 @@ export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onEr
           </div>
         )}
 
-        {mode === "confirmDelete" && (
-          <div
-            role="region"
-            aria-label="Confirmar eliminación de la imagen"
-            className="space-y-2 rounded-lg border border-[#f87171]/30 bg-[#ef4444]/10 p-3"
-          >
-            <Paragraph
-              size="sm"
-              variant="ink"
-              text="¿Eliminar esta imagen del servidor? No se puede deshacer."
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={disabled || busy}
-                text={busy ? "Eliminando…" : "Eliminar definitivamente"}
-                onClick={() => onRemove(item)}
-              />
-              <Button
-                variant="link"
-                size="sm"
-                disabled={busy}
-                text="Cancelar"
-                onClick={() => setMode("idle")}
-              />
-            </div>
-          </div>
-        )}
 
         <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
           <Button
@@ -140,12 +113,21 @@ export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onEr
             <FiRefreshCw aria-hidden="true" />
             {mode === "replace" ? "Cancelar reemplazo" : "Reemplazar"}
           </Button>
-          {!inUse && mode !== "confirmDelete" && (
+          {!inUse && (
             <Button
               variant="outline"
               size="sm"
               disabled={disabled || busy}
-              onClick={() => setMode("confirmDelete")}
+              onClick={async () => {
+                const accepted = await confirm({
+                  tone: "danger",
+                  title: "¿Eliminar esta imagen?",
+                  message:
+                    "Se borrará del servidor para siempre. No está en uso en ninguna página, pero no se podrá recuperar.",
+                  confirmText: "Eliminar definitivamente",
+                });
+                if (accepted) onRemove(item);
+              }}
             >
               <FiTrash2 aria-hidden="true" />
               Eliminar

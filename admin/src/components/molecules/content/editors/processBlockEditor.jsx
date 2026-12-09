@@ -9,6 +9,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const shiftsChanges = useListChanges("shifts", data.shifts, onChange);
@@ -61,7 +62,7 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
           />
         </div>
         {data.requirements.map((item, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(item, index)}>
           <RemovedItems changes={requirementsChanges} at={index} itemLabel="Requisito" full={data.requirements.length >= 10} disabled={disabled} compact />
           <div
             {...requirementsChanges.itemProps(index)}
@@ -111,7 +112,7 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
           />
         </div>
         {data.steps.map((step, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(step, index)}>
           <RemovedItems changes={stepsChanges} at={index} itemLabel="Paso" full={data.steps.length >= 6} disabled={disabled} />
           <div
             {...stepsChanges.itemProps(index)}
@@ -200,7 +201,7 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
         <div ref={shiftsListRef} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {data.shifts.map((shift, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(shift, index)}>
             <RemovedItems changes={shiftsChanges} at={index} itemLabel="Turno" full={data.shifts.length >= 4} disabled={disabled} compact />
             <div
               {...shiftsChanges.itemProps(index)}

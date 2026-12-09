@@ -19,12 +19,10 @@ export function AdmissionCampaignsPanel() {
     historyPage,
     historyData,
     editor,
-    confirmAction,
     busy,
     error,
     notice,
     setNotice,
-    setConfirmAction,
     selectTab,
     openCreate,
     openEdit,
@@ -33,8 +31,6 @@ export function AdmissionCampaignsPanel() {
     goToHistoryPage,
     publish,
     unpublish,
-    confirmFinish,
-    confirmDelete,
     refresh,
   } = useAdmissionCampaigns();
 
@@ -153,7 +149,6 @@ export function AdmissionCampaignsPanel() {
               campaign={campaign}
               busy={busy}
               isEditing={editing}
-              confirmAction={confirmAction}
               onEdit={openEdit}
               onCancelEdit={closeEditor}
               onSavedEdit={(wasPublished) => {
@@ -167,9 +162,6 @@ export function AdmissionCampaignsPanel() {
               onPublish={publish}
               onUnpublish={unpublish}
               onRequestConfirm={requestConfirm}
-              onCancelConfirm={() => setConfirmAction(null)}
-              onConfirmFinish={confirmFinish}
-              onConfirmDelete={confirmDelete}
             />
           )}
         </>

@@ -11,6 +11,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const membersChanges = useListChanges("members", data.members, onChange);
@@ -91,7 +92,7 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div ref={membersListRef} className="grid grid-cols-1 gap-4">
         {data.members.map((member, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(member, index)}>
           <RemovedItems changes={membersChanges} at={index} itemLabel="Integrante" full={data.members.length >= 24} disabled={disabled} />
           <section
             {...membersChanges.itemProps(index)}

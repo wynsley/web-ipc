@@ -7,7 +7,6 @@ import { Title } from "../../atoms/titles";
 import { EventForm } from "../../organisms/events/eventForm";
 import { EventHistory } from "../../organisms/events/eventHistory";
 import { EventScheduleForm } from "../../organisms/events/eventScheduleForm";
-import { EventDeleteConfirm } from "./eventDeleteConfirm";
 
 function situationVariant(status) {
   if (status === "cancelled") return "danger";
@@ -21,7 +20,6 @@ export function EventCard({
   isEditing,
   activeAction,
   isShowingHistory,
-  isConfirmingDelete,
   onEdit,
   onCancelEdit,
   onSavedEdit,
@@ -30,9 +28,7 @@ export function EventCard({
   onSavedSchedule,
   onToggleHistory,
   onCloseHistory,
-  onToggleDelete,
-  onCancelDelete,
-  onConfirmDelete,
+  onDelete,
   onTogglePublication,
 }) {
   const situation = eventSituation(event);
@@ -143,12 +139,11 @@ export function EventCard({
                 onClick={() => onEdit(event)}
               />
               <Button
-                variant={isConfirmingDelete ? "danger" : "outline"}
+                variant="outline"
                 size="sm"
-                aria-expanded={isConfirmingDelete}
                 text="Eliminar"
                 disabled={busy}
-                onClick={() => onToggleDelete(event)}
+                onClick={() => onDelete(event)}
               />
             </>
           )}
@@ -162,14 +157,6 @@ export function EventCard({
         </div>
       </div>
 
-      {!event.published && isConfirmingDelete && (
-        <EventDeleteConfirm
-          event={event}
-          busy={busy}
-          onConfirm={() => onConfirmDelete(event)}
-          onCancel={onCancelDelete}
-        />
-      )}
 
       {isEditing && (
         <div className="border-t border-line bg-surface/45 p-5 sm:p-6">

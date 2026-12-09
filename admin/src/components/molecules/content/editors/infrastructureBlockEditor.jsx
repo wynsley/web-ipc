@@ -13,6 +13,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 const MIN_ITEMS = 7;
 const MAX_ITEMS = 14;
@@ -88,7 +89,7 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
 
       <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
-          <Fragment key={index}>
+          <Fragment key={itemKey(item, index)}>
           <RemovedItems changes={itemsChanges} at={index} itemLabel="Espacio" full={data.items.length >= MAX_ITEMS} disabled={disabled} />
           <section
             {...itemsChanges.itemProps(index)}

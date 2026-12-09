@@ -31,7 +31,6 @@ export function EventsPanel() {
     editor,
     operation,
     historyEvent,
-    deletingId,
     busy,
     error,
     notice,
@@ -39,7 +38,6 @@ export function EventsPanel() {
     setEditor,
     setOperation,
     setHistoryEvent,
-    setDeletingId,
     refresh,
     selectTab,
     goToPage,
@@ -49,7 +47,6 @@ export function EventsPanel() {
     openHistory,
     openDeleteConfirm,
     togglePublication,
-    confirmDelete,
   } = useEventsManager();
 
   const creatingNew = Boolean(editor && !editor.id);
@@ -132,7 +129,6 @@ export function EventsPanel() {
                 operation?.event.id === event.id ? operation.action : null
               }
               isShowingHistory={historyEvent?.id === event.id}
-              isConfirmingDelete={deletingId === event.id}
               onEdit={openEditEvent}
               onCancelEdit={() => setEditor(null)}
               onSavedEdit={() => {
@@ -147,9 +143,7 @@ export function EventsPanel() {
               }}
               onToggleHistory={openHistory}
               onCloseHistory={() => setHistoryEvent(null)}
-              onToggleDelete={openDeleteConfirm}
-              onCancelDelete={() => setDeletingId(null)}
-              onConfirmDelete={confirmDelete}
+              onDelete={openDeleteConfirm}
               onTogglePublication={togglePublication}
             />
           ))}

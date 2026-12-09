@@ -18,6 +18,7 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { Field } from "../field";
 import { TextareaField } from "../textareaField";
+import { useFeedback } from "../../../context/feedbackContext";
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -41,7 +42,7 @@ export function DocumentSlotCard({
 }) {
   const inputId = useId();
   const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { confirm } = useFeedback();
   const [dragging, setDragging] = useState(false);
   const [title, setTitle] = useState(doc.title);
   const [description, setDescription] = useState(doc.description);
@@ -175,38 +176,6 @@ export function DocumentSlotCard({
           </form>
         )}
 
-        {confirmDelete && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#f87171]/40 bg-[#ef4444]/10 p-3">
-            <Paragraph
-              size="sm"
-              className="text-ink"
-              text="¿Eliminar este borrador PDF del servidor?"
-            />
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                disabled={busy}
-                onClick={async () => {
-                  await onDelete(doc);
-                  setConfirmDelete(false);
-                }}
-              >
-                Sí, eliminar
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => setConfirmDelete(false)}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
@@ -268,7 +237,16 @@ export function DocumentSlotCard({
                 variant="secondary"
                 size="sm"
                 disabled={busy}
-                onClick={() => onUnpublish(doc)}
+                onClick={async () => {
+                  const accepted = await confirm({
+                    tone: "danger",
+                    title: `¿Retirar «${doc.title}» de la web?`,
+                    message:
+                      "El enlace público dejará de funcionar hasta que vuelvas a publicarlo. El archivo se conserva como borrador.",
+                    confirmText: "Retirar de la web",
+                  });
+                  if (accepted) onUnpublish(doc);
+                }}
               >
                 <FiEyeOff aria-hidden="true" />
                 Retirar
@@ -284,18 +262,25 @@ export function DocumentSlotCard({
                 >
                   Publicar
                 </Button>
-                {!confirmDelete && (
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="sm"
-                    aria-label={`Eliminar borrador de ${doc.title}`}
-                    disabled={busy}
-                    onClick={() => setConfirmDelete(true)}
-                  >
-                    <FiTrash2 aria-hidden="true" />
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  aria-label={`Eliminar borrador de ${doc.title}`}
+                  disabled={busy}
+                  onClick={async () => {
+                    const accepted = await confirm({
+                      tone: "danger",
+                      title: `¿Eliminar el borrador de «${doc.title}»?`,
+                      message:
+                        "El PDF en borrador se borrará del servidor. No afecta a la web porque aún no está publicado.",
+                      confirmText: "Eliminar borrador",
+                    });
+                    if (accepted) await onDelete(doc);
+                  }}
+                >
+                  <FiTrash2 aria-hidden="true" />
+                </Button>
               </>
             )}
           </>

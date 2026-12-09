@@ -5,6 +5,7 @@ import { TextareaField } from "../textareaField";
 import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
 import { RemoveButton } from "./removeButton";
+import { itemKey } from "../../../helpers/itemKeys";
 
 // Lista de pares título + descripción (destacados, áreas, beneficios).
 export function PairListSection({
@@ -42,7 +43,7 @@ export function PairListSection({
       <div ref={listRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.map((item, index) => (
           <div
-            key={index}
+            key={itemKey(item, index)}
             className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
           >
             <div className="flex items-center justify-between gap-2">

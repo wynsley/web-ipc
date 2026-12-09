@@ -13,6 +13,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function WellbeingBlockEditor({
   data,
@@ -89,7 +90,7 @@ export function WellbeingBlockEditor({
 
         <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.items.map((item, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(item, index)}>
             <RemovedItems changes={itemsChanges} at={index} itemLabel="Pilar" full={data.items.length >= 9} disabled={disabled} />
             <div
               {...itemsChanges.itemProps(index)}

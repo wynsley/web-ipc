@@ -13,6 +13,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const milestonesChanges = useListChanges("milestones", data.milestones, onChange);
@@ -73,7 +74,7 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={milestonesListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.milestones.map((item, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(item, index)}>
             <RemovedItems changes={milestonesChanges} at={index} itemLabel="Hito" full={data.milestones.length >= 6} disabled={disabled} />
             <div
               {...milestonesChanges.itemProps(index)}

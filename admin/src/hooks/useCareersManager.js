@@ -1,3 +1,4 @@
+import { ensureItemKeys } from "../helpers/itemKeys";
 import { useCallback, useEffect, useState } from "react";
 import { useDraftGuard } from "../context/unsavedChangesContext";
 import { cleanCareerDraft } from "../helpers/careerDraft";
@@ -69,7 +70,7 @@ export function useCareersManager() {
 
   const openCareer = useCallback(
     async (slug) => {
-      if (dirty && !confirmExit()) return;
+      if (dirty && !(await confirmExit())) return;
       setBusy(true);
       setError("");
       setNotice("");
@@ -87,8 +88,8 @@ export function useCareersManager() {
     [dirty, confirmExit],
   );
 
-  const closeCareer = useCallback(() => {
-    if (dirty && !confirmExit()) return;
+  const closeCareer = useCallback(async () => {
+    if (dirty && !(await confirmExit())) return;
     setActiveCareer(null);
     setDraft(null);
     setFieldErrors({});
@@ -99,7 +100,7 @@ export function useCareersManager() {
   const updateDraft = useCallback((updater) => {
     setFieldErrors({});
     setDraft((current) =>
-      typeof updater === "function" ? updater(current) : updater,
+      ensureItemKeys(typeof updater === "function" ? updater(current) : updater),
     );
   }, []);
 

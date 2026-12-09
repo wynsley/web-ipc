@@ -10,6 +10,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const sectionsChanges = useListChanges("sections", data.sections, onChange);
@@ -94,7 +95,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={sectionsListRef} className="grid grid-cols-1 gap-3">
           {data.sections.map((section, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(section, index)}>
             <RemovedItems changes={sectionsChanges} at={index} itemLabel="Sección" full={data.sections.length >= 12} disabled={disabled} />
             <div
               {...sectionsChanges.itemProps(index)}

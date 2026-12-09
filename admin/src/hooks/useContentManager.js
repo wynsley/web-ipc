@@ -1,3 +1,4 @@
+import { ensureItemKeys } from "../helpers/itemKeys";
 import { useCallback, useEffect, useState } from "react";
 import { useDraftGuard } from "../context/unsavedChangesContext";
 import {
@@ -85,7 +86,7 @@ export function useContentManager() {
 
   const openBlock = useCallback(
     async (key) => {
-      if (dirty && !confirmExit()) return;
+      if (dirty && !(await confirmExit())) return;
       setBusy(true);
       setError("");
       setFieldErrors({});
@@ -108,8 +109,8 @@ export function useContentManager() {
     [dirty, confirmExit],
   );
 
-  const closeBlock = useCallback(() => {
-    if (dirty && !confirmExit()) return;
+  const closeBlock = useCallback(async () => {
+    if (dirty && !(await confirmExit())) return;
     setSelectedKey(null);
     setActiveBlock(null);
     setDraft(null);
@@ -139,7 +140,7 @@ export function useContentManager() {
     setFieldErrors({});
     setNotice("");
     setDraft((current) =>
-      typeof updater === "function" ? updater(current) : updater,
+      ensureItemKeys(typeof updater === "function" ? updater(current) : updater),
     );
   }, []);
 

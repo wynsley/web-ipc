@@ -9,6 +9,7 @@ import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const itemsChanges = useListChanges("items", data.items, onChange);
@@ -90,7 +91,7 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={itemsListRef} className="grid grid-cols-1 gap-3">
           {data.items.map((item, index) => (
-            <Fragment key={index}>
+            <Fragment key={itemKey(item, index)}>
             <RemovedItems changes={itemsChanges} at={index} itemLabel="Concepto" full={data.items.length >= 6} disabled={disabled} />
             <div
               {...itemsChanges.itemProps(index)}

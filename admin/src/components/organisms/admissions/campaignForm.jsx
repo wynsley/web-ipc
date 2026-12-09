@@ -44,8 +44,8 @@ export function CampaignForm({
     setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: "" } : prev));
   }
 
-  function handleCancel() {
-    if (busy || !confirmExit()) return;
+  async function handleCancel() {
+    if (busy || !(await confirmExit())) return;
     onCancel();
   }
 
