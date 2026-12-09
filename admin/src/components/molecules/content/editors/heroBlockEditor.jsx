@@ -7,10 +7,13 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 const MAX_SLIDES = 6;
 
 export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [slidesListRef, revealSlides] = useListReveal();
   const setSlides = (update) =>
     onChange((current) => ({ ...current, slides: update(current.slides) }));
 
@@ -47,21 +50,18 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
             text="Usa fotos horizontales con espacio libre a la izquierda: ahí va el texto sobre un degradado oscuro. Se recortan al ancho de la pantalla."
           />
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.slides.length >= MAX_SLIDES}
-          onClick={() =>
-            setSlides((slides) => [...slides, { imageUrl: "", preset: "", alt: "" }])
-          }
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir foto
-        </Button>
+        <AddItemButton
+          label="Añadir foto"
+          count={data.slides.length}
+          max={MAX_SLIDES}
+          disabled={disabled}
+          reveal={revealSlides}
+          onAdd={() =>
+            setSlides((slides) => [...slides, { imageUrl: "", preset: "", alt: "" }])}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div ref={slidesListRef} className="grid grid-cols-1 gap-4">
         {data.slides.map((slide, index) => (
           <section
             key={index}

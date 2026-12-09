@@ -5,8 +5,11 @@ import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [sectionsListRef, revealSections] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
     onChange((current) => ({ ...current, [name]: value }));
@@ -75,19 +78,17 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Secciones de la política (1 a 12)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.sections.length >= 12}
-            onClick={addSection}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir sección
-          </Button>
+          <AddItemButton
+            label="Añadir sección"
+            count={data.sections.length}
+            max={12}
+            disabled={disabled}
+            reveal={revealSections}
+            onAdd={addSection}
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div ref={sectionsListRef} className="grid grid-cols-1 gap-3">
           {data.sections.map((section, index) => (
             <div
               key={index}

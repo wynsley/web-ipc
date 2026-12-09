@@ -25,6 +25,7 @@ export function InlineImagePicker({
   // Foto que se muestra si no se elige ninguna (p. ej. la foto base del sitio).
   fallbackSrc = "",
   fallbackLabel = "",
+  emptyLabel = "Sin fotografía (se mostrará respaldo institucional)",
   // md: retrato cuadrado; lg: foto horizontal grande (portada y galerías).
   size = "md",
   onChange,
@@ -110,7 +111,7 @@ export function InlineImagePicker({
                   ? value
                   : fallbackSrc
                     ? fallbackLabel || "Foto base del sitio"
-                    : "Sin fotografía (se mostrará respaldo institucional)"}
+                    : emptyLabel}
           </Paragraph>
         </div>
 

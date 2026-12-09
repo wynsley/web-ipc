@@ -4,8 +4,13 @@ import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [requirementsListRef, revealRequirements] = useListReveal();
+  const [stepsListRef, revealSteps] = useListReveal();
+  const [shiftsListRef, revealShifts] = useListReveal();
   const updateList = (key, index, value) => {
     onChange((current) => ({
       ...current,
@@ -37,19 +42,17 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
+      <section ref={requirementsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Requisitos para postular (1 a 10)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.requirements.length >= 10}
-            onClick={() => addListItem("requirements", 10, "")}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir requisito
-          </Button>
+          <AddItemButton
+            label="Añadir requisito"
+            count={data.requirements.length}
+            max={10}
+            disabled={disabled}
+            reveal={revealRequirements}
+            onAdd={() => addListItem("requirements", 10, "")}
+          />
         </div>
         {data.requirements.map((item, index) => (
           <div
@@ -82,21 +85,18 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
         ))}
       </section>
 
-      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
+      <section ref={stepsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Pasos del proceso (1 a 6)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.steps.length >= 6}
-            onClick={() =>
-              addListItem("steps", 6, { title: "", description: "" })
-            }
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir paso
-          </Button>
+          <AddItemButton
+            label="Añadir paso"
+            count={data.steps.length}
+            max={6}
+            disabled={disabled}
+            reveal={revealSteps}
+            onAdd={() =>
+              addListItem("steps", 6, { title: "", description: "" })}
+          />
         </div>
         {data.steps.map((step, index) => (
           <div
@@ -172,18 +172,16 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h5" text="Turnos disponibles (1 a 4)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.shifts.length >= 4}
-            onClick={() => addListItem("shifts", 4, "")}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir turno
-          </Button>
+          <AddItemButton
+            label="Añadir turno"
+            count={data.shifts.length}
+            max={4}
+            disabled={disabled}
+            reveal={revealShifts}
+            onAdd={() => addListItem("shifts", 4, "")}
+          />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div ref={shiftsListRef} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {data.shifts.map((shift, index) => (
             <div key={index} className="grid items-end gap-2 grid-cols-[1fr_auto]">
               <Field

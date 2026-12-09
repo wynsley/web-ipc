@@ -8,8 +8,11 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [milestonesListRef, revealMilestones] = useListReveal();
   const updateMilestone = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -54,19 +57,17 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Hitos de la línea de tiempo (1 a 6)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.milestones.length >= 6}
-            onClick={addMilestone}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir hito
-          </Button>
+          <AddItemButton
+            label="Añadir hito"
+            count={data.milestones.length}
+            max={6}
+            disabled={disabled}
+            reveal={revealMilestones}
+            onAdd={addMilestone}
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div ref={milestonesListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.milestones.map((item, index) => (
             <div
               key={index}

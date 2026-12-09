@@ -8,6 +8,8 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function AgreementsBlockEditor({
   data,
@@ -15,6 +17,7 @@ export function AgreementsBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -47,19 +50,17 @@ export function AgreementsBlockEditor({
     <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Convenios e instituciones aliadas (1 a 12)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 12}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir convenio
-        </Button>
+        <AddItemButton
+          label="Añadir convenio"
+          count={data.items.length}
+          max={12}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {data.items.map((item, index) => (
           <section
             key={index}

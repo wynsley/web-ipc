@@ -8,11 +8,14 @@ import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 const MIN_ITEMS = 3;
 const MAX_ITEMS = 12;
 
 export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const setItems = (update) =>
     onChange((current) => ({ ...current, items: update(current.items) }));
 
@@ -37,24 +40,21 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
             text="Cada tarjeta del carrusel lleva una foto, un título y una descripción breve. En escritorio se ven 3 a la vez."
           />
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= MAX_ITEMS}
-          onClick={() =>
+        <AddItemButton
+          label="Añadir actividad"
+          count={data.items.length}
+          max={MAX_ITEMS}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={() =>
             setItems((items) => [
               ...items,
               { title: "", description: "", imageUrl: "", preset: "", alt: "" },
-            ])
-          }
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir actividad
-        </Button>
+            ])}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
           <section
             key={index}
@@ -80,6 +80,7 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <Field
                 label="Título"
+                data-first-field
                 value={item.title}
                 maxLength={80}
                 disabled={disabled}

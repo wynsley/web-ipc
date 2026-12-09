@@ -24,6 +24,7 @@ export function PhotoSlotField({
         fallbackSrc={presetSrc}
         fallbackLabel="Foto actual del sitio (incluida en el código)"
         size="lg"
+        emptyLabel="Falta elegir una foto: es obligatoria para publicar"
         errorMessage={fieldErrorFor(fieldErrors, `${errorPath}.imageUrl`)}
         onChange={(imageUrl) => onChange({ imageUrl })}
       />

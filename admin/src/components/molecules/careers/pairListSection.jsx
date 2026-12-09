@@ -2,6 +2,7 @@ import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { Title } from "../../atoms/titles";
 import { Field } from "../field";
 import { TextareaField } from "../textareaField";
+import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
 import { RemoveButton } from "./removeButton";
 
@@ -17,6 +18,7 @@ export function PairListSection({
   disabled,
   onChange,
 }) {
+  const [listRef, reveal] = useListReveal();
   const update = (index, key, value) =>
     onChange(
       items.map((item, i) => (i === index ? { ...item, [key]: value } : item)),
@@ -32,9 +34,12 @@ export function PairListSection({
       title={title}
       addLabel={addLabel}
       onAdd={add}
-      addDisabled={disabled || items.length >= maxItems}
+      addDisabled={disabled}
+      count={items.length}
+      maxItems={maxItems}
+      reveal={reveal}
     >
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div ref={listRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.map((item, index) => (
           <div
             key={index}

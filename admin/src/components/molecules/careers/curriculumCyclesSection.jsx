@@ -2,6 +2,7 @@ import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { Field } from "../field";
+import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
 import { RemoveButton } from "./removeButton";
 import { StringListEditor } from "./stringListEditor";
@@ -16,6 +17,7 @@ export function CurriculumCyclesSection({
   disabled,
   onChange,
 }) {
+  const [listRef, reveal] = useListReveal();
   const updateCycle = (index, patch) =>
     onChange(
       cycles.map((cycle, i) => (i === index ? { ...cycle, ...patch } : cycle)),
@@ -30,7 +32,10 @@ export function CurriculumCyclesSection({
       title="Ciclos académicos y cursos (opcional, 0 a 8)"
       addLabel="Añadir ciclo"
       onAdd={add}
-      addDisabled={disabled || cycles.length >= MAX_CYCLES}
+      addDisabled={disabled}
+      count={cycles.length}
+      maxItems={MAX_CYCLES}
+      reveal={reveal}
     >
       {cycles.length > 0 && (
         <Paragraph
@@ -38,7 +43,7 @@ export function CurriculumCyclesSection({
           text="En un curso, pulsa Enter para añadir el siguiente; Retroceso en un curso vacío lo quita."
         />
       )}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div ref={listRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {cycles.map((cycle, index) => {
           const courses = cycle.courses?.length ? cycle.courses : [""];
           return (

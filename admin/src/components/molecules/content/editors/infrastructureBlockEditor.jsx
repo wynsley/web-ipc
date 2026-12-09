@@ -8,12 +8,15 @@ import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
 import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 const MIN_ITEMS = 7;
 const MAX_ITEMS = 14;
 const MOSAIC_CELLS = 7;
 
 export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const setItems = (update) =>
     onChange((current) => ({ ...current, items: update(current.items) }));
   const setText = (key) => (event) =>
@@ -58,12 +61,13 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
             text={`Los ${MOSAIC_CELLS} primeros forman el mosaico (el 1.º es la foto grande); el visor muestra todos. Las categorías se listan debajo sin repetirse.`}
           />
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= MAX_ITEMS}
-          onClick={() =>
+        <AddItemButton
+          label="Añadir espacio"
+          count={data.items.length}
+          max={MAX_ITEMS}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={() =>
             setItems((items) => [
               ...items,
               {
@@ -74,15 +78,11 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
                 preset: "",
                 alt: "",
               },
-            ])
-          }
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir espacio
-        </Button>
+            ])}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
           <section
             key={index}
@@ -111,6 +111,7 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <Field
                 label="Nombre del espacio"
+                data-first-field
                 value={item.title}
                 maxLength={80}
                 disabled={disabled}

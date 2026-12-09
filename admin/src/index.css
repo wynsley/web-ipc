@@ -43,3 +43,25 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+/* Elemento recién añadido en un editor de listas (useListReveal). */
+@keyframes item-added {
+  from {
+    border-color: var(--color-blue-light);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue-light) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+[data-just-added] {
+  animation: item-added 1.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-just-added] {
+    animation: none;
+    border-color: var(--color-blue-light);
+  }
+}

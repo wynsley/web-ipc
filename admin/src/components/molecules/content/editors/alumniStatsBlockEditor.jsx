@@ -7,6 +7,8 @@ import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function AlumniStatsBlockEditor({
   data,
@@ -14,6 +16,7 @@ export function AlumniStatsBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -43,19 +46,17 @@ export function AlumniStatsBlockEditor({
     <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Indicadores de egresados (1 a 6)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 6}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir indicador
-        </Button>
+        <AddItemButton
+          label="Añadir indicador"
+          count={data.items.length}
+          max={6}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {data.items.map((item, index) => (
           <section
             key={index}

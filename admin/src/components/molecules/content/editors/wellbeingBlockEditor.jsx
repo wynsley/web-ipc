@@ -8,6 +8,8 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function WellbeingBlockEditor({
   data,
@@ -15,6 +17,7 @@ export function WellbeingBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -70,19 +73,17 @@ export function WellbeingBlockEditor({
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Pilares de bienestar (1 a 9)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.items.length >= 9}
-            onClick={addItem}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir pilar
-          </Button>
+          <AddItemButton
+            label="Añadir pilar"
+            count={data.items.length}
+            max={9}
+            disabled={disabled}
+            reveal={revealItems}
+            onAdd={addItem}
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.items.map((item, index) => (
             <div
               key={index}

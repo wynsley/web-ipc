@@ -4,8 +4,11 @@ import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
     onChange((current) => ({ ...current, [name]: value }));
@@ -71,19 +74,17 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
               text="Ingresa montos enteros en soles sin decimales."
             />
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.items.length >= 6}
-            onClick={addItem}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir concepto
-          </Button>
+          <AddItemButton
+            label="Añadir concepto"
+            count={data.items.length}
+            max={6}
+            disabled={disabled}
+            reveal={revealItems}
+            onAdd={addItem}
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div ref={itemsListRef} className="grid grid-cols-1 gap-3">
           {data.items.map((item, index) => (
             <div
               key={index}

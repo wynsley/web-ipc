@@ -6,8 +6,11 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const [membersListRef, revealMembers] = useListReveal();
   const updateMember = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -72,19 +75,17 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
             text="Puedes subir cada foto desde el equipo (arrastrando o con Ctrl+V), reutilizarla desde Biblioteca o pegar un enlace HTTPS."
           />
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.members.length >= 24}
-          onClick={addMember}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir integrante
-        </Button>
+        <AddItemButton
+          label="Añadir integrante"
+          count={data.members.length}
+          max={24}
+          disabled={disabled}
+          reveal={revealMembers}
+          onAdd={addMember}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div ref={membersListRef} className="grid grid-cols-1 gap-4">
         {data.members.map((member, index) => (
           <section
             key={index}

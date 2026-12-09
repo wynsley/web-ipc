@@ -5,6 +5,8 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
 
 export function GraduatesBlockEditor({
   data,
@@ -12,6 +14,7 @@ export function GraduatesBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -55,19 +58,17 @@ export function GraduatesBlockEditor({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Perfiles destacados (1 a 20)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 20}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir egresado
-        </Button>
+        <AddItemButton
+          label="Añadir egresado"
+          count={data.items.length}
+          max={20}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
           <section
             key={index}
