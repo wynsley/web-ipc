@@ -198,7 +198,8 @@ export function countChanges(summary) {
 // el contenido base.
 export function liveContentData(block) {
   if (!block) return null;
-  return block.isPublished && block.publishedData
+  const published = block.isPublished ?? block.published;
+  return published && block.publishedData
     ? block.publishedData
     : block.defaultData ?? null;
 }
@@ -211,4 +212,48 @@ export function describeItem(item) {
     (value) => typeof value === "string" && value.trim(),
   );
   return text ? text.trim() : "(sin título)";
+}
+
+const MAX_NAMES = 4;
+
+function nameList(items) {
+  const names = items.map((item) => `«${describeItem(item)}»`);
+  if (names.length <= MAX_NAMES) return names.join(", ");
+  return `${names.slice(0, MAX_NAMES).join(", ")} y ${names.length - MAX_NAMES} más`;
+}
+
+// Lista legible de lo que cambiará en la web: una línea por tipo de cambio
+// con los nombres de los elementos afectados.
+export function describeChanges(base, draft) {
+  const groups = { added: [], modified: [], removed: [], moved: [] };
+  let fields = 0;
+  if (base && draft && typeof draft === "object") {
+    for (const key of Object.keys(draft)) {
+      const value = draft[key];
+      if (Array.isArray(value) && Array.isArray(base[key])) {
+        const { statuses, removed } = diffList(base[key], value);
+        statuses.forEach(({ status }, index) => {
+          if (status === "new") groups.added.push(value[index]);
+          if (status === "modified") groups.modified.push(value[index]);
+          if (status === "moved") groups.moved.push(value[index]);
+        });
+        groups.removed.push(...removed.map((entry) => entry.item));
+      } else if (!same(value, base[key])) {
+        fields += 1;
+      }
+    }
+  }
+  const lines = [];
+  if (groups.added.length) lines.push(`Nuevo: ${nameList(groups.added)}`);
+  if (groups.modified.length) lines.push(`Modificado: ${nameList(groups.modified)}`);
+  if (groups.removed.length) lines.push(`Se eliminará: ${nameList(groups.removed)}`);
+  if (groups.moved.length) lines.push(`Cambia de posición: ${nameList(groups.moved)}`);
+  if (fields) {
+    lines.push(
+      fields === 1
+        ? "1 texto general modificado (títulos, introducciones o datos sueltos)"
+        : `${fields} textos generales modificados (títulos, introducciones o datos sueltos)`,
+    );
+  }
+  return lines;
 }

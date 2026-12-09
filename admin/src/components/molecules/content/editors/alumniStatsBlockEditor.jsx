@@ -1,10 +1,8 @@
 import { Fragment } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   ALUMNI_STAT_ICON_OPTIONS,
   fieldErrorFor,
 } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
@@ -13,6 +11,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function AlumniStatsBlockEditor({
   data,
@@ -72,16 +71,11 @@ export function AlumniStatsBlockEditor({
             <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Indicador ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar indicador ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar indicador ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
             <Field
               label="Cifra destacada (ej. 96% o 150+)"

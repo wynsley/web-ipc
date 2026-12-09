@@ -117,6 +117,13 @@
 - **Sitio público conectado (`frontend/`)**: `SiteContentProvider` carga `/api/v1/content`, `/api/v1/documents` y `/api/v1/careers` en paralelo (proxy añadido en `frontend/vite.config.js`), conectando las 4 páginas de carreras (`AdministrationPage`, `AccountingPage` + organismos, `ComputerSciencePage`, `LanguageTranslationPage`) y `TitulationSection` (`/alumni`) con respaldo limpio. Al publicar un PDF oficial desaparece automáticamente la marca «Documento de referencia».
 - **Bruno, contrato y pruebas**: `backend/bruno/51-documents-public.bru`–`56-career-publish.bru` (no ejecutadas manualmente en Bruno), contrato completo en [documentsAndCareers.md](backend/documentsAndCareers.md) y suites `backend/tests/documentsAndCareers.test.js` y `frontend/tests/siteContent.test.js`. Verificado: `pnpm format:check:backend`, `pnpm lint` (0 errores en `backend`, `frontend` y `admin`), `pnpm test:admin` (18/18), `pnpm test:frontend` (16/16), `pnpm build` (`frontend` y `admin`) y `pnpm test:backend` (75/75 con PostgreSQL real, `17` migraciones al día) en verde. Verificación visual en navegador pendiente con el servidor local.
 
+## Publicar con resumen, papelera única e historial con cambios (UX-A02, A03, M03) — 9 de diciembre de 2026
+
+- «Publicar en la web» (Contenido y Carreras) abre siempre un resumen con los elementos nuevos, modificados, eliminados o movidos (`describeChanges` en `helpers/contentChanges.js`) y la nota para el historial; en Contenido ofrece «Ver vista previa», que ahora también tiene «Publicar en la web». `confirm` acepta `details`, `note` y `secondaryText` (respuesta `"secondary"`).
+- Todos los editores usan la misma papelera discreta (`molecules/removeButton.jsx`, movida desde `careers/`); en Contenido, lo borrado queda como «Se eliminará» con «Restaurar».
+- Historial de Contenido: «Ver cambios» muestra qué cambió respecto a la revisión anterior y «Restaurar» enumera cómo cambiará la web antes de confirmar.
+- Pendiente: deshacer al quitar elementos en Carreras (no tiene comparación con la web por elemento).
+
 ## Base común de UX del panel (UX-B06, UX-M01, UX-A05) — 9 de diciembre de 2026
 
 - **Id estable por elemento** (`helpers/itemKeys.js`): `cloneContentData` y `updateDraft` (Contenido y Carreras) dan a cada objeto de las listas un id bajo un `Symbol`. `JSON.stringify` lo ignora (no viaja a la API ni cambia `areContentValuesEqual`) y el spread lo conserva; los editores usan `itemKey(item, index)` como clave de React.

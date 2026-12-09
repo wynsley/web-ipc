@@ -1,7 +1,5 @@
 import { Fragment } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
@@ -10,6 +8,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const shiftsChanges = useListChanges("shifts", data.shifts, onChange);
@@ -82,16 +81,11 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 `requirements.${index}`,
               )}
             />
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              aria-label={`Quitar requisito ${index + 1}`}
-              disabled={disabled || data.requirements.length <= 1}
-              onClick={() => removeListItem("requirements", index)}
-            >
-              <FiTrash2 aria-hidden="true" />
-            </Button>
+            <RemoveButton
+                  label={`Quitar requisito ${index + 1}`}
+                  disabled={disabled || data.requirements.length <= 1}
+                  onClick={() => removeListItem("requirements", index)}
+                />
           </div>
           </Fragment>
         ))}
@@ -121,16 +115,11 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
             <ItemChangeBadge changes={stepsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Paso ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar paso ${index + 1}`}
-                disabled={disabled || data.steps.length <= 1}
-                onClick={() => removeListItem("steps", index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar paso ${index + 1}`}
+                  disabled={disabled || data.steps.length <= 1}
+                  onClick={() => removeListItem("steps", index)}
+                />
             </div>
             <Field
               label="Título del paso"
@@ -218,16 +207,11 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 disabled={disabled}
                 errorMessage={fieldErrorFor(fieldErrors, `shifts.${index}`)}
               />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar turno ${index + 1}`}
-                disabled={disabled || data.shifts.length <= 1}
-                onClick={() => removeListItem("shifts", index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar turno ${index + 1}`}
+                  disabled={disabled || data.shifts.length <= 1}
+                  onClick={() => removeListItem("shifts", index)}
+                />
             </div>
             </Fragment>
           ))}

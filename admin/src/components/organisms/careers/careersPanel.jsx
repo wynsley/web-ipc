@@ -15,6 +15,7 @@ import { CareerEditor } from "../../molecules/careers/careerEditor";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { StickyActionBar } from "../../molecules/stickyActionBar";
 import { useFeedback } from "../../../context/feedbackContext";
+import { describeChanges, liveContentData } from "../../../helpers/contentChanges";
 
 function careerBadge(career) {
   if (career.published && career.hasDraftChanges) {
@@ -145,7 +146,22 @@ export function CareersPanel() {
             canSave={manager.dirty || manager.activeCareer.version === 0}
             onUndo={manager.resetLocal}
             onSave={manager.saveDraft}
-            onPublish={manager.publish}
+            onPublish={async () => {
+              const details = describeChanges(
+                liveContentData(manager.activeCareer),
+                manager.draft,
+              );
+              const accepted = await confirm({
+                title: `¿Publicar «${manager.draft.title || manager.activeCareer.slug}» en la web?`,
+                message: details.length
+                  ? "Esto es lo que cambiará en la página de la carrera:"
+                  : "El editor coincide con lo que ya muestra la web: publicar no cambiará nada visible.",
+                details,
+                confirmText: "Publicar ahora",
+                cancelText: "Seguir editando",
+              });
+              if (accepted === true) manager.publish();
+            }}
           />
         </div>
       </div>

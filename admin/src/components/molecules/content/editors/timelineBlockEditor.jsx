@@ -1,10 +1,8 @@
 import { Fragment } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   fieldErrorFor,
   TIMELINE_ICON_OPTIONS,
 } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
@@ -14,6 +12,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const milestonesChanges = useListChanges("milestones", data.milestones, onChange);
@@ -86,16 +85,11 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
                   level="h5"
                   text={`Hito ${String(index + 1).padStart(2, "0")}`}
                 />
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  aria-label={`Quitar hito ${index + 1}`}
+                <RemoveButton
+                  label={`Quitar hito ${index + 1}`}
                   disabled={disabled || data.milestones.length <= 1}
                   onClick={() => removeMilestone(index)}
-                >
-                  <FiTrash2 aria-hidden="true" />
-                </Button>
+                />
               </div>
               <Field
                 label="Título"

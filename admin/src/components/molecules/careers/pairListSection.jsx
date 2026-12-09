@@ -4,7 +4,7 @@ import { Field } from "../field";
 import { TextareaField } from "../textareaField";
 import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
-import { RemoveButton } from "./removeButton";
+import { RemoveButton } from "../removeButton";
 import { itemKey } from "../../../helpers/itemKeys";
 
 // Lista de pares título + descripción (destacados, áreas, beneficios).

@@ -7,11 +7,13 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Pagination } from "../pagination";
 import { ContentPreview } from "./contentPreview";
 import { useFeedback } from "../../../context/feedbackContext";
+import { describeChanges } from "../../../helpers/contentChanges";
 
 export function ContentRevisionHistory({
   blockKey,
   revisions,
   page,
+  live,
   busy,
   onPageChange,
   onRestore,
@@ -45,8 +47,10 @@ export function ContentRevisionHistory({
       />
 
       <ul className="grid grid-cols-1 gap-3">
-        {revisions.items.map((rev) => {
+        {revisions.items.map((rev, index) => {
           const isOpen = expanded === rev.revisionNumber;
+          const previous = revisions.items[index + 1];
+          const changes = previous ? describeChanges(previous.data, rev.data) : null;
 
           return (
             <li
@@ -98,7 +102,7 @@ export function ContentRevisionHistory({
                     ) : (
                       <FiChevronDown aria-hidden="true" />
                     )}
-                    {isOpen ? "Ocultar contenido" : "Ver contenido"}
+                    {isOpen ? "Ocultar cambios" : "Ver cambios"}
                   </Button>
 
                   {!rev.isCurrentPublished && (
@@ -111,7 +115,9 @@ export function ContentRevisionHistory({
                         const accepted = await confirm({
                           title: `¿Volver a publicar la revisión #${rev.revisionNumber}?`,
                           message:
-                            "Su contenido pasará a la web como una revisión nueva; el historial no se borra. Se descartará cualquier borrador pendiente de este bloque.",
+                            "Su contenido pasará a la web como una revisión nueva; el historial no se borra. Así cambiará la web:",
+                          details: describeChanges(live, rev.data),
+                          note: "Se descartará cualquier borrador pendiente de este bloque.",
                           confirmText: "Restaurar y publicar",
                         });
                         if (accepted) await onRestore(rev.revisionNumber);
@@ -126,7 +132,29 @@ export function ContentRevisionHistory({
 
 
               {isOpen && (
-                <div className="mt-4 border-t border-line pt-4">
+                <div className="mt-4 space-y-4 border-t border-line pt-4">
+                  <div className="rounded-lg border border-line bg-surface/60 px-4 py-3 font-poppins text-sm">
+                    <p className="font-semibold text-ink">
+                      {previous
+                        ? `Qué cambió respecto a la revisión #${previous.revisionNumber}`
+                        : "Qué cambió en esta publicación"}
+                    </p>
+                    {!previous ? (
+                      <p className="mt-1 text-muted">
+                        No hay una revisión anterior en esta página para comparar.
+                      </p>
+                    ) : changes.length ? (
+                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink/85">
+                        {changes.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-muted">
+                        Mismo contenido que la revisión anterior.
+                      </p>
+                    )}
+                  </div>
                   <ContentPreview blockKey={blockKey} data={rev.data} />
                 </div>
               )}

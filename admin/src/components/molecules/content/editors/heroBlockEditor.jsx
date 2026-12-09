@@ -1,8 +1,6 @@
 import { Fragment } from "react";
-import { FiPlus } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
-import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";

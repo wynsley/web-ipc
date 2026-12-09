@@ -1,7 +1,5 @@
 import { Fragment } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
@@ -12,6 +10,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const membersChanges = useListChanges("members", data.members, onChange);
@@ -104,16 +103,11 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 level="h5"
                 text={member.name || `Integrante ${index + 1}`}
               />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar integrante ${index + 1}`}
-                disabled={disabled || data.members.length <= 1}
-                onClick={() => removeMember(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar integrante ${index + 1}`}
+                  disabled={disabled || data.members.length <= 1}
+                  onClick={() => removeMember(index)}
+                />
             </div>
 
             <InlineImagePicker

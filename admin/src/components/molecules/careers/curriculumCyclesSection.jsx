@@ -4,7 +4,7 @@ import { Title } from "../../atoms/titles";
 import { Field } from "../field";
 import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
-import { RemoveButton } from "./removeButton";
+import { RemoveButton } from "../removeButton";
 import { StringListEditor } from "./stringListEditor";
 import { itemKey } from "../../../helpers/itemKeys";
 

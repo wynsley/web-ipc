@@ -1,5 +1,5 @@
 import { FiTrash2 } from "react-icons/fi";
-import { IconButton } from "../../atoms/iconButton";
+import { IconButton } from "../atoms/iconButton";
 
 export function RemoveButton({ label, disabled, onClick }) {
   return (

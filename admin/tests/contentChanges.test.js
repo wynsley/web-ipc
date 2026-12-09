@@ -100,3 +100,16 @@ test("describeItem usa el título o el nombre del elemento", async () => {
   assert.equal(describeItem("Copia del DNI"), "Copia del DNI");
   assert.equal(describeItem({ title: "" }), "(sin título)");
 });
+
+test("describeChanges nombra los elementos afectados", async () => {
+  const { describeChanges } = await import("../src/helpers/contentChanges.js");
+  const base = { title: "A", items: [pillar("Alfa"), pillar("Beta"), pillar("Gamma", "Texto gamma", "smile")] };
+  const draft = { title: "B", items: [pillar("Alfa"), { ...base.items[2], title: "Gamma nueva" }, pillar("Delta", "Otro", "compass")] };
+  assert.deepEqual(describeChanges(base, draft), [
+    "Nuevo: «Delta»",
+    "Modificado: «Gamma nueva»",
+    "Se eliminará: «Beta»",
+    "1 texto general modificado (títulos, introducciones o datos sueltos)",
+  ]);
+  assert.deepEqual(describeChanges(base, base), []);
+});

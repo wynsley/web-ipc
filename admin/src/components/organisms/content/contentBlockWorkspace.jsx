@@ -10,6 +10,7 @@ import {
 import { ContentLiveContext } from "../../../context/contentLiveContext";
 import {
   countChanges,
+  describeChanges,
   liveContentData,
   summarizeChanges,
 } from "../../../helpers/contentChanges";
@@ -133,6 +134,27 @@ export function ContentBlockWorkspace({
     : pending > 0
       ? `Borrador guardado · ${differences}`
       : "Sin cambios: el editor coincide con la web";
+
+  // Publicar siempre pasa por un resumen de lo que cambiará en la web.
+  async function requestPublish() {
+    const details = describeChanges(live, draft);
+    const note = summary.trim();
+    const answer = await confirm({
+      title: `¿Publicar «${block.title}» en la web?`,
+      message: details.length
+        ? "Esto es lo que cambiará en la web pública:"
+        : "El editor coincide con lo que ya muestra la web: publicar no cambiará nada visible.",
+      details,
+      note: note
+        ? `Nota para el historial: «${note}»`
+        : "Sin nota para el historial. Puedes escribirla en «Resumen breve» antes de publicar.",
+      confirmText: "Publicar ahora",
+      cancelText: "Seguir editando",
+      secondaryText: "Ver vista previa",
+    });
+    if (answer === true) onPublish();
+    else if (answer === "secondary") onTabChange("preview");
+  }
   const previewData =
     previewSource === "published" && canCompareLive
       ? block.publishedData
@@ -277,7 +299,7 @@ export function ContentBlockWorkspace({
             canSave={dirty || block.version === 0}
             onUndo={onResetLocal}
             onSave={onSaveDraft}
-            onPublish={onPublish}
+            onPublish={requestPublish}
           />
         </div>
       )}
@@ -318,6 +340,28 @@ export function ContentBlockWorkspace({
           </div>
 
           <ContentPreview blockKey={block.key} data={previewData} />
+
+          <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => onTabChange("edit")}
+            >
+              <FiEdit3 aria-hidden="true" />
+              Volver a editar
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={busy}
+              onClick={requestPublish}
+            >
+              Publicar en la web
+            </Button>
+          </div>
         </div>
       )}
 
@@ -326,6 +370,7 @@ export function ContentBlockWorkspace({
           blockKey={block.key}
           revisions={revisions}
           page={revisionsPage}
+          live={live}
           busy={busy}
           onPageChange={onRevisionsPageChange}
           onRestore={onRestoreRevision}

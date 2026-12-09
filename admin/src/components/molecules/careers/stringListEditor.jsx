@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { Field } from "../field";
-import { RemoveButton } from "./removeButton";
+import { RemoveButton } from "../removeButton";
 
 // Lista de textos cortos (ámbitos, cursos). Enter añade el siguiente
 // elemento y Retroceso en un elemento vacío lo quita.

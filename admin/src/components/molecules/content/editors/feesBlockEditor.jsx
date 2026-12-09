@@ -1,7 +1,5 @@
 import { Fragment } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
@@ -10,6 +8,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const itemsChanges = useListChanges("items", data.items, onChange);
@@ -127,16 +126,11 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
                   `items.${index}.amount`,
                 )}
               />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar concepto ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar concepto ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
             </Fragment>
           ))}

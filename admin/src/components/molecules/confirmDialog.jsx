@@ -11,7 +11,9 @@ const ICONS = {
 };
 
 // Diálogo único de confirmación del panel. La opción segura (Cancelar)
-// recibe el foco y Escape equivale a cancelar.
+// recibe el foco y Escape equivale a cancelar. «details» añade una lista
+// (por ejemplo, lo que cambiará al publicar) y «secondaryText» un tercer
+// botón cuya respuesta es "secondary".
 export function ConfirmDialog({ request, onAnswer }) {
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
@@ -39,7 +41,7 @@ export function ConfirmDialog({ request, onAnswer }) {
         event.preventDefault();
         onAnswer(false);
       }}
-      className="m-auto w-[min(30rem,92vw)] max-w-none rounded-xl border border-line bg-card p-0 text-ink shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(34rem,92vw)] max-w-none rounded-xl border border-line bg-card p-0 text-ink shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-[2px]"
     >
       {request && (
         <div className="grid gap-4 p-5 sm:p-6">
@@ -61,7 +63,28 @@ export function ConfirmDialog({ request, onAnswer }) {
               )}
             </div>
           </div>
+          {request.details?.length > 0 && (
+            <ul className="max-h-[40vh] space-y-1.5 overflow-y-auto rounded-lg border border-line bg-surface/60 px-4 py-3 font-poppins text-sm text-ink/90">
+              {request.details.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-light" />
+                  <span className="min-w-0 break-words">{line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {request.note && (
+            <Paragraph size="sm" className="text-xs" text={request.note} />
+          )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {request.secondaryText && (
+              <Button
+                variant="link"
+                onClick={() => onAnswer("secondary")}
+                text={request.secondaryText}
+                className="sm:mr-auto"
+              />
+            )}
             <Button
               ref={cancelRef}
               variant="secondary"
