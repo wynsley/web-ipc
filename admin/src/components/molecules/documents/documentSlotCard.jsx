@@ -23,6 +23,8 @@ import { useFeedback } from "../../../context/feedbackContext";
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
 function statusBadge(doc) {
+  if (doc.status === "published" && doc.hasPendingFile)
+    return { label: "Publicado · nueva versión pendiente", variant: "warning" };
   if (doc.status === "published")
     return { label: "Publicado oficial", variant: "success" };
   if (doc.status === "draft")
@@ -38,6 +40,7 @@ export function DocumentSlotCard({
   onPublish,
   onUnpublish,
   onDelete,
+  onDiscardPending,
   onPreview,
 }) {
   const inputId = useId();
@@ -53,10 +56,6 @@ export function DocumentSlotCard({
   function acceptPdf(file) {
     if (!file || busy) return;
     setLocalError("");
-    if (doc.published) {
-      setLocalError("Retira el documento a borrador antes de reemplazar el PDF.");
-      return;
-    }
     const isPdf =
       file.type === "application/pdf" ||
       file.name?.toLowerCase().endsWith(".pdf");
@@ -134,6 +133,70 @@ export function DocumentSlotCard({
           </div>
         )}
 
+        {doc.hasPendingFile && (
+          <div className="space-y-2.5 rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/8 p-3 font-poppins text-xs">
+            <div className="flex items-center gap-2 font-semibold text-[#fcd34d]">
+              <FiUploadCloud aria-hidden="true" className="shrink-0" />
+              <span className="truncate">
+                Nueva versión: {doc.pendingFileName}
+              </span>
+              <span className="shrink-0 font-normal text-muted">
+                ({formatFileSize(doc.pendingSizeBytes)})
+              </span>
+            </div>
+            <p className="text-ink/80">
+              La web sigue mostrando el PDF actual hasta que publiques esta versión.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={() => onPreview(doc, { pending: true })}
+              >
+                <FiEye aria-hidden="true" />
+                Ver nueva versión
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={busy}
+                onClick={async () => {
+                  const accepted = await confirm({
+                    title: `¿Publicar la nueva versión de «${doc.title}»?`,
+                    message: `«${doc.pendingFileName}» sustituirá en la web a «${doc.fileName}». El enlace público sigue siendo el mismo; el PDF anterior se borra del servidor.`,
+                    confirmText: "Publicar nueva versión",
+                    secondaryText: "Ver nueva versión",
+                  });
+                  if (accepted === true) onPublish(doc);
+                  else if (accepted === "secondary") onPreview(doc, { pending: true });
+                }}
+              >
+                Publicar nueva versión
+              </Button>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                disabled={busy}
+                onClick={async () => {
+                  const accepted = await confirm({
+                    tone: "danger",
+                    title: "¿Descartar la nueva versión?",
+                    message: `Se borrará «${doc.pendingFileName}». La web seguirá mostrando el PDF actual.`,
+                    confirmText: "Descartar nueva versión",
+                  });
+                  if (accepted) onDiscardPending(doc);
+                }}
+              >
+                Descartar
+              </Button>
+            </div>
+          </div>
+        )}
+
         {localError && (
           <Paragraph role="alert" size="sm" variant="danger" text={localError} />
         )}
@@ -179,31 +242,33 @@ export function DocumentSlotCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        {doc.published ? (
-          <Paragraph size="sm" text="Para reemplazar el PDF, retíralo primero." />
-        ) : (
-          <div className="relative">
-            <Input
-              id={inputId}
-              type="file"
-              accept="application/pdf,.pdf"
-              disabled={busy}
-              onChange={(event) => {
-                acceptPdf(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-              className="peer sr-only"
-            />
-            <Label
-              htmlFor={inputId}
-              variant="light"
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
-            >
-              <FiUploadCloud aria-hidden="true" />
-              {doc.hasFile ? "Reemplazar PDF" : "Subir PDF"}
-            </Label>
-          </div>
-        )}
+        <div className="relative">
+          <Input
+            id={inputId}
+            type="file"
+            accept="application/pdf,.pdf"
+            disabled={busy}
+            onChange={(event) => {
+              acceptPdf(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+            className="peer sr-only"
+          />
+          <Label
+            htmlFor={inputId}
+            variant="light"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
+          >
+            <FiUploadCloud aria-hidden="true" />
+            {doc.published
+              ? doc.hasPendingFile
+                ? "Cambiar nueva versión"
+                : "Subir nueva versión"
+              : doc.hasFile
+                ? "Reemplazar PDF"
+                : "Subir PDF"}
+          </Label>
+        </div>
 
         {doc.hasFile && (
           <>
@@ -241,8 +306,9 @@ export function DocumentSlotCard({
                   const accepted = await confirm({
                     tone: "danger",
                     title: `¿Retirar «${doc.title}» de la web?`,
-                    message:
-                      "El enlace público dejará de funcionar hasta que vuelvas a publicarlo. El archivo se conserva como borrador.",
+                    message: doc.hasPendingFile
+                      ? "El enlace público dejará de funcionar hasta que vuelvas a publicarlo. La nueva versión pendiente pasa a ser el borrador y el PDF actual se borra."
+                      : "El enlace público dejará de funcionar hasta que vuelvas a publicarlo. El archivo se conserva como borrador.",
                     confirmText: "Retirar de la web",
                   });
                   if (accepted) onUnpublish(doc);

@@ -175,6 +175,26 @@ test("Imágenes: biblioteca paginada con usos y exclusión de eliminadas", async
     const unusedEntry = listData.items.find((item) => item.imageUrl === unusedUrl);
     assert.ok(unusedEntry);
     assert.equal(unusedEntry.usageCount, 0);
+
+    // Una foto puesta como cambio pendiente de un evento publicado también cuenta como uso.
+    const eventRequest = (path, method, body) =>
+      ctx.app.request("/api/v1/admin/events/" + eventId + path, {
+        method,
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    assert.equal((await eventRequest("/publish", "POST", { version: 1 })).status, 200);
+    assert.equal(
+      (await eventRequest("", "PATCH", { version: 2, imageUrl: unusedUrl })).status,
+      200,
+    );
+    const pendingList = (
+      await (await ctx.app.request("/api/v1/admin/images?page=1", { headers })).json()
+    ).data;
+    const pendingEntry = pendingList.items.find((item) => item.imageUrl === unusedUrl);
+    assert.equal(pendingEntry.usageCount, 1);
+    assert.equal(pendingEntry.isPublished, false);
+    assert.equal(pendingEntry.usages[0].label, "Evento Biblioteca (cambio pendiente)");
   } finally {
     if (eventId) await ctx.db.event.deleteMany({ where: { id: eventId } });
     await ctx.db.image.deleteMany({ where: { id: { in: ids } } });

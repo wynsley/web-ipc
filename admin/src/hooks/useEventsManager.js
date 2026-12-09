@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useFeedback } from "../context/feedbackContext";
 import {
   deleteEvent,
+  discardEventChanges,
   listEvents,
+  publishEventChanges,
   setPublication,
 } from "../services/events";
 import { useUnsavedChanges } from "../context/unsavedChangesContext";
@@ -137,7 +139,10 @@ export function useEventsManager() {
         tone: "danger",
         title: `¿Retirar «${event.title}» de la web?`,
         message:
-          "Dejará de verse en la agenda pública y pasará a la pestaña Borradores, donde podrás editarlo, volver a publicarlo o eliminarlo.",
+          "Dejará de verse en la agenda pública y pasará a la pestaña Borradores, donde podrás volver a publicarlo o eliminarlo.",
+        note: event.pendingChanges
+          ? "Los cambios sin publicar pasarán al borrador."
+          : undefined,
         confirmText: "Retirar de la web",
       }))
     )
@@ -158,6 +163,37 @@ export function useEventsManager() {
       } else {
         refresh();
       }
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runPendingAction(event, publish) {
+    if (busy || !(await confirmExit())) return;
+    const accepted = await confirm({
+      tone: publish ? undefined : "danger",
+      title: publish
+        ? `¿Publicar los cambios de «${event.title}»?`
+        : `¿Descartar los cambios de «${event.title}»?`,
+      message: publish
+        ? "La web mostrará la nueva versión del evento en cuanto confirmes."
+        : "Se perderán los cambios guardados sin publicar. La web sigue igual.",
+      confirmText: publish ? "Publicar cambios" : "Descartar cambios",
+    });
+    if (!accepted) return;
+    setBusy(true);
+    setActionError("");
+    setNotice("");
+    try {
+      await (publish ? publishEventChanges : discardEventChanges)(event);
+      setNotice(
+        publish
+          ? "Cambios publicados en la web."
+          : "Cambios descartados. El evento queda como está publicado.",
+      );
+      refresh();
     } catch (failure) {
       setActionError(failure.message);
     } finally {
@@ -210,5 +246,7 @@ export function useEventsManager() {
     openHistory,
     openDeleteConfirm,
     togglePublication,
+    publishChanges: (event) => runPendingAction(event, true),
+    discardChanges: (event) => runPendingAction(event, false),
   };
 }

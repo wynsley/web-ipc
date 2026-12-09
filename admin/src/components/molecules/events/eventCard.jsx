@@ -8,6 +8,20 @@ import { EventForm } from "../../organisms/events/eventForm";
 import { EventHistory } from "../../organisms/events/eventHistory";
 import { EventScheduleForm } from "../../organisms/events/eventScheduleForm";
 
+const PENDING_LABELS = {
+  title: "título",
+  description: "descripción",
+  location: "lugar",
+  imageUrl: "foto",
+  imageCrop: "encuadre de la foto",
+  highlights: "puntos destacados",
+  featured: "destacado",
+};
+
+function describePending(fields) {
+  return fields.map((field) => PENDING_LABELS[field] ?? field).join(", ");
+}
+
 function situationVariant(status) {
   if (status === "cancelled") return "danger";
   if (status === "postponed") return "warning";
@@ -30,8 +44,12 @@ export function EventCard({
   onCloseHistory,
   onDelete,
   onTogglePublication,
+  onPublishChanges,
+  onDiscardChanges,
 }) {
   const situation = eventSituation(event);
+  const pendingFields = Object.keys(event.pendingChanges ?? {});
+  const hasPending = event.published && pendingFields.length > 0;
 
   return (
     <li
@@ -57,6 +75,9 @@ export function EventCard({
               variant={event.published ? "success" : "neutral"}
               text={event.published ? "Publicado" : "Borrador"}
             />
+            {hasPending && (
+              <Badge variant="warning" text="Cambios sin publicar" />
+            )}
             <Badge variant={situationVariant(event.status)} text={situation} />
             {event.featured && (
               <Badge variant="institutional" text="Destacado" />
@@ -73,12 +94,29 @@ export function EventCard({
           />
         )}
 
-        {event.published && (
-          <Paragraph
-            size="small"
-            text="Para editar el contenido, la foto o eliminarlo, retíralo primero a borrador."
-            className="mt-2"
-          />
+        {hasPending && (
+          <div className="mt-3 flex flex-col gap-3 rounded-md border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <Paragraph
+              size="small"
+              variant="ink"
+              text={`Tienes cambios guardados sin publicar (${describePending(pendingFields)}). La web sigue mostrando la versión anterior.`}
+            />
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button
+                size="sm"
+                text="Publicar cambios"
+                disabled={busy}
+                onClick={() => onPublishChanges(event)}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                text="Descartar"
+                disabled={busy}
+                onClick={() => onDiscardChanges(event)}
+              />
+            </div>
+          </div>
         )}
       </div>
 
@@ -128,24 +166,22 @@ export function EventCard({
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>*:last-child]:col-span-2">
+          <Button
+            variant={isEditing ? "primary" : "secondary"}
+            size="sm"
+            aria-expanded={isEditing}
+            text={hasPending ? "Seguir editando" : "Editar"}
+            disabled={busy}
+            onClick={() => onEdit(event)}
+          />
           {!event.published && (
-            <>
-              <Button
-                variant={isEditing ? "primary" : "secondary"}
-                size="sm"
-                aria-expanded={isEditing}
-                text="Editar"
-                disabled={busy}
-                onClick={() => onEdit(event)}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                text="Eliminar"
-                disabled={busy}
-                onClick={() => onDelete(event)}
-              />
-            </>
+            <Button
+              variant="outline"
+              size="sm"
+              text="Eliminar"
+              disabled={busy}
+              onClick={() => onDelete(event)}
+            />
           )}
           <Button
             variant={event.published ? "secondary" : "primary"}
@@ -156,7 +192,6 @@ export function EventCard({
           />
         </div>
       </div>
-
 
       {isEditing && (
         <div className="border-t border-line bg-surface/45 p-5 sm:p-6">

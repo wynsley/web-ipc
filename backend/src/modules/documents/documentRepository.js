@@ -38,12 +38,34 @@ function serializeDocument(slot, row) {
     sizeBytes: row?.sizeBytes ?? null,
     sha256: row?.sha256 ?? null,
     fileUrl: row ? `/api/v1/documents/${slot.slotKey}/file` : null,
+    hasPendingFile: Boolean(row?.pendingStorageKey),
+    pendingFileName: row?.pendingFileName ?? null,
+    pendingSizeBytes: row?.pendingSizeBytes ?? null,
+    pendingFileUrl: row?.pendingStorageKey
+      ? `/api/v1/documents/${slot.slotKey}/file?pending=1`
+      : null,
     version: row?.version ?? 0,
     publishedAt: row?.publishedAt ? row.publishedAt.toISOString() : null,
     uploadedByName: row?.uploadedByName ?? null,
     updatedAt: row?.updatedAt ? row.updatedAt.toISOString() : null,
   };
 }
+
+// Datos para que la versión pendiente pase a ser el archivo principal.
+const promotePending = (row) => ({
+  fileName: row.pendingFileName,
+  storageKey: row.pendingStorageKey,
+  sizeBytes: row.pendingSizeBytes,
+  sha256: row.pendingSha256,
+  ...clearPending,
+});
+
+const clearPending = {
+  pendingFileName: null,
+  pendingStorageKey: null,
+  pendingSizeBytes: null,
+  pendingSha256: null,
+};
 
 async function lockBySlot(tx, slotKey) {
   await tx.$queryRaw`SELECT id FROM documents WHERE "slotKey" = ${slotKey} FOR UPDATE`;
@@ -157,9 +179,29 @@ export function createDocumentRepository(db) {
           };
         }
 
-        // Un PDF publicado no se sobrescribe en vivo: primero se retira a borrador.
-        if (existing.published)
-          throw publishedDocument("Retira el documento a borrador antes de reemplazar el PDF.");
+        // Sobre un PDF publicado, el nuevo queda pendiente: la web sigue
+        // mostrando el actual hasta que se publique la nueva versión.
+        if (existing.published) {
+          const updated = await tx.document.update({
+            where: { id: existing.id },
+            data: {
+              pendingFileName: fileName,
+              pendingStorageKey: storageKey,
+              pendingSizeBytes: sizeBytes,
+              pendingSha256: sha256,
+              version: existing.version + 1,
+              uploadedById: admin.id,
+              uploadedByName: admin.name,
+            },
+          });
+          return {
+            result: {
+              document: serializeDocument(slot, updated),
+              replacedStorageKey: existing.pendingStorageKey,
+            },
+            targetId: updated.id,
+          };
+        }
 
         const updated = await tx.document.update({
           where: { id: existing.id },
@@ -205,14 +247,26 @@ export function createDocumentRepository(db) {
         const existing = await lockBySlot(tx, slotKey);
         if (!existing) throw missingDocumentSlot();
         if (existing.version !== version) throw documentConflict();
-        if (existing.published) {
+        const hasPending = Boolean(existing.pendingStorageKey);
+        if (existing.published && !hasPending) {
           throw new AppError(409, "DOCUMENT_ALREADY_PUBLISHED", "El documento ya está publicado.");
         }
         const updated = await tx.document.update({
           where: { id: existing.id },
-          data: { published: true, publishedAt: new Date(), version: existing.version + 1 },
+          data: {
+            ...(hasPending ? promotePending(existing) : {}),
+            published: true,
+            publishedAt: new Date(),
+            version: existing.version + 1,
+          },
         });
-        return { result: serializeDocument(slot, updated), targetId: updated.id };
+        return {
+          result: {
+            document: serializeDocument(slot, updated),
+            removedStorageKey: hasPending ? existing.storageKey : null,
+          },
+          targetId: updated.id,
+        };
       });
     },
 
@@ -226,11 +280,48 @@ export function createDocumentRepository(db) {
         if (!existing.published) {
           throw new AppError(409, "DOCUMENT_NOT_PUBLISHED", "El documento ya está en borrador.");
         }
+        // Al retirarlo, la versión más reciente (la pendiente, si la hay) pasa
+        // a ser el borrador.
+        const hasPending = Boolean(existing.pendingStorageKey);
         const updated = await tx.document.update({
           where: { id: existing.id },
-          data: { published: false, version: existing.version + 1 },
+          data: {
+            ...(hasPending ? promotePending(existing) : {}),
+            published: false,
+            version: existing.version + 1,
+          },
         });
-        return { result: serializeDocument(slot, updated), targetId: updated.id };
+        return {
+          result: {
+            document: serializeDocument(slot, updated),
+            removedStorageKey: hasPending ? existing.storageKey : null,
+          },
+          targetId: updated.id,
+        };
+      });
+    },
+
+    discardPending(actor, requestId, slotKey, version) {
+      const slot = getDocumentSlot(slotKey);
+      if (!slot) throw missingDocumentSlot();
+      return audited(actor, requestId, "document.pending_discarded", async (tx) => {
+        const existing = await lockBySlot(tx, slotKey);
+        if (!existing) throw missingDocumentSlot();
+        if (existing.version !== version) throw documentConflict();
+        if (!existing.pendingStorageKey) {
+          throw new AppError(409, "DOCUMENT_NO_PENDING", "No hay una nueva versión pendiente.");
+        }
+        const updated = await tx.document.update({
+          where: { id: existing.id },
+          data: { ...clearPending, version: existing.version + 1 },
+        });
+        return {
+          result: {
+            document: serializeDocument(slot, updated),
+            removedStorageKey: existing.pendingStorageKey,
+          },
+          targetId: updated.id,
+        };
       });
     },
 

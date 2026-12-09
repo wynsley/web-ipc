@@ -23,12 +23,19 @@ async function collectUsages(db, ids) {
   const urls = ids.map(mediaUrlOf);
   const [events, campaigns, blocks, careers, revisions] = await Promise.all([
     db.event.findMany({
-      where: { imageUrl: { in: urls } },
-      select: { id: true, title: true, imageUrl: true, published: true },
+      where: { OR: [{ imageUrl: { in: urls } }, { pendingImageUrl: { in: urls } }] },
+      select: { id: true, title: true, imageUrl: true, pendingImageUrl: true, published: true },
     }),
     db.admissionCampaign.findMany({
-      where: { bannerUrl: { in: urls } },
-      select: { id: true, eyebrow: true, bannerUrl: true, status: true, examDate: true },
+      where: { OR: [{ bannerUrl: { in: urls } }, { pendingBannerUrl: { in: urls } }] },
+      select: {
+        id: true,
+        eyebrow: true,
+        bannerUrl: true,
+        pendingBannerUrl: true,
+        status: true,
+        examDate: true,
+      },
     }),
     db.contentBlock.findMany({
       where: {
@@ -57,18 +64,31 @@ async function collectUsages(db, ids) {
 
   for (const event of events) {
     const entry = usageMap.get(idOf(event.imageUrl));
-    if (!entry) continue;
-    if (event.published) entry.isPublished = true;
-    entry.usages.push({ type: "event", label: event.title });
+    if (entry) {
+      if (event.published) entry.isPublished = true;
+      entry.usages.push({ type: "event", label: event.title });
+    }
+    const pendingEntry = usageMap.get(idOf(event.pendingImageUrl));
+    if (pendingEntry && pendingEntry !== entry) {
+      pendingEntry.usages.push({ type: "event", label: event.title + " (cambio pendiente)" });
+    }
   }
 
   for (const campaign of campaigns) {
     const entry = usageMap.get(idOf(campaign.bannerUrl));
-    if (!entry) continue;
-    if (campaign.status === "published" && !isCampaignExpired(campaign)) {
-      entry.isPublished = true;
+    if (entry) {
+      if (campaign.status === "published" && !isCampaignExpired(campaign)) {
+        entry.isPublished = true;
+      }
+      entry.usages.push({ type: "campaign", label: campaign.eyebrow });
     }
-    entry.usages.push({ type: "campaign", label: campaign.eyebrow });
+    const pendingEntry = usageMap.get(idOf(campaign.pendingBannerUrl));
+    if (pendingEntry && pendingEntry !== entry) {
+      pendingEntry.usages.push({
+        type: "campaign",
+        label: campaign.eyebrow + " (cambio pendiente)",
+      });
+    }
   }
 
   for (const block of blocks) {

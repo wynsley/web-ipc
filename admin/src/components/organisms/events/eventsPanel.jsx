@@ -47,6 +47,8 @@ export function EventsPanel() {
     openHistory,
     openDeleteConfirm,
     togglePublication,
+    publishChanges,
+    discardChanges,
   } = useEventsManager();
 
   const creatingNew = Boolean(editor && !editor.id);
@@ -132,7 +134,11 @@ export function EventsPanel() {
               onEdit={openEditEvent}
               onCancelEdit={() => setEditor(null)}
               onSavedEdit={() => {
-                setNotice("Borrador guardado.");
+                setNotice(
+                  event.published
+                    ? "Cambios guardados sin publicar. Revisa y pulsa «Publicar cambios» cuando estén listos."
+                    : "Borrador guardado.",
+                );
                 refresh();
               }}
               onScheduleAction={openScheduleAction}
@@ -145,6 +151,8 @@ export function EventsPanel() {
               onCloseHistory={() => setHistoryEvent(null)}
               onDelete={openDeleteConfirm}
               onTogglePublication={togglePublication}
+              onPublishChanges={publishChanges}
+              onDiscardChanges={discardChanges}
             />
           ))}
         </ul>

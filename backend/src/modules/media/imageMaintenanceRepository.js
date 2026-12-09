@@ -17,11 +17,11 @@ export function createImageMaintenanceRepository(db) {
         const [eventRef, campaignRef, contentBlockRef, contentRevisionRef, careerRef] =
           await Promise.all([
             tx.event.findFirst({
-              where: { imageUrl: mediaUrl },
+              where: { OR: [{ imageUrl: mediaUrl }, { pendingImageUrl: mediaUrl }] },
               select: { id: true },
             }),
             tx.admissionCampaign.findFirst({
-              where: { bannerUrl: mediaUrl },
+              where: { OR: [{ bannerUrl: mediaUrl }, { pendingBannerUrl: mediaUrl }] },
               select: { id: true },
             }),
             tx.contentBlock.findFirst({

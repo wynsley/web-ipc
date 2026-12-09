@@ -31,6 +31,8 @@ export function AdmissionCampaignsPanel() {
     goToHistoryPage,
     publish,
     unpublish,
+    publishChanges,
+    discardChanges,
     refresh,
   } = useAdmissionCampaigns();
 
@@ -154,13 +156,15 @@ export function AdmissionCampaignsPanel() {
               onSavedEdit={(wasPublished) => {
                 setNotice(
                   wasPublished
-                    ? "Cambios publicados en vivo en /admissions."
+                    ? "Cambios guardados sin publicar. Revísalos y pulsa «Publicar cambios» cuando estén listos."
                     : "Borrador de convocatoria actualizado.",
                 );
                 refresh();
               }}
               onPublish={publish}
               onUnpublish={unpublish}
+              onPublishChanges={publishChanges}
+              onDiscardChanges={discardChanges}
               onRequestConfirm={requestConfirm}
             />
           )}

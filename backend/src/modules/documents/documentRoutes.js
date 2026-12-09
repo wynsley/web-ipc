@@ -30,6 +30,7 @@ export function createPublicDocumentRoutes(documents) {
       c.req.param("slotKey"),
       match?.[1],
       c.req.header("If-None-Match"),
+      { pending: c.req.query("pending") === "1" },
     );
     if (result.isPublic) {
       c.header("Cache-Control", "public, no-cache");
@@ -124,6 +125,14 @@ export function createAdminDocumentRoutes(documents, auth, config, clientIp) {
     const { version } = await readInput(c, documentVersionSchema);
     return c.json({
       data: await documents.unpublish(c.get("actor"), c.get("requestId"), slotKey, version),
+    });
+  });
+
+  routes.delete("/:slotKey/pending", requireCsrf, ...jsonBody(), async (c) => {
+    const slotKey = assertSlotKey(c);
+    const { version } = await readInput(c, documentVersionSchema);
+    return c.json({
+      data: await documents.discardPending(c.get("actor"), c.get("requestId"), slotKey, version),
     });
   });
 

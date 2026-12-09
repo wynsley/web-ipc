@@ -129,6 +129,18 @@ export const AUDIT_ACTION_META = {
     label: "Evento publicado en la web",
     severity: "success",
   },
+  "event.changes_saved": {
+    label: "Cambios de evento publicado guardados sin publicar",
+    severity: "neutral",
+  },
+  "event.changes_published": {
+    label: "Cambios de evento publicados en la web",
+    severity: "success",
+  },
+  "event.changes_discarded": {
+    label: "Cambios pendientes de evento descartados",
+    severity: "neutral",
+  },
   "event.withdrawn": {
     label: "Evento retirado a borrador",
     severity: "warning",
@@ -203,6 +215,18 @@ export const AUDIT_ACTION_META = {
     label: "Borrador de convocatoria editado",
     severity: "neutral",
   },
+  "admission.campaign_changes_saved": {
+    label: "Cambios de convocatoria guardados sin publicar",
+    severity: "neutral",
+  },
+  "admission.campaign_changes_published": {
+    label: "Cambios de convocatoria publicados en la web",
+    severity: "success",
+  },
+  "admission.campaign_changes_discarded": {
+    label: "Cambios pendientes de convocatoria descartados",
+    severity: "neutral",
+  },
   "admission.campaign_published": {
     label: "Convocatoria de admisión publicada",
     severity: "success",
@@ -258,11 +282,15 @@ export const AUDIT_ACTION_META = {
     severity: "neutral",
   },
   "document.published": {
-    label: "Documento PDF publicado en la web",
+    label: "Documento PDF (o su nueva versión) publicado en la web",
     severity: "success",
   },
   "document.unpublished": {
     label: "Documento PDF retirado a borrador",
+    severity: "warning",
+  },
+  "document.pending_discarded": {
+    label: "Nueva versión de documento PDF descartada",
     severity: "warning",
   },
   "document.deleted": {

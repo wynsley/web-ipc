@@ -1,4 +1,6 @@
+import { Prisma } from "@prisma/client";
 import { AppError } from "../../middleware/errors.js";
+import { pickPending, revivePending } from "../drafts/pendingChanges.js";
 import { runAuditedWrite } from "../auth/auditedWrite.js";
 import { claimMediaImage } from "../media/imageReference.js";
 import { createAdmissionCampaignMaintenanceService } from "./admissionCampaignMaintenanceService.js";
@@ -33,6 +35,7 @@ const adminSelect = {
   status: true,
   published: true,
   finishedAt: true,
+  pendingChanges: true,
   version: true,
   createdAt: true,
   updatedAt: true,
@@ -41,6 +44,21 @@ const adminSelect = {
 export const canManageAdmissions = (role) => role === "admissions" || role === "admin";
 export const missingCampaign = () =>
   new AppError(404, "CAMPAIGN_NOT_FOUND", "Convocatoria no encontrada.");
+const PENDING_FIELDS = [
+  "eyebrow",
+  "title",
+  "examDate",
+  "examDateLabel",
+  "introduction",
+  "description",
+  "guidanceTitle",
+  "guidance",
+  "ctaLabel",
+  "bannerUrl",
+  "bannerAlt",
+];
+const clearPending = { pendingChanges: Prisma.DbNull, pendingBannerUrl: null };
+
 const campaignConflict = () =>
   new AppError(
     409,
@@ -152,6 +170,79 @@ export function createAdmissionCampaignRepository(db) {
       }
     },
 
+    async isPublished(id) {
+      const campaign = await db.admissionCampaign.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+      if (!campaign) throw missingCampaign();
+      return campaign.status === "published";
+    },
+
+    // Edición de la convocatoria publicada: los cambios quedan pendientes y la
+    // web sigue igual hasta publishChanges.
+    saveChanges(actor, requestId, id, version, changes) {
+      if (changes.examDate) assertValidExamDate(changes.examDate, new Date());
+      return write(actor, requestId, "admission.campaign_changes_saved", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM admission_campaigns WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.admissionCampaign.findUnique({ where: { id } });
+        if (!current) throw missingCampaign();
+        if (current.status !== "published" || current.version !== version) throw campaignConflict();
+        const next = { ...changes };
+        if (next.examDate && next.examDateLabel === undefined)
+          next.examDateLabel = formatExamDateLabel(next.examDate);
+        const pending = pickPending(current, next, PENDING_FIELDS);
+        if (pending.bannerUrl) await claimMediaImage(tx, pending.bannerUrl);
+        const hasPending = Object.keys(pending).length > 0;
+        return tx.admissionCampaign.update({
+          where: { id },
+          data: {
+            ...(hasPending
+              ? { pendingChanges: pending, pendingBannerUrl: pending.bannerUrl ?? null }
+              : clearPending),
+            version: { increment: 1 },
+          },
+          select: adminSelect,
+        });
+      });
+    },
+
+    publishChanges(actor, requestId, id, version) {
+      const now = new Date();
+      return write(actor, requestId, "admission.campaign_changes_published", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM admission_campaigns WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.admissionCampaign.findUnique({ where: { id } });
+        if (!current) throw missingCampaign();
+        if (
+          current.status !== "published" ||
+          !current.pendingChanges ||
+          current.version !== version
+        )
+          throw campaignConflict();
+        const changes = revivePending(current.pendingChanges, ["examDate"]);
+        if (changes.examDate) assertValidExamDate(changes.examDate, now);
+        return tx.admissionCampaign.update({
+          where: { id },
+          data: { ...changes, ...clearPending, version: { increment: 1 } },
+          select: adminSelect,
+        });
+      });
+    },
+
+    discardChanges(actor, requestId, id, version) {
+      return write(actor, requestId, "admission.campaign_changes_discarded", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM admission_campaigns WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.admissionCampaign.findUnique({ where: { id } });
+        if (!current) throw missingCampaign();
+        if (!current.pendingChanges || current.version !== version) throw campaignConflict();
+        return tx.admissionCampaign.update({
+          where: { id },
+          data: { ...clearPending, version: { increment: 1 } },
+          select: adminSelect,
+        });
+      });
+    },
+
     update(actor, requestId, id, version, changes) {
       const now = new Date();
       if (changes.examDate) assertValidExamDate(changes.examDate, now);
@@ -160,7 +251,7 @@ export function createAdmissionCampaignRepository(db) {
         const current = await tx.admissionCampaign.findUnique({ where: { id } });
         if (!current) throw missingCampaign();
         if (current.status === "finished") throw campaignFinishedError();
-        if (current.version !== version) throw campaignConflict();
+        if (current.status !== "draft" || current.version !== version) throw campaignConflict();
         if (changes.bannerUrl !== undefined) {
           await claimMediaImage(tx, changes.bannerUrl);
         }
@@ -211,9 +302,15 @@ export function createAdmissionCampaignRepository(db) {
         if (!current) throw missingCampaign();
         if (current.status === "finished") throw campaignFinishedError();
         if (current.status !== "published" || current.version !== version) throw campaignConflict();
+        // Al retirarla, los cambios pendientes pasan al borrador.
+        const pending = current.pendingChanges
+          ? revivePending(current.pendingChanges, ["examDate"])
+          : {};
         return tx.admissionCampaign.update({
           where: { id },
           data: {
+            ...pending,
+            ...clearPending,
             status: "draft",
             published: false,
             version: { increment: 1 },
@@ -234,6 +331,7 @@ export function createAdmissionCampaignRepository(db) {
         return tx.admissionCampaign.update({
           where: { id },
           data: {
+            ...clearPending,
             status: "finished",
             published: false,
             finishedAt: now,

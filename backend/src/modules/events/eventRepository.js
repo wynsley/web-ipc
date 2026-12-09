@@ -1,9 +1,11 @@
 import { assertEventDates, eventConflict, scheduleChanges } from "./eventSchedulePolicy.js";
 import { recordScheduleChange } from "./eventChangeRepository.js";
 import { adminEventScope, defaultEventOrder } from "./eventFilters.js";
+import { Prisma } from "@prisma/client";
 import { AppError } from "../../middleware/errors.js";
 import { runAuditedWrite } from "../auth/auditedWrite.js";
 import { claimMediaImage } from "../media/imageReference.js";
+import { pickPending } from "../drafts/pendingChanges.js";
 
 const visible = {
   status: true,
@@ -22,6 +24,22 @@ const visible = {
   featured: true,
 };
 const pageSize = 20;
+
+// Campos que un evento publicado puede cambiar en borrador. Las fechas no:
+// en un evento publicado se cambian con «Reprogramar» (aviso público).
+const PENDING_FIELDS = [
+  "title",
+  "description",
+  "location",
+  "imageUrl",
+  "imageCrop",
+  "highlights",
+  "featured",
+];
+
+const clearPending = { pendingChanges: Prisma.DbNull, pendingImageUrl: null };
+
+const sameTime = (a, b) => (a ? +new Date(a) : null) === (b ? +new Date(b) : null);
 export const canManageEvents = (role) => role === "events" || role === "admin";
 export const missingEvent = () => new AppError(404, "EVENT_NOT_FOUND", "Evento no encontrado.");
 
@@ -63,7 +81,7 @@ export function createEventRepository(db) {
       const [rows, publishedCount, draftsCount, pastCount] = await Promise.all([
         db.event.findMany({
           where,
-          select: { ...visible, published: true, version: true },
+          select: { ...visible, published: true, version: true, pendingChanges: true },
           orderBy,
           skip: (page - 1) * pageSize,
           take: pageSize + 1,
@@ -127,10 +145,71 @@ export function createEventRepository(db) {
         return tx.event.create({ data });
       });
     },
+    // Edición de un evento publicado: los cambios quedan pendientes y la web
+    // sigue igual hasta publishChanges.
+    saveChanges(actor, requestId, id, version, changes) {
+      return write(actor, requestId, "event.changes_saved", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM events WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.event.findUnique({ where: { id } });
+        if (!current) throw missingEvent();
+        if (!current.published || current.version !== version) throw eventConflict();
+        if (
+          ("startsAt" in changes && !sameTime(changes.startsAt, current.startsAt)) ||
+          ("endsAt" in changes && !sameTime(changes.endsAt, current.endsAt))
+        ) {
+          throw new AppError(
+            422,
+            "EVENT_DATES_LOCKED",
+            "Para cambiar la fecha de un evento publicado usa «Reprogramar» o «Posponer».",
+          );
+        }
+        const pending = pickPending(current, changes, PENDING_FIELDS);
+        if ("imageUrl" in pending) await claimMediaImage(tx, pending.imageUrl);
+        const hasPending = Object.keys(pending).length > 0;
+        return tx.event.update({
+          where: { id },
+          data: {
+            ...(hasPending
+              ? { pendingChanges: pending, pendingImageUrl: pending.imageUrl ?? null }
+              : clearPending),
+            version: { increment: 1 },
+          },
+        });
+      });
+    },
+    publishChanges(actor, requestId, id, version) {
+      return write(actor, requestId, "event.changes_published", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM events WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.event.findUnique({ where: { id } });
+        if (!current) throw missingEvent();
+        if (!current.published || !current.pendingChanges || current.version !== version)
+          throw eventConflict();
+        return tx.event.update({
+          where: { id },
+          data: { ...current.pendingChanges, ...clearPending, version: { increment: 1 } },
+        });
+      });
+    },
+    discardChanges(actor, requestId, id, version) {
+      return write(actor, requestId, "event.changes_discarded", async (tx) => {
+        await tx.$queryRaw`SELECT id FROM events WHERE id = ${id}::uuid FOR UPDATE`;
+        const current = await tx.event.findUnique({ where: { id } });
+        if (!current) throw missingEvent();
+        if (!current.pendingChanges || current.version !== version) throw eventConflict();
+        return tx.event.update({
+          where: { id },
+          data: { ...clearPending, version: { increment: 1 } },
+        });
+      });
+    },
     update(actor, requestId, id, version, changes, action) {
       return write(actor, requestId, action, async (tx) => {
         const current = await tx.event.findUnique({ where: { id } });
         if (!current) throw missingEvent();
+        // Al retirar un evento, sus cambios pendientes pasan al borrador.
+        if (changes.published === false && current.pendingChanges) {
+          changes = { ...current.pendingChanges, ...changes, ...clearPending };
+        }
         assertEventDates({ ...current, ...changes });
         await claimMediaImage(tx, changes.imageUrl);
         const [event] = await tx.event.updateManyAndReturn({

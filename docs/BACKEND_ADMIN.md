@@ -117,12 +117,23 @@
 - **Sitio público conectado (`frontend/`)**: `SiteContentProvider` carga `/api/v1/content`, `/api/v1/documents` y `/api/v1/careers` en paralelo (proxy añadido en `frontend/vite.config.js`), conectando las 4 páginas de carreras (`AdministrationPage`, `AccountingPage` + organismos, `ComputerSciencePage`, `LanguageTranslationPage`) y `TitulationSection` (`/alumni`) con respaldo limpio. Al publicar un PDF oficial desaparece automáticamente la marca «Documento de referencia».
 - **Bruno, contrato y pruebas**: `backend/bruno/51-documents-public.bru`–`56-career-publish.bru` (no ejecutadas manualmente en Bruno), contrato completo en [documentsAndCareers.md](backend/documentsAndCareers.md) y suites `backend/tests/documentsAndCareers.test.js` y `frontend/tests/siteContent.test.js`. Verificado: `pnpm format:check:backend`, `pnpm lint` (0 errores en `backend`, `frontend` y `admin`), `pnpm test:admin` (18/18), `pnpm test:frontend` (16/16), `pnpm build` (`frontend` y `admin`) y `pnpm test:backend` (75/75 con PostgreSQL real, `17` migraciones al día) en verde. Verificación visual en navegador pendiente con el servidor local.
 
+## Modelo único de borrador (UX-A04, UX-M11) — 9 de diciembre de 2026
+
+Regla común: lo publicado sigue en la web mientras se edita; los cambios quedan pendientes hasta «Publicar cambios» y «Descartar» vuelve a lo publicado. Al retirar algo de la web, sus cambios pendientes pasan al borrador.
+
+- **Documentos PDF** (migración `20261209200000_document_pending_file`): subir sobre un PDF publicado guarda una «nueva versión pendiente» (`pendingFileName`, `pendingStorageKey`, `pendingSizeBytes`, `pendingSha256`); el enlace público sigue sirviendo el PDF anterior. `GET /api/v1/documents/:slot/file?pending=1` solo para admin, `POST /:slot/publish` intercambia y borra el archivo anterior, `DELETE /api/v1/admin/documents/:slot/pending` descarta (`document.pending_discarded`). Ya no hay `409` al subir sobre publicado. No se conservan versiones antiguas.
+- **Eventos** (migración `20261209210000_event_pending_changes`, `events.pendingChanges` JSONB + `pendingImageUrl`): `PATCH /:id` sobre un evento publicado guarda solo los campos que difieren (`event.changes_saved`); las fechas no se cambian así (`422 EVENT_DATES_LOCKED`: usar Reprogramar/Posponer). `POST /:id/publish-changes` (`event.changes_published`) y `DELETE /:id/pending` (`event.changes_discarded`). El panel permite «Editar» en publicados, muestra «Cambios sin publicar» con los campos afectados y bloquea las fechas en el formulario.
+- **Convocatoria** (migración `20261209220000_campaign_pending_changes`, `admission_campaigns.pendingChanges` + `pendingBannerUrl`): la edición en vivo desaparece; `PATCH` sobre la publicada guarda pendientes (`admission.campaign_changes_saved`, recalcula `examDateLabel` si cambia la fecha), `POST /:id/publish-changes` y `DELETE /:id/pending`. Finalizar (manual o automático) limpia los pendientes. La tarjeta permite alternar «Ver con los cambios» / «Ver versión publicada»; «Pasar a borrador» pide confirmación.
+- **Medios**: `pendingImageUrl` y `pendingBannerUrl` cuentan como uso («… (cambio pendiente)») y protegen la imagen de la limpieza automática.
+- **Carreras**: pestaña «Vista previa» (`molecules/careers/careerPreview.jsx`) con «Borrador actual» / «En la web», y las listas de pares (destacados, áreas, beneficios) marcan nuevo/modificado/«Se eliminará» con Deshacer y Restaurar (`ContentLiveContext` + `useListChanges`). Sin historial de revisiones: necesitaría una tabla propia.
+- Helper compartido `backend/src/modules/drafts/pendingChanges.js` (`pickPending`, `revivePending`).
+
 ## Publicar con resumen, papelera única e historial con cambios (UX-A02, A03, M03) — 9 de diciembre de 2026
 
 - «Publicar en la web» (Contenido y Carreras) abre siempre un resumen con los elementos nuevos, modificados, eliminados o movidos (`describeChanges` en `helpers/contentChanges.js`) y la nota para el historial; en Contenido ofrece «Ver vista previa», que ahora también tiene «Publicar en la web». `confirm` acepta `details`, `note` y `secondaryText` (respuesta `"secondary"`).
 - Todos los editores usan la misma papelera discreta (`molecules/removeButton.jsx`, movida desde `careers/`); en Contenido, lo borrado queda como «Se eliminará» con «Restaurar».
 - Historial de Contenido: «Ver cambios» muestra qué cambió respecto a la revisión anterior y «Restaurar» enumera cómo cambiará la web antes de confirmar.
-- Pendiente: deshacer al quitar elementos en Carreras (no tiene comparación con la web por elemento).
+- Deshacer al quitar elementos en Carreras: resuelto en el paso «Modelo único de borrador».
 
 ## Base común de UX del panel (UX-B06, UX-M01, UX-A05) — 9 de diciembre de 2026
 

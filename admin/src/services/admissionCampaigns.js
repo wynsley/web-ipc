@@ -25,6 +25,16 @@ export const unpublishCampaign = (campaign) =>
     version: campaign.version,
   });
 
+export const publishCampaignChanges = (campaign) =>
+  request("/" + campaign.id + "/publish-changes", "POST", {
+    version: campaign.version,
+  });
+
+export const discardCampaignChanges = (campaign) =>
+  request("/" + campaign.id + "/pending", "DELETE", {
+    version: campaign.version,
+  });
+
 export const finishCampaign = (campaign) =>
   request("/" + campaign.id + "/finish", "POST", {
     version: campaign.version,

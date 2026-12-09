@@ -44,6 +44,9 @@ La primera entrega conecta la sección Eventos del panel con la agenda de `/even
 | PATCH /api/v1/admin/events/:id | Recibe version y los campos modificados. Edita un borrador. |
 | POST /api/v1/admin/events/:id/publish | Recibe version. Hace visible el borrador. |
 | POST /api/v1/admin/events/:id/unpublish | Recibe version. Retira el evento y permite volver a editarlo o eliminarlo. |
+| PATCH /api/v1/admin/events/:id (publicado) | Guarda los cambios como pendientes (`pendingChanges`) sin tocar la web; las fechas se rechazan con 422 `EVENT_DATES_LOCKED` (usar reprogramar/posponer). |
+| POST /api/v1/admin/events/:id/publish-changes | Recibe version. Aplica los cambios pendientes. |
+| DELETE /api/v1/admin/events/:id/pending | Recibe version. Descarta los cambios pendientes. |
 | DELETE /api/v1/admin/events/:id | Recibe version. Elimina definitivamente un borrador (`published: false`), responde 204 y registra `event.deleted` en auditoría. Rechaza eventos publicados con 409. |
 
 Las listas devuelven hasta 20 eventos ordenados por inicio e identificador. Los cambios se consultan automáticamente según la política descrita arriba. Las rutas de gestión requieren un JWT con rol admin o events. Las escrituras requieren además las cabeceras del cliente, CSRF y cuerpo JSON. El backend responde 409 ante una versión obsoleta o una transición incompatible. Cada cambio y su registro de auditoría se confirman en la misma transacción.

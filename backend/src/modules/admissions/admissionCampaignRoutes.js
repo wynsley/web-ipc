@@ -50,8 +50,26 @@ export function createAdminAdmissionRoutes(campaigns, auth, config) {
   routes.patch("/:id", requireCsrf, async (c) => {
     const id = assertCampaignId(c);
     const { version, ...changes } = await readInput(c, campaignEditInput);
+    // Si está publicada, los cambios quedan pendientes hasta «Publicar cambios».
+    const save = (await campaigns.isPublished(id)) ? campaigns.saveChanges : campaigns.update;
     return c.json({
-      data: await campaigns.update(c.get("actor"), c.get("requestId"), id, version, changes),
+      data: await save(c.get("actor"), c.get("requestId"), id, version, changes),
+    });
+  });
+
+  routes.post("/:id/publish-changes", requireCsrf, async (c) => {
+    const id = assertCampaignId(c);
+    const { version } = await readInput(c, campaignVersionInput);
+    return c.json({
+      data: await campaigns.publishChanges(c.get("actor"), c.get("requestId"), id, version),
+    });
+  });
+
+  routes.delete("/:id/pending", requireCsrf, async (c) => {
+    const id = assertCampaignId(c);
+    const { version } = await readInput(c, campaignVersionInput);
+    return c.json({
+      data: await campaigns.discardChanges(c.get("actor"), c.get("requestId"), id, version),
     });
   });
 

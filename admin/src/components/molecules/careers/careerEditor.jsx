@@ -13,8 +13,6 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
     onChange((current) => ({ ...current, [key]: value }));
   };
 
-
-
   return (
     <div className="grid grid-cols-1 gap-6">
       <EditorSection title="Datos generales y portada">
@@ -77,6 +75,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="highlights"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(highlights) =>
           onChange((current) => ({ ...current, highlights }))
         }
@@ -91,6 +90,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="learningAreas"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(learningAreas) =>
           onChange((current) => ({ ...current, learningAreas }))
         }
@@ -131,6 +131,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="benefits"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(benefits) =>
           onChange((current) => ({ ...current, benefits }))
         }

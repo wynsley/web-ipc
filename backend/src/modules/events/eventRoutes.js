@@ -86,14 +86,41 @@ export function createAdminEventRoutes(events, auth, config) {
   );
   routes.patch("/:id", requireCsrf, async (c) => {
     const { version, ...changes } = await readInput(c, editInput);
+    const id = c.req.param("id");
+    // Un evento publicado no cambia en la web al editarlo: los cambios quedan
+    // pendientes hasta «Publicar cambios».
+    const current = await events.get(id);
+    const data = current.published
+      ? await events.saveChanges(c.get("actor"), c.get("requestId"), id, version, changes)
+      : await events.update(
+          c.get("actor"),
+          c.get("requestId"),
+          id,
+          version,
+          changes,
+          "event.edited",
+        );
+    return c.json({ data });
+  });
+  routes.post("/:id/publish-changes", requireCsrf, async (c) => {
+    const { version } = await readInput(c, versionInput);
     return c.json({
-      data: await events.update(
+      data: await events.publishChanges(
         c.get("actor"),
         c.get("requestId"),
         c.req.param("id"),
         version,
-        changes,
-        "event.edited",
+      ),
+    });
+  });
+  routes.delete("/:id/pending", requireCsrf, async (c) => {
+    const { version } = await readInput(c, versionInput);
+    return c.json({
+      data: await events.discardChanges(
+        c.get("actor"),
+        c.get("requestId"),
+        c.req.param("id"),
+        version,
       ),
     });
   });

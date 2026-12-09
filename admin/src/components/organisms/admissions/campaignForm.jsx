@@ -120,7 +120,7 @@ export function CampaignForm({
           size="sm"
           text={
             isPublished
-              ? "Los cambios que guardes se reflejarán inmediatamente en /admissions."
+              ? "Los cambios se guardan como pendientes: /admissions sigue mostrando la versión actual hasta que pulses «Publicar cambios»."
               : "Completa la información de la izquierda, la fecha del examen y el afiche completo. Se guardará como borrador único hasta que decidas publicarla."
           }
           className="mt-1"
@@ -280,7 +280,7 @@ export function CampaignForm({
             busy
               ? "Guardando…"
               : isPublished
-                ? "Guardar cambios en vivo"
+                ? "Guardar cambios pendientes"
                 : "Guardar borrador"
           }
           disabled={busy}

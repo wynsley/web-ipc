@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useUnsavedChanges } from "../context/unsavedChangesContext";
 import {
   deleteCampaign,
+  discardCampaignChanges,
   finishCampaign,
   getCurrentCampaign,
   listCampaignHistory,
   publishCampaign,
+  publishCampaignChanges,
   unpublishCampaign,
 } from "../services/admissionCampaigns";
 import { useFeedback } from "../context/feedbackContext";
@@ -177,6 +179,18 @@ export function useAdmissionCampaigns() {
   async function unpublish() {
     if (busy || !campaign || campaign.status !== "published" || !(await confirmExit()))
       return;
+    const accepted = await confirm({
+      tone: "danger",
+      title: "¿Retirar la convocatoria de la web?",
+      message:
+        "Dejará de mostrarse en la página de Admisión y volverá a borrador hasta que la publiques de nuevo.",
+      note: campaign.pendingChanges
+        ? "Los cambios sin publicar pasarán al borrador."
+        : undefined,
+      confirmText: "Pasar a borrador",
+    });
+    if (!accepted) return;
+    setEditor(null);
     setBusy(true);
     setActionError("");
     setNotice("");
@@ -184,6 +198,40 @@ export function useAdmissionCampaigns() {
       await unpublishCampaign(campaign);
       setNotice(
         "Convocatoria pasada a borrador. Dejó de mostrarse en la web hasta que vuelvas a publicarla.",
+      );
+      refresh();
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runPendingAction(publishing) {
+    if (busy || !campaign?.pendingChanges || !(await confirmExit())) return;
+    const accepted = await confirm({
+      tone: publishing ? undefined : "danger",
+      title: publishing
+        ? "¿Publicar los cambios de la convocatoria?"
+        : "¿Descartar los cambios sin publicar?",
+      message: publishing
+        ? "La página de Admisión mostrará la nueva versión en cuanto confirmes."
+        : "Se perderán los cambios guardados sin publicar. La web sigue igual.",
+      confirmText: publishing ? "Publicar cambios" : "Descartar cambios",
+    });
+    if (!accepted) return;
+    setEditor(null);
+    setBusy(true);
+    setActionError("");
+    setNotice("");
+    try {
+      await (publishing ? publishCampaignChanges : discardCampaignChanges)(
+        campaign,
+      );
+      setNotice(
+        publishing
+          ? "Cambios publicados en /admissions."
+          : "Cambios descartados. La convocatoria queda como está publicada.",
       );
       refresh();
     } catch (failure) {
@@ -250,6 +298,8 @@ export function useAdmissionCampaigns() {
     unpublish,
     confirmFinish,
     confirmDelete,
+    publishChanges: () => runPendingAction(true),
+    discardChanges: () => runPendingAction(false),
     refresh,
   };
 }

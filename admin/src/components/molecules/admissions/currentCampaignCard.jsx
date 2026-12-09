@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Image } from "@ipc/image";
 import { FiCalendar, FiCheckCircle, FiClock } from "react-icons/fi";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
@@ -8,6 +9,27 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { CampaignForm } from "../../organisms/admissions/campaignForm";
 
+const PENDING_LABELS = {
+  eyebrow: "etiqueta",
+  title: "título",
+  examDate: "fecha del examen",
+  examDateLabel: "texto de la fecha",
+  introduction: "introducción",
+  description: "descripción",
+  guidanceTitle: "título de orientación",
+  guidance: "orientación",
+  ctaLabel: "botón",
+  bannerUrl: "afiche",
+  bannerAlt: "texto alternativo del afiche",
+};
+
+function describePending(fields) {
+  const labels = fields
+    .filter((field) => !(field === "examDateLabel" && fields.includes("examDate")))
+    .map((field) => PENDING_LABELS[field] ?? field);
+  return labels.join(", ");
+}
+
 export function CurrentCampaignCard({
   campaign,
   busy,
@@ -17,10 +39,18 @@ export function CurrentCampaignCard({
   onSavedEdit,
   onPublish,
   onUnpublish,
+  onPublishChanges,
+  onDiscardChanges,
   onRequestConfirm,
 }) {
-  const preview = useImagePreview({ file: null, url: campaign.bannerUrl });
   const isPublished = campaign.status === "published";
+  const pendingFields = isPublished ? Object.keys(campaign.pendingChanges ?? {}) : [];
+  const hasPending = pendingFields.length > 0;
+  // Versión con los cambios pendientes aplicados: se edita y se puede previsualizar.
+  const withPending = { ...campaign, ...(campaign.pendingChanges ?? {}) };
+  const [showPending, setShowPending] = useState(false);
+  const shown = hasPending && showPending ? withPending : campaign;
+  const preview = useImagePreview({ file: null, url: shown.bannerUrl });
 
   return (
     <article
@@ -38,7 +68,8 @@ export function CurrentCampaignCard({
                 : "En preparación (borrador)"
             }
           />
-          {!campaign.bannerUrl && (
+          {hasPending && <Badge variant="warning" text="Cambios sin publicar" />}
+          {!shown.bannerUrl && (
             <Badge variant="neutral" text="Sin afiche cargado" />
           )}
         </div>
@@ -50,21 +81,57 @@ export function CurrentCampaignCard({
         </span>
       </div>
 
+      {hasPending && (
+        <div className="flex flex-col gap-3 border-b border-line bg-[#f59e0b]/10 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <Paragraph
+            size="small"
+            variant="ink"
+            text={`Tienes cambios guardados sin publicar (${describePending(pendingFields)}). ${
+              showPending
+                ? "Estás viendo la versión con los cambios."
+                : "Estás viendo lo que muestra la web ahora."
+            }`}
+          />
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              variant="link"
+              size="sm"
+              aria-pressed={showPending}
+              text={showPending ? "Ver versión publicada" : "Ver con los cambios"}
+              onClick={() => setShowPending((value) => !value)}
+            />
+            <Button
+              size="sm"
+              text="Publicar cambios"
+              disabled={busy}
+              onClick={onPublishChanges}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              text="Descartar"
+              disabled={busy}
+              onClick={onDiscardChanges}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-[1.15fr_0.85fr] lg:p-6">
         <div className="min-w-0 space-y-3">
           <div>
             <span className="block font-poppins text-xs font-bold tracking-wider text-orange uppercase">
-              {campaign.eyebrow}
+              {shown.eyebrow}
             </span>
-            <Title level="h3" text={campaign.title} className="mt-1" />
+            <Title level="h3" text={shown.title} className="mt-1" />
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-lg border border-blue-light/25 bg-blue/12 px-3 py-1.5 font-poppins text-sm font-semibold text-blue-light">
             <FiCalendar aria-hidden="true" />
-            <span>{campaign.examDateLabel}</span>
+            <span>{shown.examDateLabel}</span>
           </div>
 
-          {campaign.examDate && (
+          {shown.examDate && (
             <Paragraph
               size="sm"
               className="text-xs"
@@ -72,26 +139,26 @@ export function CurrentCampaignCard({
             />
           )}
 
-          <Paragraph size="sm" variant="ink" text={campaign.introduction} />
-          <Paragraph size="sm" text={campaign.description} />
+          <Paragraph size="sm" variant="ink" text={shown.introduction} />
+          <Paragraph size="sm" text={shown.description} />
 
           <div className="rounded-lg border border-line/80 bg-surface/70 px-3.5 py-2.5">
             <span className="block font-poppins text-xs font-semibold text-ink">
-              {campaign.guidanceTitle}
+              {shown.guidanceTitle}
             </span>
-            <Paragraph size="sm" className="mt-1 text-xs" text={campaign.guidance} />
+            <Paragraph size="sm" className="mt-1 text-xs" text={shown.guidance} />
           </div>
 
           <span className="inline-block rounded-md border border-orange/35 bg-orange/15 px-3 py-1 font-poppins text-xs font-semibold text-orange">
-            Botón: {campaign.ctaLabel}
+            Botón: {shown.ctaLabel}
           </span>
         </div>
 
         <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-blue-dark/70 p-3">
-          {campaign.bannerUrl && preview.src ? (
+          {shown.bannerUrl && preview.src ? (
             <Image
               src={preview.src}
-              alt={campaign.bannerAlt || campaign.title}
+              alt={shown.bannerAlt || shown.title}
               className="w-full overflow-hidden rounded-lg"
               imageClassName="mx-auto h-auto max-h-80 w-full object-contain"
             />
@@ -120,7 +187,9 @@ export function CurrentCampaignCard({
               isEditing
                 ? "Cerrar edición"
                 : isPublished
-                  ? "Editar información / afiche"
+                  ? hasPending
+                    ? "Seguir editando cambios"
+                    : "Editar información / afiche"
                   : "Editar borrador"
             }
             disabled={busy}
@@ -168,13 +237,11 @@ export function CurrentCampaignCard({
         </div>
       </div>
 
-
-
       {isEditing && (
         <div className="border-t border-line bg-surface/45 p-5 sm:p-6">
           <CampaignForm
             key={campaign.id + ":" + campaign.version}
-            campaign={campaign}
+            campaign={withPending}
             inline
             onCancel={onCancelEdit}
             onSaved={onSavedEdit}
