@@ -135,7 +135,7 @@ export function SidebarNav({ admin, busy, onLogout }) {
               weight="bold"
               text={admin.name}
               title={admin.name}
-              className="line-clamp-2 break-words"
+              className="line-clamp-2 wrap-break-word"
             />
             <Badge variant="institutional" text={ROLE_LABELS[admin.role]} />
           </div>
