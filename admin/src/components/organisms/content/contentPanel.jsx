@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { FiFileText } from "react-icons/fi";
 import { CONTENT_SECTION_TABS } from "../../../helpers/contentMeta";
 import { useContentManager } from "../../../hooks/useContentManager";
 import { Badge } from "../../atoms/badge";
@@ -11,6 +13,7 @@ import { ContentBlockWorkspace } from "./contentBlockWorkspace";
 
 export function ContentPanel() {
   const manager = useContentManager();
+  const [onlyDrafts, setOnlyDrafts] = useState(false);
 
   if (manager.activeBlock && manager.draft) {
     return (
@@ -42,6 +45,12 @@ export function ContentPanel() {
     );
   }
 
+  const items = manager.catalog?.items ?? [];
+  const draftsInSection = items.filter((item) => item.hasDraftChanges).length;
+  const visibleItems = onlyDrafts
+    ? items.filter((item) => item.hasDraftChanges)
+    : items;
+
   return (
     <section className="mt-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -63,7 +72,7 @@ export function ContentPanel() {
             {manager.catalog.counts.withDrafts > 0 && (
               <Badge
                 variant="warning"
-                text={`${manager.catalog.counts.withDrafts} con borrador pendiente`}
+                text={`${manager.catalog.counts.withDrafts} con borrador sin publicar`}
               />
             )}
           </div>
@@ -110,8 +119,39 @@ export function ContentPanel() {
       )}
 
       {manager.catalog && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <Paragraph
+            size="sm"
+            text={
+              onlyDrafts
+                ? `Mostrando ${visibleItems.length} bloque(s) con borrador sin publicar.`
+                : `Mostrando ${visibleItems.length} bloque(s).`
+            }
+          />
+          <Button
+            type="button"
+            variant={onlyDrafts ? "primary" : "secondary"}
+            size="sm"
+            aria-pressed={onlyDrafts}
+            disabled={manager.loading}
+            onClick={() => setOnlyDrafts((value) => !value)}
+          >
+            <FiFileText aria-hidden="true" />
+            Solo borradores sin publicar ({draftsInSection})
+          </Button>
+        </div>
+      )}
+
+      {manager.catalog && onlyDrafts && visibleItems.length === 0 && (
+        <StatusBanner
+          className="mt-4"
+          text="No hay borradores pendientes en esta sección: todo lo guardado ya está publicado."
+        />
+      )}
+
+      {manager.catalog && (
         <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {manager.catalog.items.map((block) => (
+          {visibleItems.map((block) => (
             <ContentBlockCard
               key={block.key}
               block={block}

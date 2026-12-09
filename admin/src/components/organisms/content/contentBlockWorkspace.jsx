@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FiArrowLeft,
   FiClock,
@@ -31,6 +31,7 @@ import { TimelineBlockEditor } from "../../molecules/content/editors/timelineBlo
 import { WellbeingBlockEditor } from "../../molecules/content/editors/wellbeingBlockEditor";
 import { BlockLocations } from "../../molecules/content/blockLocations";
 import { ContentPreview } from "../../molecules/content/contentPreview";
+import { ContentSaveStatus } from "../../molecules/content/contentSaveStatus";
 import { ContentRevisionHistory } from "../../molecules/content/contentRevisionHistory";
 import { Field } from "../../molecules/field";
 import { StatusBanner } from "../../molecules/statusBanner";
@@ -82,11 +83,35 @@ export function ContentBlockWorkspace({
   const [previewSource, setPreviewSource] = useState("draft");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
+  const editorRef = useRef(null);
+
+  useEffect(() => {
+    if (workspaceTab !== "edit" || Object.keys(fieldErrors || {}).length === 0)
+      return;
+    const target = editorRef.current?.querySelector(
+      '[aria-invalid="true"], [role="alert"]',
+    );
+    if (!target) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    target.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "center",
+    });
+    const focusable = target.matches("input, textarea, select")
+      ? target
+      : target.closest("div")?.querySelector("input, textarea, select, button");
+    focusable?.focus({ preventScroll: true });
+  }, [fieldErrors, workspaceTab]);
+
   const Editor = EDITORS[block.key];
   const status = contentStatusMeta(block);
   const canCompareLive = Boolean(block.publishedData);
   const previewData =
-    previewSource === "published" && canCompareLive ? block.publishedData : draft;
+    previewSource === "published" && canCompareLive
+      ? block.publishedData
+      : draft;
 
   return (
     <div className="mt-6 space-y-5">
@@ -121,7 +146,10 @@ export function ContentBlockWorkspace({
               <Badge variant="institutional" text={block.sectionLabel} />
               <Badge variant={status.variant} text={status.label} />
               {dirty && (
-                <Badge variant="warning" text="Cambios sin guardar en memoria" />
+                <Badge
+                  variant="warning"
+                  text="Cambios sin guardar en memoria"
+                />
               )}
             </div>
             <Title level="h3" text={block.title} />
@@ -153,21 +181,27 @@ export function ContentBlockWorkspace({
         />
       </div>
 
-      {notice && <StatusBanner role="status" variant="success" text={notice} />}
-      {error && (
-        <div role="alert" className="space-y-2">
-          <StatusBanner variant="danger" text={error} />
-        </div>
+      {workspaceTab !== "edit" && (
+        <>
+          {notice && (
+            <StatusBanner role="status" variant="success" text={notice} />
+          )}
+          {error && <StatusBanner role="alert" variant="danger" text={error} />}
+        </>
       )}
 
       {workspaceTab === "edit" && Editor && (
         <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
-          <Editor
-            data={draft}
-            onChange={onDraftChange}
-            fieldErrors={fieldErrors}
-            disabled={busy}
-          />
+          <ContentSaveStatus block={block} dirty={dirty} />
+
+          <div ref={editorRef} className="space-y-5">
+            <Editor
+              data={draft}
+              onChange={onDraftChange}
+              fieldErrors={fieldErrors}
+              disabled={busy}
+            />
+          </div>
 
           <div className="grid grid-cols-1 gap-4 border-t border-line pt-5">
             <Field
@@ -236,6 +270,15 @@ export function ContentBlockWorkspace({
                   </Button>
                 )}
               </div>
+            </div>
+
+            <div aria-live="polite" className="space-y-3 empty:hidden">
+              {notice && !error && (
+                <StatusBanner role="status" variant="success" text={notice} />
+              )}
+              {error && (
+                <StatusBanner role="alert" variant="danger" text={error} />
+              )}
             </div>
 
             {confirmDiscard && (

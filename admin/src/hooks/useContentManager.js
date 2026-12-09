@@ -4,6 +4,7 @@ import {
   areContentValuesEqual,
   cloneContentData,
 } from "../helpers/contentMeta";
+import { formatLimaTime } from "../helpers/eventDates";
 import {
   discardContentDraft,
   getContentBlock,
@@ -31,7 +32,9 @@ export function useContentManager() {
   const [notice, setNotice] = useState("");
 
   const dirty = Boolean(
-    activeBlock && draft && !areContentValuesEqual(draft, activeBlock.draftData),
+    activeBlock &&
+    draft &&
+    !areContentValuesEqual(draft, activeBlock.draftData),
   );
   const confirmExit = useDraftGuard(dirty, busy);
 
@@ -58,7 +61,9 @@ export function useContentManager() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message || "No se pudo cargar el contenido institucional.");
+        setError(
+          err.message || "No se pudo cargar el contenido institucional.",
+        );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -132,6 +137,7 @@ export function useContentManager() {
 
   const updateDraft = useCallback((updater) => {
     setFieldErrors({});
+    setNotice("");
     setDraft((current) =>
       typeof updater === "function" ? updater(current) : updater,
     );
@@ -171,7 +177,7 @@ export function useContentManager() {
       );
       applyServerBlock(updated);
       setNotice(
-        "Borrador guardado. La web pública conserva su versión actual hasta que publiques.",
+        `Borrador guardado a las ${formatLimaTime(updated.updatedAt || Date.now()).replace(/\.$/, "")}. La web pública no cambia hasta que pulses «Publicar en la web».`,
       );
     } catch (err) {
       handleError(err, "No se pudo guardar el borrador.");

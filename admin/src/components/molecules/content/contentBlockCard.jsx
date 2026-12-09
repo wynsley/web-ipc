@@ -28,15 +28,15 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <div className="font-poppins text-xs text-muted">
-          {block.publishedAt ? (
+          {block.hasDraftChanges && block.updatedAt ? (
+            <span className="text-[#fbbf24]">
+              Borrador guardado: {formatLimaDateTime(block.updatedAt)}
+              {block.updatedByName ? ` · ${block.updatedByName}` : ""}
+            </span>
+          ) : block.publishedAt ? (
             <span>
               Publicado: {formatLimaDateTime(block.publishedAt)}
               {block.publishedByName ? ` · ${block.publishedByName}` : ""}
-            </span>
-          ) : block.updatedAt ? (
-            <span>
-              Borrador: {formatLimaDateTime(block.updatedAt)}
-              {block.updatedByName ? ` · ${block.updatedByName}` : ""}
             </span>
           ) : (
             <span>Aún sin editar en el panel</span>
