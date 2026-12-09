@@ -15,14 +15,15 @@ export function PhotoSlotField({
 }) {
   const presetSrc = MEDIA_PRESETS[item.preset] || "";
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+    <div className="grid grid-cols-1 gap-3">
       <InlineImagePicker
         label={label}
         value={item.imageUrl || ""}
         alt={item.alt}
         disabled={disabled}
         fallbackSrc={presetSrc}
-        fallbackLabel="Foto actual del sitio"
+        fallbackLabel="Foto actual del sitio (incluida en el código)"
+        size="lg"
         errorMessage={fieldErrorFor(fieldErrors, `${errorPath}.imageUrl`)}
         onChange={(imageUrl) => onChange({ imageUrl })}
       />

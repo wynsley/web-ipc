@@ -29,3 +29,33 @@ test("medios: estado, usos y vista previa tras reemplazo", () => {
   assert.equal(auditActionInfo("image.deleted").severity, "danger");
   assert.equal(auditActionInfo("image.replaced").severity, "warning");
 });
+
+test("cada bloque de Contenido dice en qué página y sección se ve", async () => {
+  const { CONTENT_LOCATIONS, contentLocations, defaultPublicSiteUrl, publicSiteHref } =
+    await import("../src/helpers/contentLocations.js");
+  const keys = [
+    "site.contact", "home.hero", "home.stats", "home.agreements", "admissions.fees",
+    "admissions.process", "about.identity", "about.timeline", "about.team", "alumni.stats",
+    "alumni.graduates", "studentLife.wellbeing", "studentLife.activities",
+    "studentLife.infrastructure", "privacy.policy",
+  ];
+  assert.deepEqual(Object.keys(CONTENT_LOCATIONS).sort(), [...keys].sort());
+  for (const key of keys) {
+    for (const location of contentLocations(key)) {
+      assert.ok(location.page && location.section && location.path.startsWith("/"));
+    }
+  }
+  assert.deepEqual(contentLocations("otro.bloque", ["Inicio"]), [
+    { page: "Inicio", section: "", path: "" },
+  ]);
+  assert.equal(publicSiteHref("/student-life", "https://ipc.edu.pe/"), "https://ipc.edu.pe/student-life");
+  assert.equal(publicSiteHref("", "https://ipc.edu.pe"), "");
+  assert.equal(
+    defaultPublicSiteUrl({ port: "5174", protocol: "http:", hostname: "localhost", origin: "x" }),
+    "http://localhost:5173",
+  );
+  assert.equal(
+    defaultPublicSiteUrl({ port: "", protocol: "https:", hostname: "ipc.edu.pe", origin: "https://ipc.edu.pe" }),
+    "https://ipc.edu.pe",
+  );
+});

@@ -29,6 +29,7 @@ import { StatsBlockEditor } from "../../molecules/content/editors/statsBlockEdit
 import { TeamBlockEditor } from "../../molecules/content/editors/teamBlockEditor";
 import { TimelineBlockEditor } from "../../molecules/content/editors/timelineBlockEditor";
 import { WellbeingBlockEditor } from "../../molecules/content/editors/wellbeingBlockEditor";
+import { BlockLocations } from "../../molecules/content/blockLocations";
 import { ContentPreview } from "../../molecules/content/contentPreview";
 import { ContentRevisionHistory } from "../../molecules/content/contentRevisionHistory";
 import { Field } from "../../molecules/field";
@@ -130,16 +131,7 @@ export function ContentBlockWorkspace({
               text={block.description}
             />
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {block.pages.map((page) => (
-              <span
-                key={page}
-                className="rounded-md border border-line bg-soft px-2 py-1 font-poppins text-xs text-muted"
-              >
-                {page}
-              </span>
-            ))}
-          </div>
+          <BlockLocations blockKey={block.key} pages={block.pages} />
         </div>
 
         <TabsBar

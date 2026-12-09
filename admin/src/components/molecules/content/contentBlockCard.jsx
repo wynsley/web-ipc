@@ -5,6 +5,7 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { BlockLocations } from "./blockLocations";
 
 export function ContentBlockCard({ block, disabled, onOpen }) {
   const status = contentStatusMeta(block);
@@ -22,16 +23,7 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
           <Paragraph size="sm" text={block.description} className="mt-1" />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {block.pages.map((page) => (
-            <span
-              key={page}
-              className="rounded-md border border-line bg-soft px-2 py-0.5 font-poppins text-xs text-muted"
-            >
-              {page}
-            </span>
-          ))}
-        </div>
+        <BlockLocations blockKey={block.key} pages={block.pages} compact />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">

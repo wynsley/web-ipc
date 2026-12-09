@@ -17,7 +17,7 @@ export function TextareaField({
   const counted = showCount && props.maxLength;
   const overLimit = counted && length > props.maxLength;
   return (
-    <div className={`grid grid-cols-1 gap-1.5 ${className}`.trim()}>
+    <div className={`grid grid-cols-1 content-start gap-1.5 ${className}`.trim()}>
       <Label htmlFor={id} text={label} />
       <Textarea
         id={id}

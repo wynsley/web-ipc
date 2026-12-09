@@ -6,7 +6,7 @@ import { Paragraph } from "../atoms/paragraph";
 export function Field({ label, className = "", errorMessage, ...props }) {
   const id = useId();
   return (
-    <div className={`grid grid-cols-1 gap-1.5 ${className}`.trim()}>
+    <div className={`grid grid-cols-1 content-start gap-1.5 ${className}`.trim()}>
       <Label htmlFor={id} text={label} />
       <Input
         id={id}

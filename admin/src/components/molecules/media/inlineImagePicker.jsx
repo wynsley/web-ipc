@@ -1,14 +1,20 @@
 import { useState } from "react";
-import { FiImage, FiX } from "react-icons/fi";
+import { FiImage, FiMaximize2, FiX } from "react-icons/fi";
 import { Image } from "@ipc/image";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { uploadImage } from "../../../services/images";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Field } from "../field";
+import { ImageLightbox } from "./imageLightbox";
 import { LocalImageInput } from "./localImageInput";
 import { MediaLibraryBrowser } from "./mediaLibraryBrowser";
 import { MediaSourceTabs } from "./mediaSourceTabs";
+
+const THUMB_SIZE = {
+  md: "h-20 w-20",
+  lg: "aspect-video w-full sm:w-56",
+};
 
 export function InlineImagePicker({
   label = "Fotografía",
@@ -19,8 +25,11 @@ export function InlineImagePicker({
   // Foto que se muestra si no se elige ninguna (p. ej. la foto base del sitio).
   fallbackSrc = "",
   fallbackLabel = "",
+  // md: retrato cuadrado; lg: foto horizontal grande (portada y galerías).
+  size = "md",
   onChange,
 }) {
+  const [zoomed, setZoomed] = useState(false);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(
     value && !value.startsWith("/api/v1/media/") ? "link" : "file",
@@ -47,20 +56,34 @@ export function InlineImagePicker({
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface/60 p-2.5">
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-line bg-blue-dark">
-          {previewSrc ? (
+        {previewSrc ? (
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            aria-label={`Ampliar ${label}`}
+            title="Ver en grande"
+            className={`group relative shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-line bg-blue-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${THUMB_SIZE[size] || THUMB_SIZE.md}`}
+          >
             <Image
               src={previewSrc}
               alt={alt || label}
               className="h-full w-full"
-              imageClassName="object-cover object-top"
+              imageClassName="object-cover transition-transform duration-200 group-hover:scale-105"
             />
-          ) : (
-            <div className="grid h-full w-full place-items-center text-white/60">
-              <FiImage aria-hidden="true" className="h-5 w-5" />
-            </div>
-          )}
-        </div>
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 bottom-1.5 grid h-7 w-7 place-items-center rounded-md bg-black/60 text-white opacity-90 transition-opacity group-hover:opacity-100"
+            >
+              <FiMaximize2 className="h-3.5 w-3.5" />
+            </span>
+          </button>
+        ) : (
+          <div
+            className={`grid shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-blue-dark text-white/60 ${THUMB_SIZE[size] || THUMB_SIZE.md}`}
+          >
+            <FiImage aria-hidden="true" className="h-5 w-5" />
+          </div>
+        )}
 
         <div className="min-w-40 flex-1">
           <Paragraph
@@ -172,6 +195,15 @@ export function InlineImagePicker({
             />
           )}
         </div>
+      )}
+
+      {zoomed && previewSrc && (
+        <ImageLightbox
+          src={previewSrc}
+          alt={alt || label}
+          caption={alt || label}
+          onClose={() => setZoomed(false)}
+        />
       )}
 
       {(localError || errorMessage) && (
