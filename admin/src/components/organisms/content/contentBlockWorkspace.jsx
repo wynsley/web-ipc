@@ -9,6 +9,8 @@ import {
   FiSave,
   FiUploadCloud,
 } from "react-icons/fi";
+import { ContentLiveContext } from "../../../context/contentLiveContext";
+import { liveContentData } from "../../../helpers/contentChanges";
 import { contentStatusMeta } from "../../../helpers/contentMeta";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
@@ -30,6 +32,7 @@ import { TeamBlockEditor } from "../../molecules/content/editors/teamBlockEditor
 import { TimelineBlockEditor } from "../../molecules/content/editors/timelineBlockEditor";
 import { WellbeingBlockEditor } from "../../molecules/content/editors/wellbeingBlockEditor";
 import { BlockLocations } from "../../molecules/content/blockLocations";
+import { ContentChangesSummary } from "../../molecules/content/contentChangesSummary";
 import { ContentPreview } from "../../molecules/content/contentPreview";
 import { ContentSaveStatus } from "../../molecules/content/contentSaveStatus";
 import { ContentRevisionHistory } from "../../molecules/content/contentRevisionHistory";
@@ -108,6 +111,7 @@ export function ContentBlockWorkspace({
   const Editor = EDITORS[block.key];
   const status = contentStatusMeta(block);
   const canCompareLive = Boolean(block.publishedData);
+  const live = liveContentData(block);
   const previewData =
     previewSource === "published" && canCompareLive
       ? block.publishedData
@@ -193,14 +197,17 @@ export function ContentBlockWorkspace({
       {workspaceTab === "edit" && Editor && (
         <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
           <ContentSaveStatus block={block} dirty={dirty} />
+          <ContentChangesSummary live={live} draft={draft} />
 
           <div ref={editorRef} className="space-y-5">
-            <Editor
-              data={draft}
-              onChange={onDraftChange}
-              fieldErrors={fieldErrors}
-              disabled={busy}
-            />
+            <ContentLiveContext.Provider value={live}>
+              <Editor
+                data={draft}
+                onChange={onDraftChange}
+                fieldErrors={fieldErrors}
+                disabled={busy}
+              />
+            </ContentLiveContext.Provider>
           </div>
 
           <div className="grid grid-cols-1 gap-4 border-t border-line pt-5">

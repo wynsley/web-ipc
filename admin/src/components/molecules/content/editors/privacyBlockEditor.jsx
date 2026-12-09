@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Button } from "../../../atoms/button";
@@ -7,8 +8,11 @@ import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const sectionsChanges = useListChanges("sections", data.sections, onChange);
   const [sectionsListRef, revealSections] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
@@ -90,10 +94,13 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={sectionsListRef} className="grid grid-cols-1 gap-3">
           {data.sections.map((section, index) => (
+            <Fragment key={index}>
+            <RemovedItems changes={sectionsChanges} at={index} itemLabel="Sección" full={data.sections.length >= 12} disabled={disabled} />
             <div
-              key={index}
+              {...sectionsChanges.itemProps(index)}
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
+              <ItemChangeBadge changes={sectionsChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Sección ${index + 1}`} />
                 <Button
@@ -133,7 +140,9 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={sectionsChanges} at={data.sections.length} itemLabel="Sección" full={data.sections.length >= 12} disabled={disabled} />
         </div>
       </section>
     </div>

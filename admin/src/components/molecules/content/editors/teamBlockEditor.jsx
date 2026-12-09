@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Button } from "../../../atoms/button";
@@ -8,8 +9,11 @@ import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const membersChanges = useListChanges("members", data.members, onChange);
   const [membersListRef, revealMembers] = useListReveal();
   const updateMember = (index, key, value) => {
     onChange((current) => ({
@@ -87,10 +91,13 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div ref={membersListRef} className="grid grid-cols-1 gap-4">
         {data.members.map((member, index) => (
+          <Fragment key={index}>
+          <RemovedItems changes={membersChanges} at={index} itemLabel="Integrante" full={data.members.length >= 24} disabled={disabled} />
           <section
-            key={index}
+            {...membersChanges.itemProps(index)}
             className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={membersChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title
                 level="h5"
@@ -188,7 +195,9 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
               />
             </div>
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={membersChanges} at={data.members.length} itemLabel="Integrante" full={data.members.length >= 24} disabled={disabled} />
       </div>
     </div>
   );

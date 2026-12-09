@@ -65,3 +65,27 @@
     border-color: var(--color-blue-light);
   }
 }
+
+/* Estado de un elemento del borrador frente a la web (useListChanges). */
+[data-change] {
+  position: relative;
+}
+
+[data-change="new"] {
+  border-color: color-mix(in srgb, var(--color-blue-light) 70%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-blue-light);
+}
+
+[data-change="modified"] {
+  border-color: color-mix(in srgb, #f59e0b 65%, transparent);
+  box-shadow: inset 3px 0 0 #f59e0b;
+}
+
+[data-change="moved"] {
+  border-style: dashed;
+}
+
+/* Filas de un solo campo: sin barra lateral, solo la etiqueta en la esquina. */
+[data-change][data-compact] {
+  box-shadow: none;
+}

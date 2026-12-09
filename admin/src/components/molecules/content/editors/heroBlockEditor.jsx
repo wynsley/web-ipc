@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
@@ -9,10 +10,13 @@ import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 const MAX_SLIDES = 6;
 
 export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const slidesChanges = useListChanges("slides", data.slides, onChange);
   const [slidesListRef, revealSlides] = useListReveal();
   const setSlides = (update) =>
     onChange((current) => ({ ...current, slides: update(current.slides) }));
@@ -63,10 +67,13 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div ref={slidesListRef} className="grid grid-cols-1 gap-4">
         {data.slides.map((slide, index) => (
+          <Fragment key={index}>
+          <RemovedItems changes={slidesChanges} at={index} itemLabel="Diapositiva" full={data.slides.length >= MAX_SLIDES} disabled={disabled} />
           <section
-            key={index}
+            {...slidesChanges.itemProps(index)}
             className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={slidesChanges} index={index} disabled={disabled} />
             <EditableItemHeader
               title={`Foto ${index + 1}`}
               index={index}
@@ -86,7 +93,9 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
               }
             />
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={slidesChanges} at={data.slides.length} itemLabel="Diapositiva" full={data.slides.length >= MAX_SLIDES} disabled={disabled} />
       </div>
     </div>
   );

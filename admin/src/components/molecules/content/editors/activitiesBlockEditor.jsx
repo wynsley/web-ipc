@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
@@ -10,11 +11,14 @@ import { EditableItemHeader } from "./editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 const MIN_ITEMS = 3;
 const MAX_ITEMS = 12;
 
 export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
   const [itemsListRef, revealItems] = useListReveal();
   const setItems = (update) =>
     onChange((current) => ({ ...current, items: update(current.items) }));
@@ -56,10 +60,13 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
 
       <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
+          <Fragment key={index}>
+          <RemovedItems changes={itemsChanges} at={index} itemLabel="Actividad" full={data.items.length >= MAX_ITEMS} disabled={disabled} />
           <section
-            key={index}
+            {...itemsChanges.itemProps(index)}
             className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <EditableItemHeader
               title={item.title || `Actividad ${index + 1}`}
               index={index}
@@ -107,7 +114,9 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
               />
             </div>
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Actividad" full={data.items.length >= MAX_ITEMS} disabled={disabled} />
       </div>
     </div>
   );

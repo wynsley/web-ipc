@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   fieldErrorFor,
@@ -10,8 +11,11 @@ import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const milestonesChanges = useListChanges("milestones", data.milestones, onChange);
   const [milestonesListRef, revealMilestones] = useListReveal();
   const updateMilestone = (index, key, value) => {
     onChange((current) => ({
@@ -69,10 +73,13 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={milestonesListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.milestones.map((item, index) => (
+            <Fragment key={index}>
+            <RemovedItems changes={milestonesChanges} at={index} itemLabel="Hito" full={data.milestones.length >= 6} disabled={disabled} />
             <div
-              key={index}
+              {...milestonesChanges.itemProps(index)}
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
+              <ItemChangeBadge changes={milestonesChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title
                   level="h5"
@@ -124,7 +131,9 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={milestonesChanges} at={data.milestones.length} itemLabel="Hito" full={data.milestones.length >= 6} disabled={disabled} />
         </div>
       </section>
     </div>

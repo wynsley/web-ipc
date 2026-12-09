@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   fieldErrorFor,
@@ -10,6 +11,8 @@ import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 export function WellbeingBlockEditor({
   data,
@@ -17,6 +20,7 @@ export function WellbeingBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
   const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
@@ -85,10 +89,13 @@ export function WellbeingBlockEditor({
 
         <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.items.map((item, index) => (
+            <Fragment key={index}>
+            <RemovedItems changes={itemsChanges} at={index} itemLabel="Pilar" full={data.items.length >= 9} disabled={disabled} />
             <div
-              key={index}
+              {...itemsChanges.itemProps(index)}
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
+              <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Pilar ${index + 1}`} />
                 <Button
@@ -137,7 +144,9 @@ export function WellbeingBlockEditor({
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Pilar" full={data.items.length >= 9} disabled={disabled} />
         </div>
       </section>
     </div>

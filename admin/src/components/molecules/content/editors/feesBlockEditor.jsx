@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Button } from "../../../atoms/button";
@@ -6,8 +7,11 @@ import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { useListReveal } from "../../../../hooks/useListReveal";
 import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
   const [itemsListRef, revealItems] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
@@ -86,10 +90,13 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
         <div ref={itemsListRef} className="grid grid-cols-1 gap-3">
           {data.items.map((item, index) => (
+            <Fragment key={index}>
+            <RemovedItems changes={itemsChanges} at={index} itemLabel="Concepto" full={data.items.length >= 6} disabled={disabled} />
             <div
-              key={index}
+              {...itemsChanges.itemProps(index)}
               className="grid grid-cols-1 items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
             >
+              <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
               <Field
                 label={`Concepto ${index + 1}`}
                 value={item.label}
@@ -130,7 +137,9 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 <FiTrash2 aria-hidden="true" />
               </Button>
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Concepto" full={data.items.length >= 6} disabled={disabled} />
         </div>
       </section>
 
