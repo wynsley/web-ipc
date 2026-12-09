@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RoleRoute } from "./components/organisms/roleRoute";
 import { WorkspaceDashboard } from "./components/organisms/workspaceDashboard";
+import { AccountPage } from "./components/pages/accountPage";
 import { AreaPage } from "./components/pages/areaPage";
 import { WorkspacePage } from "./components/pages/workspacePage";
 import { WORKSPACE_AREAS } from "./data/workspaceAreas";
@@ -79,6 +80,7 @@ export function AdminApp() {
         }
       >
         <Route index element={<WorkspaceDashboard admin={session.admin} />} />
+        <Route path="/cuenta" element={<AccountPage admin={session.admin} />} />
         <Route
           path="/admision"
           element={<Navigate to="/admision/consultas" replace />}
@@ -86,7 +88,7 @@ export function AdminApp() {
         {WORKSPACE_AREAS.map((area) => (
           <Route
             key={area.slug}
-            path={area.path}
+            path={area.path + "/*"}
             element={
               <RoleRoute role={session.admin.role} allowed={area.roles}>
                 <AreaPage area={area} admin={session.admin} />

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAreaCrumb } from "../../../context/areaCrumbContext";
 import { FiFileText } from "react-icons/fi";
 import { CONTENT_SECTION_TABS } from "../../../helpers/contentMeta";
 import { useContentManager } from "../../../hooks/useContentManager";
@@ -13,7 +15,20 @@ import { ContentBlockWorkspace } from "./contentBlockWorkspace";
 
 export function ContentPanel() {
   const manager = useContentManager();
-  const [onlyDrafts, setOnlyDrafts] = useState(false);
+  const [params] = useSearchParams();
+  // El escritorio enlaza a /contenido?borradores=1 para ver solo lo pendiente.
+  const [onlyDrafts, setOnlyDrafts] = useState(params.get("borradores") === "1");
+  useAreaCrumb(manager.activeBlock?.title);
+
+  if (manager.blockLoading) {
+    return (
+      <Paragraph
+        role="status"
+        text="Abriendo el bloque…"
+        className="mt-6"
+      />
+    );
+  }
 
   if (manager.activeBlock && manager.draft) {
     return (
@@ -27,10 +42,10 @@ export function ContentPanel() {
         revisionsPage={manager.revisionsPage}
         busy={manager.busy}
         error={manager.error}
+        conflict={manager.conflict}
         fieldErrors={manager.fieldErrors}
         notice={manager.notice}
         onSummaryChange={manager.setSummary}
-        onBack={manager.closeBlock}
         onTabChange={manager.changeWorkspaceTab}
         onDraftChange={manager.updateDraft}
         onSaveDraft={manager.saveDraft}

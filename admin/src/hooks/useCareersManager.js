@@ -1,6 +1,7 @@
 import { ensureItemKeys } from "../helpers/itemKeys";
 import { useCallback, useEffect, useState } from "react";
 import { useDraftGuard } from "../context/unsavedChangesContext";
+import { segmentFromTab, tabFromSegment, useSubRoute } from "./useSubRoute";
 import { cleanCareerDraft } from "../helpers/careerDraft";
 import {
   areContentValuesEqual,
@@ -23,14 +24,34 @@ export function useCareersManager() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [notice, setNotice] = useState("");
+  const [conflict, setConflict] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
+  // La URL manda: /carreras/<carrera>/<pestaña>.
+  const { segments, go, pathFor } = useSubRoute("/carreras");
+  const [urlSlug = null, tabSegment = ""] = segments;
+  const tab = tabFromSegment(tabSegment) === "preview" ? "preview" : "edit";
+  const isOpen = Boolean(urlSlug && activeCareer?.slug === urlSlug);
+  const [previousSlug, setPreviousSlug] = useState(urlSlug);
+  if (previousSlug !== urlSlug) {
+    setPreviousSlug(urlSlug);
+    if (!urlSlug) {
+      setActiveCareer(null);
+      setDraft(null);
+      setNotice("");
+      setError("");
+      setConflict(false);
+      setFieldErrors({});
+      setReloadTick((value) => value + 1);
+    }
+  }
+
   const dirty = Boolean(
-    activeCareer &&
+    isOpen &&
       draft &&
       !areContentValuesEqual(draft, activeCareer.draftData),
   );
-  const confirmExit = useDraftGuard(dirty, busy);
+  useDraftGuard(dirty, busy, isOpen ? pathFor([urlSlug]) : null);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,34 +89,42 @@ export function useCareersManager() {
     );
   }, []);
 
-  const openCareer = useCallback(
-    async (slug) => {
-      if (dirty && !(await confirmExit())) return;
-      setBusy(true);
-      setError("");
-      setNotice("");
-      setFieldErrors({});
-      try {
-        const career = await getCareer(slug);
+  useEffect(() => {
+    if (!urlSlug || activeCareer?.slug === urlSlug) return;
+    let cancelled = false;
+    getCareer(urlSlug)
+      .then((career) => {
+        if (cancelled) return;
         setActiveCareer(career);
         setDraft(cloneContentData(career.draftData));
-      } catch (err) {
+        setFieldErrors({});
+        setNotice("");
+        setError("");
+        setConflict(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
         setError(err.message || "No se pudo abrir la carrera.");
-      } finally {
-        setBusy(false);
-      }
-    },
-    [dirty, confirmExit],
-  );
+        go([], { replace: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [urlSlug, activeCareer?.slug, go]);
 
-  const closeCareer = useCallback(async () => {
-    if (dirty && !(await confirmExit())) return;
-    setActiveCareer(null);
-    setDraft(null);
-    setFieldErrors({});
+  const reloadCareer = useCallback(async () => {
+    if (!activeCareer) return;
+    setBusy(true);
     setError("");
-    setReloadTick((value) => value + 1);
-  }, [dirty, confirmExit]);
+    setConflict(false);
+    try {
+      applyServerCareer(await getCareer(activeCareer.slug));
+    } catch (err) {
+      setError(err.message || "No se pudo recargar la carrera.");
+    } finally {
+      setBusy(false);
+    }
+  }, [activeCareer, applyServerCareer]);
 
   const updateDraft = useCallback((updater) => {
     setFieldErrors({});
@@ -116,6 +145,7 @@ export function useCareersManager() {
         setNotice(successMessage);
       } catch (err) {
         setError(err.message || "No se pudieron guardar los cambios.");
+        setConflict(err.code === "CAREER_CONFLICT");
         setFieldErrors(err.fields || {});
       } finally {
         setBusy(false);
@@ -126,7 +156,12 @@ export function useCareersManager() {
 
   return {
     catalog,
-    activeCareer,
+    activeCareer: isOpen ? activeCareer : null,
+    careerLoading: Boolean(urlSlug && !isOpen),
+    conflict,
+    tab,
+    setTab: (next) =>
+      urlSlug && go([urlSlug, segmentFromTab(next)], { replace: true }),
     draft,
     dirty,
     loading,
@@ -134,8 +169,7 @@ export function useCareersManager() {
     error,
     fieldErrors,
     notice,
-    openCareer,
-    closeCareer,
+    openCareer: (slug) => go([slug]),
     updateDraft,
     saveDraft: () =>
       activeCareer &&
@@ -180,7 +214,7 @@ export function useCareersManager() {
       );
     },
     reload: () => {
-      if (activeCareer) openCareer(activeCareer.slug);
+      if (isOpen) reloadCareer();
       else setReloadTick((value) => value + 1);
     },
   };

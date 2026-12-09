@@ -1,7 +1,7 @@
-import { lazy, Suspense } from "react";
-import { FiArrowLeft } from "react-icons/fi";
+import { lazy, Suspense, useState } from "react";
+import { AreaCrumbContext } from "../../context/areaCrumbContext";
 import { Badge } from "../atoms/badge";
-import { Link } from "../atoms/links";
+import { Breadcrumbs } from "../molecules/breadcrumbs";
 import { Paragraph } from "../atoms/paragraph";
 import { Title } from "../atoms/titles";
 
@@ -48,13 +48,16 @@ const PANELS = {
 export function AreaPage({ area, admin }) {
   const { Icon, title, description, slug, scopeLabel, scopeVariant } = area;
   const Panel = PANELS[slug];
+  const [crumb, setCrumb] = useState(null);
+  const crumbs = [
+    { label: "Escritorio", to: "/" },
+    { label: title, to: area.path },
+    ...(crumb ? [{ label: crumb }] : []),
+  ];
   return (
     <section className="md:pt-5">
-      <Link to="/" className="min-h-10">
-        <FiArrowLeft aria-hidden="true" />
-        Volver al escritorio
-      </Link>
-      <div className="mt-4 border-b border-line pb-6">
+      <Breadcrumbs items={crumbs} />
+      <div className={`mt-3 border-b border-line ${crumb ? "pb-4" : "pb-6"}`}>
         <div className="flex flex-wrap items-center gap-3">
           <Icon aria-hidden="true" className="text-xl text-blue-light" />
           <Title level="h2" text={title} />
@@ -65,7 +68,10 @@ export function AreaPage({ area, admin }) {
             <Badge variant="warning" text="Esta área está en preparación." />
           )}
         </div>
-        <Paragraph text={description} className="mt-1.5 max-w-2xl" />
+        {/* Con un elemento abierto basta la ruta: la descripción del área sobra. */}
+        {!crumb && (
+          <Paragraph text={description} className="mt-1.5 max-w-2xl" />
+        )}
       </div>
       {Panel && (
         <Suspense
@@ -78,7 +84,9 @@ export function AreaPage({ area, admin }) {
             />
           }
         >
-          <Panel admin={admin} />
+          <AreaCrumbContext.Provider value={setCrumb}>
+            <Panel admin={admin} />
+          </AreaCrumbContext.Provider>
         </Suspense>
       )}
     </section>

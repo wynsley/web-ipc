@@ -2,9 +2,8 @@ import { WORKSPACE_AREAS } from "../../data/workspaceAreas";
 import { groupAreasForRole } from "../../helpers/workspaceNavigation";
 import { Paragraph } from "../atoms/paragraph";
 import { Title } from "../atoms/titles";
-import { RegenerateCodesForm } from "./auth/regenerateCodesForm";
-import { ChangePasswordForm } from "./auth/changePasswordForm";
 import { AreaCard } from "../molecules/areaCard";
+import { PendingStrip } from "./pendingStrip";
 
 export function WorkspaceDashboard({ admin }) {
   const { groups, showGroupHeadings } = groupAreasForRole(
@@ -15,7 +14,8 @@ export function WorkspaceDashboard({ admin }) {
 
   return (
     <>
-      <section aria-labelledby="areas-heading" className="pt-2 md:pt-8">
+      <PendingStrip />
+      <section aria-labelledby="areas-heading" className="mt-10 border-t border-line/75 pt-8 md:mt-12">
         <div className="mb-6">
           <Title level="h2" id="areas-heading" text="Áreas de trabajo" />
           <Paragraph
@@ -69,25 +69,6 @@ export function WorkspaceDashboard({ admin }) {
         </div>
       </section>
 
-      <section
-        aria-labelledby="security-heading"
-        className="mt-10 border-t border-line/75 pt-8 md:mt-12"
-      >
-        <Title
-          level="h2"
-          id="security-heading"
-          text="Seguridad de mi cuenta"
-        />
-        <Paragraph
-          size="sm"
-          text="Opciones protegidas con contraseña actual y un código nuevo de tu autenticador."
-          className="mt-1"
-        />
-        <div className="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-          <RegenerateCodesForm />
-          <ChangePasswordForm />
-        </div>
-      </section>
     </>
   );
 }

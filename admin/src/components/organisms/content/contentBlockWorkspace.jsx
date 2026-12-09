@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  FiArrowLeft,
   FiClock,
   FiEdit3,
   FiEye,
-  FiRefreshCw,
   FiRotateCcw,
 } from "react-icons/fi";
 import { ContentLiveContext } from "../../../context/contentLiveContext";
@@ -40,7 +38,7 @@ import { ContentPreview } from "../../molecules/content/contentPreview";
 import { ContentSaveStatus } from "../../molecules/content/contentSaveStatus";
 import { ContentRevisionHistory } from "../../molecules/content/contentRevisionHistory";
 import { Field } from "../../molecules/field";
-import { StatusBanner } from "../../molecules/statusBanner";
+import { ErrorBanner } from "../../molecules/errorBanner";
 import { StickyActionBar } from "../../molecules/stickyActionBar";
 import { TabsBar } from "../../molecules/tabsBar";
 import { useFeedback } from "../../../context/feedbackContext";
@@ -73,10 +71,10 @@ export function ContentBlockWorkspace({
   revisionsPage,
   busy,
   error,
+  conflict,
   fieldErrors,
   notice,
   onSummaryChange,
-  onBack,
   onTabChange,
   onDraftChange,
   onSaveDraft,
@@ -162,30 +160,6 @@ export function ContentBlockWorkspace({
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={busy}
-          onClick={onBack}
-        >
-          <FiArrowLeft aria-hidden="true" />
-          Volver a todos los bloques
-        </Button>
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={busy}
-          onClick={onReload}
-        >
-          <FiRefreshCw aria-hidden="true" />
-          Recargar
-        </Button>
-      </div>
-
       <div className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
@@ -228,7 +202,12 @@ export function ContentBlockWorkspace({
         />
       </div>
 
-      {error && <StatusBanner role="alert" variant="danger" text={error} />}
+      <ErrorBanner
+        error={error}
+        conflict={conflict}
+        busy={busy}
+        onReload={onReload}
+      />
 
       {workspaceTab === "edit" && Editor && (
         <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">

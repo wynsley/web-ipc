@@ -5,7 +5,7 @@ import { UnsavedChangesContext } from "./unsavedChangesContext";
 
 export function UnsavedChangesProvider({ children }) {
   const { confirm } = useFeedback();
-  const [guard, setGuard] = useState({ dirty: false, busy: false });
+  const [guard, setGuard] = useState({ dirty: false, busy: false, scope: null });
 
   // Promesa: true si se puede salir (no hay cambios o se aceptó perderlos).
   const confirmExit = useCallback(async () => {
@@ -28,7 +28,13 @@ export function UnsavedChangesProvider({ children }) {
     });
   }, [guard, confirm]);
 
-  const blocker = useBlocker(guard.dirty || guard.busy);
+  const blocker = useBlocker(({ nextLocation }) => {
+    if (!guard.dirty && !guard.busy) return false;
+    const path = nextLocation.pathname;
+    const insideScope =
+      guard.scope && (path === guard.scope || path.startsWith(guard.scope + "/"));
+    return !insideScope;
+  });
   const asking = useRef(false);
   useEffect(() => {
     if (blocker.state !== "blocked" || asking.current) return;

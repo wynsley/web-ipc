@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  FiArrowLeft,
-  FiEdit3,
-  FiEye,
-  FiRefreshCw,
-  FiRotateCcw,
-} from "react-icons/fi";
+import { FiEdit3, FiEye, FiRotateCcw } from "react-icons/fi";
+import { useAreaCrumb } from "../../../context/areaCrumbContext";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
 import { useCareersManager } from "../../../hooks/useCareersManager";
 import { Badge } from "../../atoms/badge";
@@ -15,6 +10,7 @@ import { Title } from "../../atoms/titles";
 import { CareerEditor } from "../../molecules/careers/careerEditor";
 import { CareerPreview } from "../../molecules/careers/careerPreview";
 import { TabsBar } from "../../molecules/tabsBar";
+import { ErrorBanner } from "../../molecules/errorBanner";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { StickyActionBar } from "../../molecules/stickyActionBar";
 import { useFeedback } from "../../../context/feedbackContext";
@@ -35,13 +31,13 @@ function careerBadge(career) {
 export function CareersPanel() {
   const manager = useCareersManager();
   const { confirm, notify } = useFeedback();
-  const [view, setView] = useState({ slug: null, tab: "edit", source: "draft" });
+  const [view, setView] = useState({ slug: null, source: "draft" });
   const activeSlug = manager.activeCareer?.slug ?? null;
-  // Cada carrera abre en «Editar» mostrando el borrador.
-  const tab = view.slug === activeSlug ? view.tab : "edit";
+  const { tab, setTab } = manager;
+  // Cada carrera muestra primero el borrador en la vista previa.
   const previewSource = view.slug === activeSlug ? view.source : "draft";
-  const setTab = (next) => setView({ slug: activeSlug, tab: next, source: previewSource });
-  const setPreviewSource = (next) => setView({ slug: activeSlug, tab, source: next });
+  const setPreviewSource = (next) => setView({ slug: activeSlug, source: next });
+  useAreaCrumb(manager.activeCareer ? manager.activeCareer.draftData?.title || activeSlug : null);
 
   useEffect(() => {
     if (manager.notice) notify({ text: manager.notice });
@@ -49,6 +45,12 @@ export function CareersPanel() {
   useEffect(() => {
     if (manager.error) notify({ text: manager.error, tone: "danger" });
   }, [manager.error, notify]);
+
+  if (manager.careerLoading) {
+    return (
+      <Paragraph role="status" text="Abriendo la carrera…" className="mt-6" />
+    );
+  }
 
   if (manager.activeCareer && manager.draft) {
     const badge = careerBadge(manager.activeCareer);
@@ -71,29 +73,6 @@ export function CareersPanel() {
     }
     return (
       <div className="mt-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={manager.busy}
-            onClick={manager.closeCareer}
-          >
-            <FiArrowLeft aria-hidden="true" />
-            Volver a las 4 carreras
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={manager.busy}
-            onClick={manager.reload}
-          >
-            <FiRefreshCw aria-hidden="true" />
-            Recargar
-          </Button>
-        </div>
-
         <div className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={badge.variant} text={badge.label} />
@@ -125,9 +104,12 @@ export function CareersPanel() {
           />
         </div>
 
-        {manager.error && (
-          <StatusBanner role="alert" variant="danger" text={manager.error} />
-        )}
+        <ErrorBanner
+          error={manager.error}
+          conflict={manager.conflict}
+          busy={manager.busy}
+          onReload={manager.reload}
+        />
 
         {tab === "preview" && (
           <div className="space-y-4 rounded-xl border border-line bg-card p-4 sm:p-5">

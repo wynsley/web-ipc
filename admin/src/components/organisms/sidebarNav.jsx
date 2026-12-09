@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiGrid, FiLogOut, FiMenu, FiX } from "react-icons/fi";
+import { FiGrid, FiLogOut, FiMenu, FiUser, FiX } from "react-icons/fi";
 import { ROLE_LABELS, WORKSPACE_AREAS } from "../../data/workspaceAreas";
 import { groupAreasForRole } from "../../helpers/workspaceNavigation";
 import { Badge } from "../atoms/badge";
@@ -139,6 +139,15 @@ export function SidebarNav({ admin, busy, onLogout }) {
             />
             <Badge variant="institutional" text={ROLE_LABELS[admin.role]} />
           </div>
+          <Link
+            nav
+            onClick={close}
+            to="/cuenta"
+            className="mb-2 min-h-11 lg:min-h-10"
+          >
+            <FiUser aria-hidden="true" className="shrink-0 text-[17px]" />
+            <Paragraph as="span" text="Mi cuenta y seguridad" />
+          </Link>
           <Button
             variant="secondary"
             size="sm"
