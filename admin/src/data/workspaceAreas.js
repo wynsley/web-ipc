@@ -1,0 +1,113 @@
+import {
+  FiBookOpen,
+  FiCalendar,
+  FiFileText,
+  FiFolder,
+  FiImage,
+  FiInbox,
+  FiShield,
+  FiUsers,
+} from "react-icons/fi";
+
+export const WORKSPACE_AREAS = [
+  {
+    slug: "contenido",
+    group: "site",
+    path: "/contenido",
+    Icon: FiFileText,
+    title: "Contenido institucional",
+    description:
+      "Textos del sitio, contacto, horarios, costos, cifras, equipo, egresados y privacidad.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+  {
+    slug: "carreras",
+    group: "site",
+    path: "/carreras",
+    Icon: FiBookOpen,
+    title: "Carreras",
+    description:
+      "Oferta académica de las 4 carreras: descripción, áreas de aprendizaje, campo laboral y ciclos.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+  {
+    slug: "documentos",
+    group: "site",
+    path: "/documentos",
+    Icon: FiFolder,
+    title: "Documentos PDF",
+    description:
+      "Subida, vista previa y publicación de planes de estudio, mallas curriculares y titulación.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+  {
+    slug: "admision",
+    group: "operations",
+    path: "/admision/consultas",
+    Icon: FiInbox,
+    title: "Consultas de admisión",
+    description:
+      "Solicitudes recibidas desde los formularios web, seguimiento y respuestas.",
+    roles: ["admin", "admissions"],
+    scopeLabel: "Área Admisión",
+    scopeVariant: "neutral",
+  },
+  {
+    slug: "convocatoria",
+    group: "operations",
+    path: "/admision/convocatoria",
+    Icon: FiImage,
+    title: "Convocatoria y afiche",
+    description:
+      "Afiche diseñado de la convocatoria vigente, fecha del examen e información pública.",
+    roles: ["admin", "admissions"],
+    scopeLabel: "Área Admisión",
+    scopeVariant: "neutral",
+  },
+  {
+    slug: "eventos",
+    group: "operations",
+    path: "/eventos",
+    Icon: FiCalendar,
+    title: "Eventos",
+    description: "Crea borradores y publica actividades en la agenda del IPC.",
+    roles: ["admin", "events"],
+    scopeLabel: "Área Eventos",
+    scopeVariant: "neutral",
+  },
+  {
+    slug: "cuentas",
+    group: "governance",
+    path: "/cuentas",
+    Icon: FiUsers,
+    title: "Cuentas y accesos",
+    description: "Invitaciones de personal, activación y control de acceso.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+  {
+    slug: "auditoria",
+    group: "governance",
+    path: "/auditoria",
+    Icon: FiShield,
+    title: "Auditoría",
+    description:
+      "Registro de operaciones administrativas y eventos de seguridad.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+];
+
+export const ROLE_LABELS = {
+  admin: "Administración",
+  admissions: "Admisión",
+  events: "Eventos",
+};

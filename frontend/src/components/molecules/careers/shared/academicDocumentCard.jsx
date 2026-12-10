@@ -4,10 +4,10 @@ import { Title } from "@/components/atoms/titles";
 import { Paragraph } from "@/components/atoms/paragraph";
 import { Button } from "@/components/atoms/button";
 import { usePdfViewer } from "@/context/pdfViewer/usePdfViewer";
+import { documentUnavailableMessage } from "@/helpers/siteContentStage3";
 
 function AcademicDocumentCard({ document, delay = 0 }) {
   const { pdfUrl } = document;
-  const available = Boolean(pdfUrl) && pdfUrl !== "#";
   const light = document.tone === "light";
   const { openPdf } = usePdfViewer();
 
@@ -47,31 +47,24 @@ function AcademicDocumentCard({ document, delay = 0 }) {
             text="Documento de referencia"
           />
         )}
-        {available ? (
-          <Button
-            type="button"
-            text="Ver más"
-            aria-label={`Ver más sobre ${document.title.toLowerCase()}`}
-            aria-haspopup="dialog"
-            onClick={() => openPdf(pdfUrl, document.title)}
-            className={`mt-auto min-h-11 cursor-pointer rounded-tl-xl 
-            rounded-br-xl px-6 py-3 font-poppins text-sm transition-colors 
-            focus-visible:outline-2 focus-visible:outline-offset-4 
-            ${
-              light
-                ? "bg-blue-dark text-white hover:bg-orange focus-visible:outline-blue-dark"
-                : "bg-orange text-neutral-white hover:bg-neutral-light hover:text-blue-dark focus-visible:outline-white"
-            }
-          `}
-          />
-        ) : (
-          <Paragraph
-            size="compact"
-            variant={light ? "danger" : "primary"}
-            className="mt-auto border-t border-current/20 pt-4 font-poppins"
-            text={document.status || "Documento pendiente de publicación"}
-          />
-        )}
+        <Button
+          type="button"
+          text="Ver más"
+          aria-label={`Ver más sobre ${document.title.toLowerCase()}`}
+          aria-haspopup="dialog"
+          onClick={() =>
+            openPdf(pdfUrl, document.title, documentUnavailableMessage(document))
+          }
+          className={`mt-auto min-h-11 cursor-pointer rounded-tl-xl 
+          rounded-br-xl px-6 py-3 font-poppins text-sm transition-colors 
+          focus-visible:outline-2 focus-visible:outline-offset-4 
+          ${
+            light
+              ? "bg-blue-dark text-white hover:bg-orange focus-visible:outline-blue-dark"
+              : "bg-orange text-neutral-white hover:bg-neutral-light hover:text-blue-dark focus-visible:outline-white"
+          }
+        `}
+        />
       </div>
     </ScrollMotion>
   );

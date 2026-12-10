@@ -1,8 +1,10 @@
+> Actualización 4/11/2026: MFA obligatorio implementado. El contrato de login y los nuevos modelos/configuración se detallan en [mfa.md](mfa.md); prevalece sobre descripciones anteriores de login directo o MFA pendiente.
+
 # Registro y autenticación con JWT
 
 Actualizado: 30 de octubre de 2026. Por petición explícita del usuario para el curso, se sustituyó la cookie de sesión opaca por **access token JWT + refresh token rotativo en Prisma**. Esta decisión reemplaza la recomendación anterior de usar solo sesiones opacas. No es una implementación de OAuth: es autenticación de primera parte con login propio.
 
-MFA, recuperación/cambio de contraseña y gestión completa de cuentas siguen pendientes. NODE_ENV=production permanece bloqueado hasta completar esa etapa. No hay panel ni integración del frontend todavía.
+El panel administrativo implementa MFA obligatorio. El cambio de contraseña y la recuperación asistida están disponibles en el panel y se detallan en [mfa.md](mfa.md). La preparación para producción sigue pendiente.
 
 ## Inicio y pruebas en Bruno
 
@@ -11,7 +13,7 @@ MFA, recuperación/cambio de contraseña y gestión completa de cuentas siguen p
 3. Ejecuta `pnpm dev:backend` o `pnpm dev`.
 4. Abre backend/bruno/ y selecciona el entorno privado local. En otro equipo copia environments/local.example.bru a environments/local.bru. Los archivos locales están ignorados por Git.
 5. Si la cuenta es nueva, usa **Activar cuenta** con su código de un solo uso y contraseña. Si ya está activa, pasa directamente a **Iniciar sesión JWT**.
-6. Login devuelve accessToken y csrfToken. El script de Bruno los guarda como variables de ejecución, sin escribirlos en archivos. Activa el manejo de cookies: ipc_refresh llega mediante Set-Cookie.
+6. Login devuelve 202 con un desafío de cinco minutos. Completa la verificación MFA para recibir accessToken y csrfToken. Activa el manejo de cookies en Bruno para recibir ipc_refresh mediante Set-Cookie.
 7. **Mi sesión JWT** envía Authorization: Bearer y debe responder 200. **Registrar cuenta** y **Reemitir activación** requieren además CSRF y rol admin.
 8. **Renovar JWT y rotar refresh** envía la cookie y CSRF, reemplaza ambos tokens de autenticación y conserva la misma sesión/familia.
 9. **Cerrar sesión** revoca la familia y borra la cookie. Un JWT previamente emitido ya no accede a /me.
@@ -24,10 +26,15 @@ Prefijo /api/v1/auth. Respuestas con `{ "data": ... }`; errores con error.code, 
 
 | Método/ruta | Entrada | Acceso | Resultado |
 | --- | --- | --- | --- |
-| POST /register | name, email, role | Bearer + CSRF + rol admin | 201: cuenta pendiente, activationToken, expiresAt |
+| POST /register | name, email, role (admissions o events), password, code | Bearer + CSRF + rol admin + reautenticación (contraseña actual y TOTP nuevo) | 201: cuenta pendiente, activationToken, expiresAt |
 | POST /activate | token, password | Código único vigente | 200: cuenta activada |
-| POST /login | email, password | Público con límites | 200: admin, accessToken, tokenType, expiresIn, csrfToken; refresh solo por cookie |
+| POST /login | email, password | Público con límites | 202 con desafío MFA y datos de configuración en el primer acceso |
+| POST /mfa/verify | challengeToken, code | Desafío vigente y segundo factor | 200 con JWT y CSRF, refresh por cookie y diez códigos de recuperación solo en el primer enrolamiento |
 | GET /me | Sin cuerpo | Bearer válido | 200: cuenta y CSRF de su sesión |
+| GET /accounts | Sin cuerpo | Bearer vigente y rol admin | 200: data.accounts con id, name, email, role, isActive y status (active, pending o deactivated); 401 sin sesión y 403 para admissions/events |
+| POST /accounts/deactivate | id (UUID), password, code | Bearer + CSRF + rol admin + reautenticación | 200: data.admin con isActive=false, revoca sesiones/desafíos MFA y protege al último admin activo (409 LAST_ADMIN_PROTECTED) |
+| POST /accounts/role | id, role (admissions o events), password, code | Bearer + CSRF + rol admin + reautenticación | 200: data.admin con el rol nuevo; revoca sus sesiones. 409 INVALID_TARGET (propia cuenta), ROLE_UNCHANGED, ADMIN_ROLE_LOCKED (la cuenta es de administración) o ACCOUNT_INACTIVE (desactivada). 422 si se pide role admin: la administración es una sola cuenta y nadie puede ascender a ella |
+| POST /accounts/reactivate | id, password, code | Bearer + CSRF + rol admin + reautenticación | 200: admin, activationToken (24 h) y expiresAt; reinicia autenticador y códigos de recuperación. 409 ACCOUNT_NOT_DEACTIVATED si no está desactivada |
 | GET /csrf | Sin cuerpo | Cookie refresh vigente + X-IPC-Client | 200: CSRF para recuperar el flujo tras recarga |
 | POST /refresh | {} | Cookie refresh + CSRF | 200: nuevo JWT y nueva cookie refresh |
 | POST /logout | {} | Cookie refresh + CSRF; no exige JWT vigente | 204: familia revocada y cookie eliminada |
@@ -43,13 +50,13 @@ Se firma con jose y HS256. JWT_SECRET contiene 32 bytes aleatorios codificados c
 
 Claims: sub (UUID de cuenta), sid (UUID de sesión/familia), jti (UUID del token), iss, aud, iat, exp. No lleva contraseña, correo ni rol. El contenido de un JWT firmado es legible; la firma no lo cifra. Los permisos se consultan en BD para evitar roles desactualizados.
 
-Duración: hasta diez minutos, sin sobrepasar la expiración absoluta de la familia. Se envía como Authorization: Bearer. En el futuro frontend se conservará en memoria. No basta con decodificarlo: el servidor verifica la firma y comprueba en PostgreSQL que sid pertenece a sub, que la sesión sigue activa y que la cuenta está habilitada. Esta consulta permite revocación inmediata; el diseño no es completamente sin estado.
+El panel mantiene el JWT en memoria y lo envía en la cabecera Authorization con el esquema Bearer. Dura hasta diez minutos, limitado por la expiración absoluta de la familia. El servidor verifica la firma y comprueba en PostgreSQL que sid pertenece a sub, que la sesión sigue activa y que la cuenta está habilitada. Esta consulta permite la revocación inmediata.
 
 ## Refresh token y rotación
 
 El refresh usa 32 bytes aleatorios en base64url, no JWT. Prisma conserva únicamente su SHA-256 en refresh_tokens. Cada fila pertenece a una Session; se retienen filas consumidas con usedAt para detectar reutilización.
 
-La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Secure depende de configuración de producción, aún bloqueada; desarrollo usa HTTP local. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
+La cookie ipc_refresh es HttpOnly, SameSite=Strict y Path=/api/v1/auth. Con `NODE_ENV=production` se emite con Secure y `ADMIN_ORIGIN` debe ser `https://`; desarrollo y pruebas usan HTTP local sin Secure. Su Max-Age se ajusta al tiempo restante de la familia, no se reinicia por ocho horas en cada renovación.
 
 Rotación transaccional:
 1. Localizar el hash y bloquear la fila de la familia con FOR UPDATE.
@@ -60,13 +67,13 @@ Rotación transaccional:
 
 La familia vence a las ocho horas de login o tras treinta minutos de inactividad. Tanto peticiones Bearer autenticadas como renovaciones exitosas actualizan actividad. /csrf no prolonga la sesión. Renovar no extiende el máximo absoluto. Logout o reutilización invalida todos los JWT y refresh de esa familia; otras sesiones de la misma cuenta permanecen activas.
 
-**Concurrencia estricta:** dos renovaciones con el mismo refresh producen una respuesta exitosa y otra de reutilización; la familia termina revocada. El futuro cliente debe coordinar una sola renovación, incluso entre pestañas. Si se pierde la respuesta después de confirmar la rotación, reintentar con el token antiguo exige nuevo login. No hay ventana de tolerancia que permita reusar tokens.
+**Concurrencia estricta:** dos renovaciones con el mismo refresh producen una respuesta exitosa y otra de reutilización; la familia termina revocada. El panel serializa las renovaciones entre pestañas mediante Web Locks o SharedWorker. Si se pierde la respuesta después de confirmar la rotación, reintentar con el token antiguo exige nuevo login. No hay ventana de tolerancia que permita reusar tokens.
 
 ## CSRF, recarga y cierre
 
 CSRF es un HMAC ligado al identificador de sesión, con clave derivada de JWT_SECRET y un contexto separado. No autentica por sí solo y no sustituye al JWT ni al refresh. Permanece estable durante la familia y difiere entre sesiones.
 
-Tras recargar una futura aplicación, el access token en memoria desaparece. El flujo será GET /csrf con cookies → POST /refresh con cookies y CSRF → guardar el nuevo JWT en memoria. No hace falta enviar un JWT vencido para renovar. Logout usa refresh + CSRF, por lo que también funciona con access token vencido. Un origen externo no recibe permiso CORS para leer los secretos.
+Tras recargar el panel, el access token en memoria desaparece. El flujo es GET /csrf con cookies → POST /refresh con cookies y CSRF → guardar el nuevo JWT en memoria. No hace falta enviar un JWT vencido para renovar. Logout usa refresh + CSRF, por lo que también funciona con access token vencido. Un origen externo no recibe permiso CORS para leer los secretos.
 
 ## Cuentas y controles conservados
 
@@ -74,7 +81,7 @@ Solo admin registra cuentas. Bootstrap interno crea la primera, sin sobrescribir
 
 Correo recortado, en minúsculas y único, con CHECK PostgreSQL. Reemisión invalida invitaciones anteriores solo para cuentas pendientes; CLI `pnpm admin:activation` permite recuperar la primera invitación. No es recuperación de contraseñas de cuentas activas.
 
-Ventanas persistentes de 15 minutos: login, 10 intentos por correo; operaciones de credenciales, 30 por IP y 200 globales; /refresh, /csrf y /logout comparten 120 por IP y 600 globales. También cuentan operaciones exitosas. La IP es la del socket; no se confía en X-Forwarded-For. Revisar límites/proxy antes de desplegar.
+Ventanas persistentes de 15 minutos: login, 10 intentos por correo; endpoints públicos de credenciales (/login, /mfa/verify, /activate, /recovery/complete), 30 por IP y 1000 globales; operaciones con sesión (/register, /activation/reissue, /password/change, /recovery/codes, /recovery/issue, /accounts/deactivate, /accounts/role, /accounts/reactivate), 60 por cuenta sin consumir los cupos públicos; /refresh, /csrf y /logout comparten 120 por IP y 600 globales. También cuentan operaciones exitosas. La IP es la del socket, salvo detrás de un proxy listado en TRUST_PROXY (ver configuration.md).
 
 Auditoría: operaciones exitosas de cuentas, login, logout, refresh y reutilización detectada. No registra contraseñas, JWT, refresh ni CSRF. Las filas históricas y tokens usados no tienen limpieza automática todavía.
 
@@ -101,7 +108,7 @@ Se conservan repositorios de registro, activación y límites; admins contiene b
 
 Bruno está preparado para ejecución manual; no se declara ejecutado en la aplicación. La ruta POST / de demostración fue retirada; responde 404. GET / se conserva como comprobación básica del servidor.
 
-Pendientes: MFA, recuperación/cambio de contraseña, revocación de todas las sesiones por usuario, gestión de bajas/roles y protección del último admin, verificación de correo, limpieza periódica, panel y revisión de despliegue. Cambiar JWT_SECRET invalida JWT y CSRF anteriores, pero por sí solo no revoca familias: con una cookie válida y el nuevo CSRF se puede renovar. Para un incidente debe revocarse también la familia correspondiente.
+Siguen pendientes la verificación de correo, la limpieza periódica y la revisión del despliegue. Cambiar JWT_SECRET invalida los JWT y CSRF anteriores. Una familia activa todavía permite renovar con una cookie válida y el nuevo CSRF. Ante un incidente debe revocarse también la familia correspondiente.
 
 Referencias: [jose](https://github.com/panva/jose), [rotación y detección de reutilización en RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2). Se aplican estos principios de protección de refresh; no se implementa un servidor OAuth.
 

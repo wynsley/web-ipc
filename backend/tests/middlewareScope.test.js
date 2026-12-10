@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
+import { Hono } from "hono";
 import { createApp } from "../src/app.js";
+import { handleError } from "../src/middleware/errors.js";
 import { jsonBody, limitBody } from "../src/middleware/requestBody.js";
 
 const config = {
   origin: "http://localhost:3000",
   production: false,
   jwtSecret: randomBytes(32).toString("hex"),
+  mfaEncryptionKey: randomBytes(32).toString("hex"),
 };
 const app = await createApp({ db: {}, config, clientIp: () => "scope-test" });
 // Rutas sintéticas: comprueban aislamiento sin implementar módulos públicos ni subidas.
@@ -69,6 +72,28 @@ test("auth mantiene origen, formato, límite y cache privado", async () => {
   assert.equal(oversized.status, 413);
   assert.equal(oversized.headers.get("cache-control"), "no-store");
   assert.equal((await app.request("/api/v1/auth/me")).status, 401);
+});
+
+test("jsonBody acepta opciones o número y rechaza límites inválidos", async () => {
+  const probe = new Hono();
+  probe.onError(handleError);
+  probe.post("/object", ...jsonBody({ maxBytes: 32 * 1024 }), (c) => c.json({ ok: true }));
+  probe.post("/number", ...jsonBody(32 * 1024), (c) => c.json({ ok: true }));
+  probe.post("/default", ...jsonBody(), (c) => c.json({ ok: true }));
+  const send = (path, size) =>
+    probe.request(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "a".repeat(size) }),
+    });
+  for (const path of ["/object", "/number"]) {
+    assert.equal((await send(path, 20 * 1024)).status, 200);
+    assert.equal((await send(path, 40 * 1024)).status, 413);
+  }
+  assert.equal((await send("/default", 20 * 1024)).status, 413);
+  for (const invalid of [0, -1, 1.5, "65536", { maxBytes: "x" }]) {
+    assert.throws(() => jsonBody(invalid), TypeError);
+  }
 });
 
 test("la ruta de demostración retirada responde 404 sin devolver el cuerpo", async () => {

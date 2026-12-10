@@ -1,0 +1,13 @@
+meta {
+  name: Obtener convocatoria vigente de admisión
+  type: http
+  seq: 38
+}
+get {
+  url: {{baseUrl}}/api/v1/admin/admissions/campaigns/current
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

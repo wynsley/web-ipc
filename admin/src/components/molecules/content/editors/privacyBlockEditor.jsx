@@ -1,0 +1,140 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Paragraph } from "../../../atoms/paragraph";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { TextareaField } from "../../textareaField";
+
+export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const setField = (name) => (event) => {
+    const value = event.target.value;
+    onChange((current) => ({ ...current, [name]: value }));
+  };
+
+  const updateSection = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      sections: current.sections.map((section, i) =>
+        i === index ? { ...section, [key]: value } : section,
+      ),
+    }));
+  };
+
+  const addSection = () => {
+    if (data.sections.length >= 12) return;
+    onChange((current) => ({
+      ...current,
+      sections: [...current.sections, { title: "", text: "" }],
+    }));
+  };
+
+  const removeSection = (index) => {
+    if (data.sections.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      sections: current.sections.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-6">
+      <Field
+        label="Título principal de la página"
+        value={data.title}
+        onChange={setField("title")}
+        disabled={disabled}
+        errorMessage={fieldErrorFor(fieldErrors, "title")}
+      />
+
+      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+        <div>
+          <Title level="h4" text="Aviso destacado superior (opcional)" />
+          <Paragraph
+            size="sm"
+            text="Déjalo vacío cuando la política sea definitiva y ya no necesite el aviso de borrador."
+          />
+        </div>
+        <Field
+          label="Título del aviso"
+          value={data.noticeTitle}
+          onChange={setField("noticeTitle")}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "noticeTitle")}
+        />
+        <TextareaField
+          label="Texto del aviso"
+          rows={2}
+          value={data.noticeBody}
+          onChange={setField("noticeBody")}
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "noticeBody")}
+        />
+      </section>
+
+      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Title level="h4" text="Secciones de la política (1 a 12)" />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled || data.sections.length >= 12}
+            onClick={addSection}
+          >
+            <FiPlus aria-hidden="true" />
+            Añadir sección
+          </Button>
+        </div>
+
+        <div className="grid gap-3">
+          {data.sections.map((section, index) => (
+            <div
+              key={index}
+              className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Title level="h5" text={`Sección ${index + 1}`} />
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  aria-label={`Quitar sección ${index + 1}`}
+                  disabled={disabled || data.sections.length <= 1}
+                  onClick={() => removeSection(index)}
+                >
+                  <FiTrash2 aria-hidden="true" />
+                </Button>
+              </div>
+              <Field
+                label="Encabezado"
+                value={section.title}
+                onChange={(event) =>
+                  updateSection(index, "title", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `sections.${index}.title`,
+                )}
+              />
+              <TextareaField
+                label="Contenido"
+                rows={4}
+                value={section.text}
+                onChange={(event) =>
+                  updateSection(index, "text", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `sections.${index}.text`,
+                )}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

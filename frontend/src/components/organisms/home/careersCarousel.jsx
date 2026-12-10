@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { CareerCard } from "../../molecules/home/homeCareerCards"
 import { CarouselDots } from "../../molecules/home/carouselDots"
-import { careers } from "../../../data/careers"
 import { useCardsPerView } from "../../../hooks/globals/useCardPowerView"
 
-function CareersCarousel() {
+function CareersCarousel({ careers }) {
   const cardsPerView = useCardsPerView("compact")
   const [current, setCurrent] = useState(0)
   const timerRef              = useRef(null)
@@ -26,10 +25,7 @@ function CareersCarousel() {
     return () => clearInterval(timerRef.current)
   }, [startTimer])
 
-  // Si cambia cardsPerView (resize) y el índice actual queda fuera de rango, lo corrige
-  useEffect(() => {
-    setCurrent(prev => prev % total)
-  }, [cardsPerView, total])
+  const safeCurrent = total > 0 ? current % total : 0
 
   const pauseAndResume = () => {
     paused.current = true
@@ -70,7 +66,7 @@ function CareersCarousel() {
   // Genera N índices consecutivos (con wrap), N = cardsPerView
   const visibleIndexes = Array.from(
     { length: Math.min(cardsPerView, total) },
-    (_, i) => (current + i) % total
+    (_, i) => (safeCurrent + i) % total
   )
 
   return (
@@ -89,7 +85,7 @@ function CareersCarousel() {
 
       <CarouselDots
         total={total}
-        current={current}
+        current={safeCurrent}
         onDotClick={handleDotClick}
       />
     </div>

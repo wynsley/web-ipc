@@ -1,3 +1,5 @@
+import { logError } from "../infrastructure/logging.js";
+
 export class AppError extends Error {
   constructor(status, code, message, fields) {
     super(message);
@@ -22,7 +24,7 @@ export function handleError(error, c) {
     );
   }
   // No registrar cuerpos, cabeceras, mensajes SQL ni credenciales.
-  console.error(JSON.stringify({ event: "request_failed", requestId: c.get("requestId") }));
+  logError("request_failed", error, { requestId: c.get("requestId") });
   return c.json(
     {
       error: { code: "INTERNAL_ERROR", message: "No se pudo completar la solicitud." },

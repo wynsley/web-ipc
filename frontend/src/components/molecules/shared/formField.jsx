@@ -47,7 +47,7 @@ function FormField({ field, value, onChange, error }) {
               name: "name",
               email: "email",
               phone: "tel",
-              address: "street-address",
+              district: "address-level2",
             }[name]
           }
           type={type}

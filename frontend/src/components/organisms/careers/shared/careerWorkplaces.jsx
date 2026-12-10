@@ -54,7 +54,7 @@ function CareerWorkplaces({ workplaces, digital = false }) {
           >
             {workplaces.slice(0, 4).map((workplace, index) => (
               <WorkplaceTile
-                key={workplace.layout}
+                key={`${index}-${workplace.title}`}
                 {...workplace}
                 digital={digital}
                 delay={index * 0.08}
@@ -83,7 +83,7 @@ function CareerWorkplaces({ workplaces, digital = false }) {
                 >
                   {workplaces.slice(4).map((workplace, index) => (
                     <WorkplaceTile
-                      key={workplace.layout}
+                      key={`${index + 4}-${workplace.title}`}
                       {...workplace}
                       digital={digital}
                       delay={index * 0.06}

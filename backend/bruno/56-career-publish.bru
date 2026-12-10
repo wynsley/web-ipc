@@ -1,0 +1,21 @@
+meta {
+  name: Publicar carrera (admin)
+  type: http
+  seq: 56
+}
+post {
+  url: {{baseUrl}}/api/v1/admin/careers/administration/publish
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "version": 0
+  }
+}

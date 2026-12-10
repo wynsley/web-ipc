@@ -1,3 +1,5 @@
+> Actualización 4/11/2026: MFA obligatorio implementado. El contrato de login y los nuevos modelos/configuración se detallan en [mfa.md](mfa.md); prevalece sobre descripciones anteriores de login directo o MFA pendiente.
+
 # Estado actualizado: Prisma configurado
 
 ## JWT — 30 de octubre de 2026
@@ -15,13 +17,18 @@ src/config/env.js carga backend/.env con la API nativa de Node y valida mediante
 | --- | --- | --- |
 | JWT_SECRET | 64 caracteres hexadecimales, obligatoria, secreta | 32 bytes aleatorios para firma HS256 y derivación separada de CSRF; generar con pnpm auth:key |
 | DATABASE_URL | URL PostgreSQL, obligatoria, secreta | Conexión del servidor y Prisma |
-| SHADOW_DATABASE_URL | URL PostgreSQL, necesaria para migrate dev, secreta | Base auxiliar de migraciones; nunca la principal |
-| NODE_ENV | development por defecto; test permitido | production bloqueado hasta completar MFA |
-| ADMIN_ORIGIN | Origen HTTP(S), por defecto http://127.0.0.1:3000 | Validación exacta de Origin; sin ruta ni barra final |
-| PORT | Entero 1–65535, por defecto 3000 | Puerto de Hono en 127.0.0.1 |
+| SHADOW_DATABASE_URL | URL PostgreSQL, opcional; solo la usa migrate dev, secreta | Base auxiliar de migraciones; nunca la principal. No hace falta en producción ni CI |
+| NODE_ENV | development por defecto; test y production permitidos | production activa cookies Secure y exige ADMIN_ORIGIN https:// |
+| ADMIN_ORIGIN | Origen HTTP(S), por defecto http://localhost:5174; solo https:// en producción | Validación exacta de Origin; sin ruta ni barra final |
+| PORT | Entero 1–65535, por defecto 3000 | Puerto de Hono |
+| HOST | IP o localhost, por defecto 127.0.0.1 | Interfaz de escucha; 0.0.0.0 si el proxy está en otro contenedor |
+| TRUST_PROXY | IP o CIDR separados por comas, vacío por defecto | Proxies inversos desde los que se aceptan X-Forwarded-For / X-Real-IP |
+| DB_POOL_MAX | Entero 1–100, por defecto 10 | Conexiones máximas del pool de PostgreSQL (PrismaPg) |
+| MEDIA_DIRECTORY | Ruta absoluta, opcional; por defecto backend/.local/media | Imágenes privadas; almacenamiento persistente con copia de seguridad |
+| DOCUMENT_DIRECTORY | Ruta absoluta, opcional; por defecto backend/.local/documents | PDF oficiales; almacenamiento persistente con copia de seguridad |
 | TEST_DATABASE_URL | URL interna del ejecutor de pruebas, secreta | Exclusivamente ipc_backend_auth_test; no configurar para el servidor |
 
-No se confía en X-Forwarded-For; debe revisarse junto con proxy, HTTPS y origen antes del despliegue. No se habilitó CORS ni se integró el frontend. Las notas siguientes corresponden a etapas anteriores.
+X-Forwarded-For y X-Real-IP solo se leen cuando la conexión viene de una dirección de TRUST_PROXY; el proxy debe sobrescribir esas cabeceras. Sin TRUST_PROXY se usa la IP del socket. No se habilitó CORS ni se integró el frontend. Las notas siguientes corresponden a etapas anteriores.
 
 
 Desde el 29 de octubre de 2026, Prisma ya está configurado con PostgreSQL/WSL y tabla admins por solicitud del usuario. Los comandos vigentes están centralizados en [../SCRIPTS.md](../SCRIPTS.md), y la tabla en [dataModel.md](dataModel.md). Las notas de inicialización siguientes son históricas cuando dicen que Prisma está pendiente. El servidor Hono sigue mínimo y sin rutas de negocio.
@@ -95,3 +102,7 @@ La carpeta .vscode sigue ignorada por Git; las reglas y dependencias del backend
 backend/jsconfig.json delimita los archivos src/**/*.js y configura resolución NodeNext para los imports ESM. checkJs está desactivado: no se añade comprobación general de tipos, TypeScript ni JSDoc. El autocompletado depende de la información que pueda inferir el editor; los modelos de Prisma requerirán definir o introspectar el esquema y generar su cliente en la etapa correspondiente.
 
 Siguiente paso solicitado: configurar Prisma contra el PostgreSQL y la base que indique el usuario. Confirmar destino y si contiene tablas antes de elegir introspección o migraciones; no reutilizar automáticamente las bases creadas en el intento anterior.
+
+## Dependencias y generador de Prisma (B-03)
+
+`backend/package.json` declara `pg` de forma explícita porque `@prisma/adapter-pg` lo usa como dependencia en tiempo de ejecución. El generador sigue siendo `prisma-client-js`: Prisma 7.10 lo admite sin avisos, y el generador nuevo `prisma-client` produce TypeScript, que este proyecto (solo JavaScript) no compila. Revisar al subir de versión mayor de Prisma.

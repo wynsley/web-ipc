@@ -1,3 +1,5 @@
+import { usePublishedDocuments } from "@/context/siteContent/siteContentContext";
+import { applyPublishedTitulation } from "@/helpers/siteContentStage3";
 import { Title } from "../../atoms/titles";
 import { Paragraph } from "../../atoms/paragraph";
 import { FeatureCard } from "../../molecules/alumni/featureCard";
@@ -8,6 +10,10 @@ import { motion as Motion } from "motion/react";
 import { staggerContainer } from "../../animations/animation";
 
 function TitulationSection() {
+  const steps = applyPublishedTitulation(
+    TITULATION_STEPS,
+    usePublishedDocuments(),
+  );
   return (
     <section
       className="
@@ -65,7 +71,7 @@ function TitulationSection() {
           gap-6 lg:gap-8
         "
       >
-        {TITULATION_STEPS.map((step, i) => (
+        {steps.map((step, i) => (
           <ScrollReveal key={i} delay={0.2 * i} y={60}>
             <FeatureCard key={step.title} {...step} />
           </ScrollReveal>

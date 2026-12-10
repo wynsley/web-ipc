@@ -1,19 +1,28 @@
 import { staggerContainer } from "@/components/animations/animation";
 import { Paragraph } from "@/components/atoms/paragraph";
 import { Title } from "@/components/atoms/titles";
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveAboutTeam } from "@/helpers/siteContentStage2";
 import { motion as Motion } from "motion/react";
 import { OUR_TEAM } from "@/data/aboutUs/ourTeam";
 import { useCardsPerView } from "@/hooks/globals/useCardPowerView";
 import { useCarousel } from "@/hooks/globals/useCarrusel";
 import { CardOurTeam } from "@/components/molecules/aboutUs/cardOurTeam";
 import { Dost } from "@/components/molecules/shared/dots";
+import { ModalMessage } from "@/components/modals/modalMessage";
+import { useModal } from "@/hooks/modal/useModal";
 
 function OurTeam () {
-
+  const { intro, members } = resolveAboutTeam(
+    useSiteBlock("about.team"),
+    OUR_TEAM,
+  );
   const cardsPerView = useCardsPerView();
+  const { isOpen, openModal, closeModal } = useModal();
 
   const {
     extendedSlides,
+    isClone,
     activeDot,
     cardWidthExpr,
     translateX,
@@ -21,13 +30,11 @@ function OurTeam () {
     setUserPaused,
     withTransition,
   } = useCarousel({
-    slides: OUR_TEAM,
+    slides: members,
     cardsPerView,
     getSrc: (grad) => grad.photo,
   });
 
-  const description = `Docentes profesionales y apasionados, comprometidos con guiar e inspirar a 
-  cada estudiante hacia su máximo potencial.`
   return(
     <section
       className="mx-auto w-[92%] md:w-[90%] max-w-6xl py-0 md:py-10
@@ -48,7 +55,7 @@ function OurTeam () {
         />
         <Paragraph
           size="base"
-          text={description}
+          text={intro}
           className="w-full md:w-[70%]"
         />
       </Motion.div>
@@ -70,12 +77,14 @@ function OurTeam () {
             {extendedSlides.map((grad, i) => (
               <div
                 key={`${grad.id}-${i}`}
+                inert={isClone(i)}
+                aria-hidden={isClone(i) || undefined}
                 className="shrink-0"
                 style={{
                   width: `calc(${cardWidthExpr})`,
                 }}
               >
-                <CardOurTeam {...grad} />
+                <CardOurTeam {...grad} onContact={openModal} />
               </div>
             ))}
           </div>
@@ -83,7 +92,7 @@ function OurTeam () {
 
         <div className="mt-8">
           <Dost
-            dots={OUR_TEAM}
+            dots={members}
             next={null}
             current={activeDot}
             goTo={goTo}
@@ -91,6 +100,7 @@ function OurTeam () {
           />
         </div>
       </div>
+      {isOpen && <ModalMessage toggleModal={closeModal} />}
     </section>
   )
 }

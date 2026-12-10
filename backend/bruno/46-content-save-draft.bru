@@ -1,0 +1,37 @@
+meta {
+  name: Guardar borrador de bloque de contenido
+  type: http
+  seq: 46
+}
+patch {
+  url: {{baseUrl}}/api/v1/admin/content/admissions.fees
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "version": {{contentVersion}},
+    "data": {
+      "sectionTitle": "Inversión en tu formación",
+      "homeCardTitle": "Nuestros Servicios",
+      "currency": "S/",
+      "items": [
+        { "label": "Inscripción", "amount": 100 },
+        { "label": "Matrícula", "amount": 100 },
+        { "label": "Mensualidad", "amount": 200 }
+      ],
+      "footnote": ""
+    }
+  }
+}
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("contentVersion", res.getBody().data.version);
+  }
+}

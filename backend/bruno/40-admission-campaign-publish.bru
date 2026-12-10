@@ -1,0 +1,26 @@
+meta {
+  name: Publicar convocatoria de admisión
+  type: http
+  seq: 40
+}
+post {
+  url: {{baseUrl}}/api/v1/admin/admissions/campaigns/{{campaignId}}/publish
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "version": {{campaignVersion}}
+  }
+}
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("campaignVersion", res.getBody().data.version);
+  }
+}

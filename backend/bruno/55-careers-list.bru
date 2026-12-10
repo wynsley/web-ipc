@@ -1,0 +1,13 @@
+meta {
+  name: Listar carreras (admin)
+  type: http
+  seq: 55
+}
+get {
+  url: {{baseUrl}}/api/v1/admin/careers
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

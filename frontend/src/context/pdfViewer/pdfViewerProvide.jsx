@@ -1,6 +1,12 @@
-import { useState, useCallback } from "react";
+import { lazy, Suspense, useState, useCallback } from "react";
 import { PdfViewerContext } from "./pdfViewersContext";
-import { PdfViewerModal } from "../../components/organisms/shared/pdfViewerModal";
+import { PdfUnavailableModal } from "../../components/organisms/shared/pdfUnavailableModal";
+
+const PdfViewerModal = lazy(() =>
+  import("../../components/organisms/shared/pdfViewerModal").then((module) => ({
+    default: module.PdfViewerModal,
+  })),
+);
 
 /**
  * Provider global. Se coloca UNA sola vez en el árbol (main.jsx)
@@ -12,14 +18,13 @@ function PdfViewerProvider({ children }) {
     isOpen: false,
     pdfUrl: null,
     title: "",
+    message: "",
   });
 
-  const openPdf = useCallback((pdfUrl, title = "Documento") => {
-    if (!pdfUrl) {
-      console.warn("PdfViewerProvider: no se recibió una URL de PDF válida.");
-      return;
-    }
-    setState({ isOpen: true, pdfUrl, title });
+  // Sin URL (PDF aún no publicado) se muestra un aviso en lugar del visor.
+  const openPdf = useCallback((pdfUrl, title = "Documento", message = "") => {
+    const url = pdfUrl && pdfUrl !== "#" ? pdfUrl : null;
+    setState({ isOpen: true, pdfUrl: url, title, message });
   }, []);
 
   const closePdf = useCallback(() => {
@@ -29,12 +34,23 @@ function PdfViewerProvider({ children }) {
   return (
     <PdfViewerContext.Provider value={{ openPdf, closePdf }}>
       {children}
-      <PdfViewerModal
-        isOpen={state.isOpen}
-        pdfUrl={state.pdfUrl}
-        title={state.title}
-        onClose={closePdf}
-      />
+      {state.isOpen && !state.pdfUrl && (
+        <PdfUnavailableModal
+          title={state.title}
+          message={state.message}
+          onClose={closePdf}
+        />
+      )}
+      {state.pdfUrl && (
+        <Suspense fallback={null}>
+          <PdfViewerModal
+            isOpen={state.isOpen}
+            pdfUrl={state.pdfUrl}
+            title={state.title}
+            onClose={closePdf}
+          />
+        </Suspense>
+      )}
     </PdfViewerContext.Provider>
   );
 }

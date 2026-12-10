@@ -1,7 +1,7 @@
 import { AppError } from "../../../middleware/errors.js";
 import { publicAdmin } from "../../admins/adminRepository.js";
 import { recordAudit } from "../../audit/auditRepository.js";
-import { assertAdminSession } from "../sessionPolicy.js";
+import { consumeAdminProof } from "../reauthProof.js";
 
 export function createRegistrationRepository(db) {
   return {
@@ -21,10 +21,10 @@ export function createRegistrationRepository(db) {
         return admin;
       });
     },
-    async register(actor, data, tokenHash, expiresAt, requestId) {
+    async register(actor, proof, data, tokenHash, expiresAt, requestId) {
       try {
         return await db.$transaction(async (tx) => {
-          await assertAdminSession(tx, actor);
+          await consumeAdminProof(tx, actor, proof);
           const admin = await tx.admin.create({ data, select: publicAdmin });
           await tx.activation.create({ data: { adminId: admin.id, tokenHash, expiresAt } });
           await recordAudit(tx, "admin.register", actor.admin.id, admin.id, requestId);

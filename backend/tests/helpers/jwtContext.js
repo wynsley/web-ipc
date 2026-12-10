@@ -1,3 +1,4 @@
+import { finishTestLogin } from "./mfaLogin.js";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID, createSecretKey } from "node:crypto";
 import { SignJWT, decodeJwt } from "jose";
@@ -5,6 +6,7 @@ import { createDatabase } from "../../src/infrastructure/database/prisma.js";
 import { createApp } from "../../src/app.js";
 import { createAuthRepository } from "../../src/modules/auth/authRepository.js";
 import { createInvitationService } from "../../src/modules/auth/invitationService.js";
+import { createMfaCrypto, createTotp } from "../../src/modules/auth/mfaCrypto.js";
 
 export async function createJwtContext() {
   const url = new URL(process.env.TEST_DATABASE_URL);
@@ -16,9 +18,12 @@ export async function createJwtContext() {
     throw new Error("Base no permitida");
   const db = createDatabase(url.href);
   const config = {
+    mediaDirectory: "/tmp/ipc-test-media",
+    documentDirectory: "/tmp/ipc-test-documents",
     origin: "http://localhost:3000",
     production: false,
     jwtSecret: randomBytes(32).toString("hex"),
+    mfaEncryptionKey: randomBytes(32).toString("hex"),
   };
   const app = await createApp({ db, config, clientIp: () => "jwt-tests" });
   await db.session.deleteMany();
@@ -52,13 +57,36 @@ export async function createJwtContext() {
       .find((value) => value.startsWith("ipc_refresh=") && !value.includes("Max-Age=0"));
     return { ...data, cookie: cookie?.split(";")[0], csrf: data.csrfToken };
   };
+  // Reautenticación de fixtures: libera el paso TOTP para no esperar ventanas de 30 s.
+  const proof = async (session, accountPassword = password) => {
+    const admin = await db.admin.update({
+      where: { id: session.admin.id },
+      data: { mfaLastStep: null },
+    });
+    const secret = createMfaCrypto(config.mfaEncryptionKey).decrypt(admin.mfaSecret, admin.id);
+    return { password: accountPassword, code: createTotp(secret).generate() };
+  };
   return {
+    app,
     db,
     config,
+    password,
     request,
     read,
+    proof,
+    async begin() {
+      return request("/login", { email: account.admin.email, password });
+    },
     async login() {
-      return read(await request("/login", { email: account.admin.email, password }));
+      return read(
+        await finishTestLogin(
+          await request("/login", { email: account.admin.email, password }),
+          request,
+          db,
+          config,
+          account.admin.email,
+        ),
+      );
     },
     async fresh() {
       await db.session.deleteMany();

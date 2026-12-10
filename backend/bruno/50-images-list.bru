@@ -1,0 +1,13 @@
+meta {
+  name: Listar biblioteca de imágenes (admin)
+  type: http
+  seq: 50
+}
+get {
+  url: {{baseUrl}}/api/v1/admin/images?page=1
+  auth: none
+}
+headers {
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+}

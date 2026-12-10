@@ -1,4 +1,4 @@
-import { formatEventTime } from "@/data/events/evenst";
+import { formatEventTime } from "@/helpers/eventFormat";
 import { formatDayLong, WEEKDAYS } from "../../../../utils/calendarDates";
 import { getCategoryStyle } from "@/data/events/categoryStiles";
 

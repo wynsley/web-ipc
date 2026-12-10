@@ -53,11 +53,16 @@ function WorkplaceTile({
     >
       <Image
         src={image}
-        alt={title}
+        alt=""
         fill
-        imageClassName="workplace-tile__image object-contain"
+        imageClassName="workplace-tile__image object-cover"
         decoding="async"
       />
+      <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-neutral-black/85 via-neutral-black/45 to-transparent px-4 pt-14 pb-4 sm:px-5 sm:pb-5">
+        <span className="block font-hani text-base leading-tight font-bold text-balance text-white sm:text-lg">
+          {title}
+        </span>
+      </figcaption>
     </ScrollMotion>
   );
 }

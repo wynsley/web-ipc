@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { useDialogFocus } from "@/hooks/modal/useDialogFocus";
+import { isPageInWindow } from "@/helpers/pdfPageWindow";
 import { Document, Page, pdfjs } from "react-pdf";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -17,20 +19,38 @@ import {
 // evitando el problema de resolución de `new URL(..., import.meta.url)`.
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 
-function PdfViewerModal({ isOpen, pdfUrl, title, onClose }) {
+const DEFAULT_PAGE_RATIO = 1.414; // A4 vertical
+
+// El servidor responde como adjunto con ?download=1, aunque el navegador ignore `download`.
+const downloadUrl = (url) => url + (url.includes("?") ? "&" : "?") + "download=1";
+
+function PdfViewerModal({ isOpen, ...props }) {
+  // El diálogo solo se monta abierto: así el foco y Escape viven con él.
+  return isOpen ? <PdfViewerDialog {...props} /> : null;
+}
+
+function PdfViewerDialog({ pdfUrl, title, onClose }) {
+  const dialogRef = useDialogFocus();
   const [containerWidth, setContainerWidth] = useState(
     typeof window !== "undefined" ? Math.min(window.innerWidth * 0.9, 800) : 800
   );
 
   // Bloquea el scroll del body mientras el modal está abierto
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    }
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isOpen]);
+  }, []);
+
+  // Cierra con Escape, igual que el aviso de documento no disponible
+  useEffect(() => {
+    function handleKey(event) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [onClose]);
 
   // Ajusta el ancho del PDF según el tamaño de pantalla (responsive)
   useEffect(() => {
@@ -43,14 +63,16 @@ function PdfViewerModal({ isOpen, pdfUrl, title, onClose }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  if (!isOpen) return null;
-
   return (
     <div
       className="fixed inset-0 z-1000 flex items-center justify-center bg-black/60 p-0 sm:p-6"
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdf-viewer-title"
         onClick={(e) => e.stopPropagation()}
         className="
           relative flex flex-col
@@ -61,17 +83,18 @@ function PdfViewerModal({ isOpen, pdfUrl, title, onClose }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 bg-[#38383D] px-4 sm:px-6 py-3 sm:py-4 text-white">
-          <h2 className="font-hani text-sm sm:text-lg font-bold truncate">
+          <h2 id="pdf-viewer-title" className="font-hani text-sm sm:text-lg font-bold truncate">
             {title}
           </h2>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <a
-              href={pdfUrl}
+              href={downloadUrl(pdfUrl)}
               download
               target="_blank"
               rel="noopener noreferrer"
               title="Descargar PDF"
+              aria-label="Descargar PDF"
               className="
                 flex items-center justify-center size-8 sm:size-9 rounded-full
                 bg-white/10 hover:bg-orange transition-colors duration-200
@@ -84,6 +107,7 @@ function PdfViewerModal({ isOpen, pdfUrl, title, onClose }) {
               type="button"
               onClick={onClose}
               title="Cerrar"
+              aria-label="Cerrar visor"
               className="
                 flex items-center justify-center size-8 sm:size-9 rounded-full
                 bg-white/10 hover:bg-white/20 transition-colors duration-200
@@ -121,6 +145,24 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
   const scrollRef = useRef(null);
   const pageRefs = useRef([]);
   const [renderKey, setRenderKey] = useState(0);
+  const [pageRatio, setPageRatio] = useState(DEFAULT_PAGE_RATIO);
+
+  // La página visible al hacer scroll pasa a ser la actual (y mueve la ventana).
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root || !numPages) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setPageNumber(Number(visible.target.dataset.page));
+      },
+      { root, threshold: [0.25, 0.5, 0.75] },
+    );
+    pageRefs.current.slice(0, numPages).forEach((node) => node && observer.observe(node));
+    return () => observer.disconnect();
+  }, [numPages, renderKey]);
 
   // Workaround para un bug conocido de react-pdf + StrictMode: en
   // desarrollo, React monta cada componente dos veces para detectar
@@ -128,9 +170,9 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
   // vez, esa doble pasada deja los canvas en blanco. Forzamos un
   // remount adicional del <Document> justo después de que StrictMode
   // termine su doble pasada, así el render final nunca queda a medias.
-  // (No afecta producción: ahí no hay doble montaje, este remount extra
-  // es inofensivo).
+  // Solo en desarrollo: en producción no hay doble montaje.
   useEffect(() => {
+    if (!import.meta.env.DEV) return undefined;
     const id = setTimeout(() => setRenderKey((k) => k + 1), 0);
     return () => clearTimeout(id);
   }, []);
@@ -203,8 +245,11 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
         ref={scrollRef}
         className="flex-1 overflow-auto bg-neutral-100 p-3 sm:p-6"
       >
+        {/* react-pdf 11 usa Suspense por defecto: sin suspense={false} el
+            <Suspense> del provider ocultaba el modal en bucle (parpadeo). */}
         <Document
           key={renderKey}
+          suspense={false}
           file={pdfUrl}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
           loading={
@@ -222,14 +267,32 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
           {numPages &&
             Array.from({ length: numPages }, (_, index) => {
               const num = index + 1;
+              const width = containerWidth * zoom;
               return (
-                <div key={num} ref={(el) => (pageRefs.current[index] = el)}>
-                  <Page
-                    pageNumber={num}
-                    width={containerWidth * zoom}
-                    renderAnnotationLayer={false}
-                    className="shadow-md"
-                  />
+                <div
+                  key={num}
+                  data-page={num}
+                  ref={(el) => (pageRefs.current[index] = el)}
+                >
+                  {isPageInWindow(num, pageNumber) ? (
+                    <Page
+                      pageNumber={num}
+                      width={width}
+                      renderAnnotationLayer={false}
+                      onLoadSuccess={(page) => {
+                        if (num === 1 && page.originalWidth) {
+                          setPageRatio(page.originalHeight / page.originalWidth);
+                        }
+                      }}
+                      className="shadow-md"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="bg-white shadow-md"
+                      style={{ width, height: width * pageRatio }}
+                    />
+                  )}
                 </div>
               );
             })}
@@ -250,6 +313,7 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
             disabled={zoom <= 0.5}
             onClick={zoomOut}
             title="Alejar"
+            aria-label="Alejar"
             className="
               flex items-center justify-center size-8 rounded-full
               bg-blue-deep/10 text-blue-deep
@@ -269,6 +333,7 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
             disabled={zoom >= 2.5}
             onClick={zoomIn}
             title="Acercar"
+            aria-label="Acercar"
             className="
               flex items-center justify-center size-8 rounded-full
               bg-blue-deep/10 text-blue-deep
@@ -280,14 +345,16 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
           </button>
         </div>
 
-        {/* Paginación: navega haciendo scroll a la página elegida
-            (todas las páginas ya están renderizadas y visibles) */}
+        {/* Paginación: navega haciendo scroll a la página elegida; solo se
+            dibujan la actual y sus vecinas */}
         {numPages > 1 && (
           <div className="flex items-center gap-4">
             <button
               type="button"
               disabled={pageNumber <= 1}
               onClick={goToPrev}
+              title="Página anterior"
+              aria-label="Página anterior"
               className="
                 flex items-center justify-center size-8 rounded-full
                 bg-blue-deep/10 text-blue-deep
@@ -307,6 +374,7 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
               min={1}
               max={numPages}
               value={pageInput}
+              aria-label={`Ir a la página (de ${numPages})`}
               onChange={(e) => setPageInput(e.target.value)}
               onBlur={(e) => goToPage(e.target.value)}
               onKeyDown={(e) => {
@@ -331,6 +399,8 @@ function PdfDocumentView({ pdfUrl, containerWidth }) {
               type="button"
               disabled={pageNumber >= numPages}
               onClick={goToNext}
+              title="Página siguiente"
+              aria-label="Página siguiente"
               className="
                 flex items-center justify-center size-8 rounded-full
                 bg-blue-deep/10 text-blue-deep

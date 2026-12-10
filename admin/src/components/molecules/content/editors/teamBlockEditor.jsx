@@ -1,0 +1,194 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { fieldErrorFor } from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Paragraph } from "../../../atoms/paragraph";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { InlineImagePicker } from "../../media/inlineImagePicker";
+import { TextareaField } from "../../textareaField";
+
+export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const updateMember = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      members: current.members.map((member, i) =>
+        i === index ? { ...member, [key]: value } : member,
+      ),
+    }));
+  };
+
+  const addMember = () => {
+    if (data.members.length >= 24) return;
+    onChange((current) => ({
+      ...current,
+      members: [
+        ...current.members,
+        {
+          name: "",
+          profession: "",
+          position: "",
+          description: "",
+          photoUrl: "",
+          subjects: [],
+        },
+      ],
+    }));
+  };
+
+  const removeMember = (index) => {
+    if (data.members.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      members: current.members.filter((_, i) => i !== index),
+    }));
+  };
+
+  const updateSubjectsText = (index, rawText) => {
+    const subjects = rawText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    updateMember(index, "subjects", subjects);
+  };
+
+  return (
+    <div className="grid gap-6">
+      <TextareaField
+        label="Descripción introductoria de Nuestro equipo"
+        rows={2}
+        value={data.intro}
+        onChange={(event) =>
+          onChange((current) => ({ ...current, intro: event.target.value }))
+        }
+        disabled={disabled}
+        errorMessage={fieldErrorFor(fieldErrors, "intro")}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Title level="h4" text="Plana directiva y docente (1 a 24)" />
+          <Paragraph
+            size="sm"
+            text="Puedes subir cada foto desde el equipo (arrastrando o con Ctrl+V), reutilizarla desde Biblioteca o pegar un enlace HTTPS."
+          />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || data.members.length >= 24}
+          onClick={addMember}
+        >
+          <FiPlus aria-hidden="true" />
+          Añadir integrante
+        </Button>
+      </div>
+
+      <div className="grid gap-4">
+        {data.members.map((member, index) => (
+          <section
+            key={index}
+            className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Title
+                level="h5"
+                text={member.name || `Integrante ${index + 1}`}
+              />
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                aria-label={`Quitar integrante ${index + 1}`}
+                disabled={disabled || data.members.length <= 1}
+                onClick={() => removeMember(index)}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            </div>
+
+            <InlineImagePicker
+              label="Foto del integrante"
+              value={member.photoUrl || ""}
+              alt={member.name}
+              disabled={disabled}
+              errorMessage={fieldErrorFor(
+                fieldErrors,
+                `members.${index}.photoUrl`,
+              )}
+              onChange={(photoUrl) => updateMember(index, "photoUrl", photoUrl)}
+            />
+
+            <div className="grid gap-3 md:grid-cols-3">
+              <Field
+                label="Nombre completo"
+                value={member.name}
+                onChange={(event) =>
+                  updateMember(index, "name", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `members.${index}.name`,
+                )}
+              />
+              <Field
+                label="Profesión"
+                value={member.profession}
+                onChange={(event) =>
+                  updateMember(index, "profession", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `members.${index}.profession`,
+                )}
+              />
+              <Field
+                label="Cargo en el IPC"
+                value={member.position}
+                onChange={(event) =>
+                  updateMember(index, "position", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `members.${index}.position`,
+                )}
+              />
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <TextareaField
+                label="Reseña breve"
+                rows={3}
+                value={member.description}
+                onChange={(event) =>
+                  updateMember(index, "description", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `members.${index}.description`,
+                )}
+              />
+              <TextareaField
+                label="Asignaturas (una por línea, máximo 10)"
+                rows={3}
+                value={(member.subjects || []).join("\n")}
+                onChange={(event) =>
+                  updateSubjectsText(index, event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `members.${index}.subjects`,
+                )}
+              />
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

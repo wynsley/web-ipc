@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: http://127.0.0.1:3000/api/v1/auth/register
+  url: {{baseUrl}}/api/v1/auth/register
   body: json
   auth: none
 }
@@ -19,8 +19,10 @@ headers {
 
 body:json {
   {
-    "name": "Jhackson",
-    "email": "jhackson@g.com",
-    "role": "admissions"
+    "name": "{{newName}}",
+    "email": "{{newEmail}}",
+    "role": "{{newRole}}",
+    "password": "{{password}}",
+    "code": "{{mfaCode}}"
   }
 }

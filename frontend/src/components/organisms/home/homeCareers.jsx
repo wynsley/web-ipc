@@ -1,6 +1,8 @@
 import { CareerCard } from "../../molecules/home/homeCareerCards"
 import { CareersCarousel } from "./careersCarousel"
-import { careers } from "../../../data/careers"
+import { careers as baseCareers } from "../../../data/careers"
+import { usePublishedCareers } from "../../../context/siteContent/siteContentContext"
+import { mergeCareerCards } from "../../../helpers/siteContentStage3"
 import { Title } from "../../atoms/titles"
 import { Paragraph } from "../../atoms/paragraph"
 import { ScrollReveal } from "../../layouts/scrollReveal"
@@ -9,6 +11,7 @@ import {Link} from "react-router-dom"
 function CareersSection() {
   const title = 'CARRERAS'
   const slogan = 'Elige hoy tu futuro profesional técnico'
+  const careers = mergeCareerCards(baseCareers, usePublishedCareers())
 
   return (
     <section className="mx-auto bg-gray-300/30 rounded-xl w-[96%] md:max-w-8xl">
@@ -50,7 +53,7 @@ function CareersSection() {
 
         {/* Mobile */}
         <div className="lg:hidden min-w-md sm:min-w-lg md:max-w-4xl mx-auto mt-10">
-          <CareersCarousel />
+          <CareersCarousel careers={careers} />
         </div>
 
         {/* FOOTER: botón de acción a la izquierda */}

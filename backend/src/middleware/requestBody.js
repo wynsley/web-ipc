@@ -19,4 +19,16 @@ export async function requireJson(c, next) {
   await next();
 }
 
-export const jsonBody = ({ maxBytes = 16 * 1024 } = {}) => [requireJson, limitBody(maxBytes)];
+const DEFAULT_JSON_LIMIT = 16 * 1024;
+
+// Acepta { maxBytes } o directamente un número de bytes.
+export function jsonBody(options = {}) {
+  if (typeof options !== "number" && (options === null || typeof options !== "object")) {
+    throw new TypeError("jsonBody requiere { maxBytes } o un número de bytes.");
+  }
+  const maxBytes = typeof options === "number" ? options : (options.maxBytes ?? DEFAULT_JSON_LIMIT);
+  if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
+    throw new TypeError("jsonBody requiere un límite entero positivo en bytes.");
+  }
+  return [requireJson, limitBody(maxBytes)];
+}

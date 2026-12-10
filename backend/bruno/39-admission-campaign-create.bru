@@ -1,0 +1,37 @@
+meta {
+  name: Crear borrador de convocatoria única
+  type: http
+  seq: 39
+}
+post {
+  url: {{baseUrl}}/api/v1/admin/admissions/campaigns
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "eyebrow": "Admisión 2027-I",
+    "title": "Examen de admisión",
+    "examDate": "2027-04-05T09:00:00-05:00",
+    "examDateLabel": "5 de abril de 2027 · 9:00 a. m.",
+    "introduction": "Empieza a construir tu futuro profesional en el Instituto Privado Celendín.",
+    "description": "Conoce nuestras carreras y consulta cómo participar en el proceso de admisión.",
+    "guidanceTitle": "Prepárate para postular",
+    "guidance": "Consulta los requisitos, las fechas y la información del examen con un asesor.",
+    "ctaLabel": "Quiero orientación",
+    "bannerUrl": null,
+    "bannerAlt": "Afiche de Admisión 2027-I"
+  }
+}
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("campaignId", res.getBody().data.id);
+    bru.setVar("campaignVersion", res.getBody().data.version);
+  }
+}

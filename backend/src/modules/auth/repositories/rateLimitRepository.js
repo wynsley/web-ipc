@@ -18,5 +18,14 @@ export function createRateLimitRepository(db) {
           "Demasiados intentos. Espera 15 minutos antes de volver a intentar.",
         );
     },
+    async resetLimit(key) {
+      await db.authRateLimit.deleteMany({ where: { key } });
+    },
+    // Devuelve un intento consumido (p. ej. cuando falló el servidor, no la persona).
+    async release(key) {
+      await db.$executeRaw`
+        UPDATE auth_rate_limits SET hits = GREATEST(hits - 1, 0)
+        WHERE key = ${key} AND "expiresAt" > NOW()`;
+    },
   };
 }

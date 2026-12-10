@@ -1,8 +1,7 @@
-import referenceImage from "@assets/images/admissions/exam-reference.png";
-
-const admissionExam = {
+const DEFAULT_ADMISSION_CAMPAIGN = {
   eyebrow: "Tu siguiente paso",
   title: "Examen de admisión",
+  examDateLabel: "Próxima convocatoria por confirmar",
   introduction:
     "Empieza a construir tu futuro profesional en el Instituto Privado Celendín.",
   description:
@@ -10,12 +9,9 @@ const admissionExam = {
   guidanceTitle: "Prepárate para postular",
   guidance:
     "Consulta los requisitos, las fechas y la información del examen con un asesor.",
-  action: "Quiero orientación",
-  image: referenceImage,
-  imageAlt: "Estudiantes del afiche de admisión del Instituto Privado Celendín",
-  dateLabel: "05 ABRIL",
-  phone: "946 795 283",
-  address: "Jr. Dos de Mayo 1390, Celendín - Cajamarca",
+  ctaLabel: "Quiero orientación",
+  bannerUrl: null,
+  bannerAlt: "Afiche oficial de admisión del Instituto Privado Celendín",
 };
 
-export { admissionExam };
+export { DEFAULT_ADMISSION_CAMPAIGN };

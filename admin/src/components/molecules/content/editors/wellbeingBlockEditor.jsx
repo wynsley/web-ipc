@@ -1,0 +1,144 @@
+import { FiPlus, FiTrash2 } from "react-icons/fi";
+import {
+  fieldErrorFor,
+  WELLBEING_ICON_OPTIONS,
+} from "../../../../helpers/contentMeta";
+import { Button } from "../../../atoms/button";
+import { Title } from "../../../atoms/titles";
+import { Field } from "../../field";
+import { SelectField } from "../../selectField";
+import { TextareaField } from "../../textareaField";
+
+export function WellbeingBlockEditor({
+  data,
+  onChange,
+  fieldErrors,
+  disabled,
+}) {
+  const updateItem = (index, key, value) => {
+    onChange((current) => ({
+      ...current,
+      items: current.items.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item,
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    if (data.items.length >= 9) return;
+    onChange((current) => ({
+      ...current,
+      items: [
+        ...current.items,
+        { title: "", description: "", iconKey: "heart" },
+      ],
+    }));
+  };
+
+  const removeItem = (index) => {
+    if (data.items.length <= 1) return;
+    onChange((current) => ({
+      ...current,
+      items: current.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-4">
+        <Field
+          label="Título de la sección"
+          value={data.title}
+          onChange={(event) =>
+            onChange((current) => ({ ...current, title: event.target.value }))
+          }
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "title")}
+        />
+        <TextareaField
+          label="Descripción introductoria"
+          rows={3}
+          value={data.intro}
+          onChange={(event) =>
+            onChange((current) => ({ ...current, intro: event.target.value }))
+          }
+          disabled={disabled}
+          errorMessage={fieldErrorFor(fieldErrors, "intro")}
+        />
+      </div>
+
+      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Title level="h4" text="Pilares de bienestar (1 a 9)" />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled || data.items.length >= 9}
+            onClick={addItem}
+          >
+            <FiPlus aria-hidden="true" />
+            Añadir pilar
+          </Button>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {data.items.map((item, index) => (
+            <div
+              key={index}
+              className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Title level="h5" text={`Pilar ${index + 1}`} />
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  aria-label={`Quitar pilar ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                >
+                  <FiTrash2 aria-hidden="true" />
+                </Button>
+              </div>
+              <Field
+                label="Título"
+                value={item.title}
+                onChange={(event) =>
+                  updateItem(index, "title", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `items.${index}.title`,
+                )}
+              />
+              <SelectField
+                label="Ícono"
+                options={WELLBEING_ICON_OPTIONS}
+                value={item.iconKey}
+                onChange={(event) =>
+                  updateItem(index, "iconKey", event.target.value)
+                }
+                disabled={disabled}
+              />
+              <TextareaField
+                label="Descripción"
+                rows={2}
+                value={item.description}
+                onChange={(event) =>
+                  updateItem(index, "description", event.target.value)
+                }
+                disabled={disabled}
+                errorMessage={fieldErrorFor(
+                  fieldErrors,
+                  `items.${index}.description`,
+                )}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

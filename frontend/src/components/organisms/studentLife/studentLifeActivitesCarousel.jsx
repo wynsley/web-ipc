@@ -93,7 +93,8 @@ function ActivitiesCarousel({ slides, cardsPerView }) {
             <div
               key={`${slide.id}-${i}`}
               // Las cards clonadas (zona duplicada del final) no se anuncian dos veces
-              aria-hidden={i >= slides.length}
+              aria-hidden={i >= slides.length || undefined}
+              inert={i >= slides.length}
               style={{ flex: `0 0 calc(${cardWidthExpr})` }}
             >
               <ActivityCard

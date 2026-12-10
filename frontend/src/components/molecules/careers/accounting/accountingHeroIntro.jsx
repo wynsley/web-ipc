@@ -2,7 +2,7 @@ import { Title } from "@/components/atoms/titles";
 import { Button } from "@/components/atoms/button";
 import { ScrollReveal } from "@/components/layouts/scrollReveal";
 
-function AccountingHeroIntro({ onRequest }) {
+function AccountingHeroIntro({ title = "Contabilidad", onRequest }) {
   return (
     <ScrollReveal className="relative z-10 mx-auto flex h-full w-[92%] max-w-7xl flex-col items-start justify-start gap-6 pt-10 sm:justify-center sm:pt-0 md:w-[90%]">
       <Title
@@ -13,7 +13,7 @@ function AccountingHeroIntro({ onRequest }) {
         weight="bold"
         className="uppercase sm:max-w-[58%] sm:text-[clamp(1.875rem,3.5vw,3.25rem)]"
       >
-        Contabilidad
+        {title}
       </Title>
       <Button
         type="button"

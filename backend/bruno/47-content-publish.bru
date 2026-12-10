@@ -1,0 +1,27 @@
+meta {
+  name: Publicar bloque de contenido
+  type: http
+  seq: 47
+}
+post {
+  url: {{baseUrl}}/api/v1/admin/content/admissions.fees/publish
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "version": {{contentVersion}},
+    "summary": "Actualización de costos académicos"
+  }
+}
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("contentVersion", res.getBody().data.block.version);
+  }
+}

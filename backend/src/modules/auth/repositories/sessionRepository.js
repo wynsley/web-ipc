@@ -1,12 +1,13 @@
 import { publicAdmin } from "../../admins/adminRepository.js";
 import { recordAudit } from "../../audit/auditRepository.js";
 import { isSessionActive, unauthorized } from "../sessionPolicy.js";
-import { SESSION_IDLE_MS, SESSION_MAX_MS } from "../authSettings.js";
+import { SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_TOUCH_MS } from "../authSettings.js";
 
 export function createSessionRepository(db) {
+  const transact = (fn) => (db.$transaction ? db.$transaction(fn) : fn(db));
   return {
     async createSession(admin, tokenHash, oldHash, requestId) {
-      return db.$transaction(async (tx) => {
+      return transact(async (tx) => {
         const current = await tx.admin.findUnique({ where: { id: admin.id } });
         if (!current?.isActive || current.passwordHash !== admin.passwordHash) throw unauthorized();
         if (oldHash) {
@@ -30,24 +31,29 @@ export function createSessionRepository(db) {
       });
     },
     async session(sessionId, adminId) {
-      const now = new Date();
-      const touched = await db.session.updateMany({
-        where: {
-          id: sessionId,
-          adminId,
-          revokedAt: null,
-          expiresAt: { gt: now },
-          lastSeenAt: { gt: new Date(now.getTime() - SESSION_IDLE_MS) },
-          admin: { isActive: true },
-        },
-        data: { lastSeenAt: now },
-      });
-      if (touched.count !== 1) throw unauthorized();
       const session = await db.session.findUnique({
         where: { id: sessionId },
         include: { admin: { select: publicAdmin } },
       });
-      if (!isSessionActive(session)) throw unauthorized();
+      if (!session || session.adminId !== adminId || !isSessionActive(session)) {
+        throw unauthorized();
+      }
+      const now = new Date();
+      // Solo se escribe si pasó SESSION_TOUCH_MS: evita un UPDATE por cada petición.
+      if (now.getTime() - session.lastSeenAt.getTime() >= SESSION_TOUCH_MS) {
+        const touched = await db.session.updateMany({
+          where: {
+            id: sessionId,
+            adminId,
+            revokedAt: null,
+            expiresAt: { gt: now },
+            lastSeenAt: { gt: new Date(now.getTime() - SESSION_IDLE_MS) },
+            admin: { isActive: true },
+          },
+          data: { lastSeenAt: now },
+        });
+        if (touched.count !== 1) throw unauthorized();
+      }
       return { admin: session.admin, sessionId };
     },
     async logout(sessionId, requestId) {

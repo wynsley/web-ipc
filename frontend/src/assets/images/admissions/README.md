@@ -18,9 +18,7 @@ Create a bespoke editorial photographic image for the contact/admissions section
 
 ## Fotografía de la tarjeta de examen
 
-`exam-reference.png`: captura original aportada por el usuario. `AdmissionsPosterPhoto` muestra únicamente la región fotográfica del afiche mediante un encuadre CSS; curvas y contenido inferior se construyen con SVG y JSX, no con una imagen del afiche completo. Se conserva la referencia sin alterarla. Fecha, teléfono y dirección se configuran en `data/admissions/exam.js`; las carreras proceden del catálogo compartido. La generación intermedia del afiche completo no se usa en el proyecto.
 
-`admissions-classroom.png`: imagen ilustrativa generada con la herramienta integrada ImageGen el 8 de octubre de 2026. No es una fotografía documental del instituto. Composición horizontal con docente a la derecha y espacio central para el título. El oscurecimiento se aplica en `Image`, no en el archivo.
 
 ## Prompt
 

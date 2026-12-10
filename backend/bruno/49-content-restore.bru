@@ -1,0 +1,27 @@
+meta {
+  name: Restaurar revisión de contenido
+  type: http
+  seq: 49
+}
+post {
+  url: {{baseUrl}}/api/v1/admin/content/admissions.fees/revisions/1/restore
+  body: json
+  auth: none
+}
+headers {
+  Content-Type: application/json
+  X-IPC-Client: admin
+  Authorization: Bearer {{accessToken}}
+  X-CSRF-Token: {{csrfToken}}
+}
+body:json {
+  {
+    "version": {{contentVersion}},
+    "summary": "Restauración desde historial"
+  }
+}
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("contentVersion", res.getBody().data.block.version);
+  }
+}

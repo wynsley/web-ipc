@@ -1,7 +1,10 @@
+import { useSiteBlock } from "@/context/siteContent/siteContentContext";
+import { resolveSiteContact } from "@/helpers/siteContent";
 import { Title } from "../../atoms/titles";
 import { Paragraph } from "../../atoms/paragraph";
 
 function FooterSchedule() {
+  const contact = resolveSiteContact(useSiteBlock("site.contact"));
   return (
     <section
       aria-labelledby="footer-schedule-title"
@@ -19,12 +22,8 @@ function FooterSchedule() {
           size="compact"
           className="font-poppins leading-snug"
         >
-          Lunes a Viernes
-          <span className="mt-1 block">
-            <time dateTime="08:30">8:30 a. m.</time>
-            {" – "}
-            <time dateTime="22:30">10:30 p. m.</time>
-          </span>
+          {contact.scheduleDays}
+          <span className="mt-1 block">{contact.scheduleHours}</span>
         </Paragraph>
       </div>
 
@@ -37,7 +36,7 @@ function FooterSchedule() {
         />
         <Paragraph
           size="compact"
-          text="Mañana, Tarde y Noche"
+          text={contact.shiftsLabel}
           className="font-poppins leading-snug text-gray-400"
         />
       </div>
