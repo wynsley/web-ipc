@@ -1,9 +1,20 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { accountStatus } from "../../../helpers/accountActions";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
+import {
+  FiKey,
+  FiRefreshCw,
+  FiRotateCcw,
+  FiUserCheck,
+  FiUserX,
+} from "react-icons/fi";
+import { Code } from "../../atoms/code";
+import { ActionMenu } from "../actionMenu";
 import { ReauthFields } from "../auth/reauthFields";
+import { CheckboxField } from "../checkboxField";
 import { SelectField } from "../selectField";
 import { StatusBanner } from "../statusBanner";
 
@@ -30,6 +41,12 @@ const ACTIONS = {
     busy: "Cambiando rol…",
     note: "Sus sesiones abiertas se cerrarán para aplicar el nuevo rol.",
   },
+  recovery: {
+    region: "Ayudar a recuperar el acceso",
+    submit: "Emitir código de restablecimiento",
+    busy: "Emitiendo código…",
+    note: "Genera un código de un solo uso (15 minutos) para que la persona elija una contraseña nueva. Entrégalo solo por un canal privado verificado.",
+  },
   reactivate: {
     region: "Reactivar cuenta",
     submit: "Emitir código de reactivación",
@@ -48,6 +65,9 @@ export function AccountItem({
   onStartAction,
   onCancelAction,
   onSubmitAction,
+  onReissue,
+  recoveryToken,
+  onCloseRecovery,
 }) {
   const status = accountStatus(account);
   const { label: statusLabel, variant: statusVariant } = STATUS[status];
@@ -65,7 +85,7 @@ export function AccountItem({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] sm:px-5">
+    <li className={surfaceClass({ padding: "none", className: "flex flex-col gap-3 p-4 sm:px-5" })}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 wrap-anywhere">
           <Paragraph
@@ -87,32 +107,45 @@ export function AccountItem({
             <Badge variant="institutional" text="Último admin activo" />
           )}
 
-          {canManage && status !== "deactivated" && !isAdminAccount && (
-            <Button
-              variant="link"
-              size="small"
+          {canManage && (
+            <ActionMenu
+              label="Acciones"
               disabled={submitting}
-              onClick={() => onStartAction(account.id, "role")}
-              text="Cambiar rol"
-            />
-          )}
-          {canManage && status === "active" && !isProtectedLastAdmin && (
-            <Button
-              variant="outline"
-              size="small"
-              disabled={submitting}
-              data-deactivate-account={account.email}
-              onClick={() => onStartAction(account.id, "deactivate")}
-              text="Desactivar cuenta"
-            />
-          )}
-          {canManage && status === "deactivated" && (
-            <Button
-              variant="outline"
-              size="small"
-              disabled={submitting}
-              onClick={() => onStartAction(account.id, "reactivate")}
-              text="Reactivar"
+              items={[
+                status !== "deactivated" &&
+                  !isAdminAccount && {
+                    id: "role",
+                    label: "Cambiar rol",
+                    Icon: FiUserCheck,
+                    onSelect: () => onStartAction(account.id, "role"),
+                  },
+                status === "pending" && {
+                  id: "reissue",
+                  label: "Reenviar código de activación",
+                  Icon: FiRefreshCw,
+                  onSelect: () => onReissue(account),
+                },
+                status === "active" && {
+                  id: "recovery",
+                  label: "Ayudar a recuperar el acceso",
+                  Icon: FiKey,
+                  onSelect: () => onStartAction(account.id, "recovery"),
+                },
+                status === "active" &&
+                  !isProtectedLastAdmin && {
+                    id: "deactivate",
+                    label: "Desactivar cuenta",
+                    Icon: FiUserX,
+                    tone: "danger",
+                    onSelect: () => onStartAction(account.id, "deactivate"),
+                  },
+                status === "deactivated" && {
+                  id: "reactivate",
+                  label: "Reactivar cuenta",
+                  Icon: FiRotateCcw,
+                  onSelect: () => onStartAction(account.id, "reactivate"),
+                },
+              ].filter(Boolean)}
             />
           )}
         </div>
@@ -136,6 +169,21 @@ export function AccountItem({
               disabled={submitting}
             />
           )}
+          {action === "recovery" && (
+            <>
+              <CheckboxField
+                name="resetMfa"
+                label="Reemplazar también su autenticador y anular sus códigos anteriores"
+                disabled={submitting}
+              />
+              <CheckboxField
+                name="verified"
+                required
+                label="Verifiqué su identidad con el registro institucional y tengo un canal privado para entregarle el código."
+                disabled={submitting}
+              />
+            </>
+          )}
           <ReauthFields disabled={submitting} />
           {error && <StatusBanner role="alert" variant="danger" text={error} />}
           <div className="flex flex-wrap items-center gap-2">
@@ -156,6 +204,23 @@ export function AccountItem({
             />
           </div>
         </form>
+      )}
+
+      {recoveryToken && (
+        <div className="grid gap-3 rounded-lg border border-success-light/30 bg-success/10 p-3 sm:max-w-md">
+          <Paragraph
+            size="small"
+            variant="ink"
+            text={`Entrega este código a ${account.name} por el canal privado verificado. Vence en 15 minutos.`}
+          />
+          <Code text={recoveryToken} />
+          <Button
+            variant="secondary"
+            size="small"
+            text="Ya lo entregué"
+            onClick={onCloseRecovery}
+          />
+        </div>
       )}
     </li>
   );

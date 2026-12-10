@@ -1,4 +1,5 @@
-import { EventImageField } from "../../molecules/events/eventImageField";
+import { surfaceClass } from "../../../helpers/surface";
+import { EventImageField } from "./eventImageField";
 import { uploadImage } from "../../../services/images";
 import { useEffect, useRef, useState } from "react";
 import { CheckboxField } from "../../molecules/checkboxField";
@@ -10,40 +11,27 @@ import { Title } from "../../atoms/titles";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { createEvent, editEvent } from "../../../services/events";
 
-import { useDraftGuard } from "../../../context/unsavedChangesContext";
+import {
+  useDraftGuard,
+  useUnsavedChanges,
+} from "../../../context/unsavedChangesContext";
 import {
   normalizeEventErrors,
   validateEventForm,
   focusEventError,
   EVENT_DESCRIPTION_MAX,
 } from "../../../helpers/eventFormErrors";
+import { toLimaInputValue } from "../../../helpers/eventDates";
 import {
-  fromLimaInputValue,
-  toLimaInputValue,
-} from "../../../helpers/eventDates";
+  EVENT_TRACKED_FIELDS,
+  buildEventPayload,
+  buildEventSnapshot,
+  readEventValues,
+} from "../../../helpers/eventFormValues";
+import { EventDateFields } from "../../molecules/events/eventDateFields";
+import { EventHighlightsField } from "../../molecules/events/eventHighlightsField";
 
-const TRACKED_FIELDS = [
-  "title",
-  "startsAt",
-  "endsAt",
-  "location",
-  "description",
-  "highlights",
-  "featured",
-];
-
-function buildFormSnapshot(form, currentImage) {
-  const fields = [...new FormData(form)].filter(([name]) =>
-    TRACKED_FIELDS.includes(name),
-  );
-  return JSON.stringify({
-    fields,
-    url: currentImage.url,
-    crop: currentImage.crop ?? { x: 50, y: 50, zoom: 1 },
-  });
-}
-
-export function EventForm({ event: original, inline = false, onSaved, onCancel }) {
+export function EventForm({ event: original, onSaved, onCancel, onValuesChange }) {
   // En un evento publicado se edita una copia: lo publicado más los cambios
   // pendientes. La web no cambia hasta «Publicar cambios».
   const isPublished = Boolean(original?.published);
@@ -53,70 +41,56 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
     file: null,
     crop: event?.imageCrop ?? { x: 50, y: 50, zoom: 1 },
   });
+  const [highlights, setHighlights] = useState(() =>
+    event?.highlights?.length ? [...event.highlights] : [""],
+  );
   const formRef = useRef(null);
   const initialImageRef = useRef(image);
+  const initialHighlightsRef = useRef(highlights);
+  const { allowNextNavigation } = useUnsavedChanges();
   const initialSnapshot = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const confirmExit = useDraftGuard(dirty, busy);
-  function trackChanges(nextImage = image) {
-    const snapshot = buildFormSnapshot(formRef.current, nextImage);
+  function trackChanges(nextImage = image, nextHighlights = highlights) {
+    const snapshot = buildEventSnapshot(formRef.current, nextImage, nextHighlights);
     initialSnapshot.current ??= snapshot;
     setDirty(Boolean(nextImage.file) || snapshot !== initialSnapshot.current);
+    onValuesChange?.(readEventValues(formRef.current, nextImage, nextHighlights));
   }
   useEffect(() => {
-    initialSnapshot.current ??= buildFormSnapshot(
+    initialSnapshot.current ??= buildEventSnapshot(
       formRef.current,
       initialImageRef.current,
+      initialHighlightsRef.current,
     );
-    formRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    onValuesChange?.(
+      readEventValues(formRef.current, initialImageRef.current, initialHighlightsRef.current),
+    );
+    // Solo al montar: los cambios llegan por trackChanges.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!busy && (error || Object.keys(fieldErrors).length))
       focusEventError(formRef.current, fieldErrors);
   }, [fieldErrors, error, busy]);
-  const originalTime = toLimaInputValue(event?.startsAt);
-  const originalEnd = toLimaInputValue(event?.endsAt);
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
-    const validation = validateEventForm(e.currentTarget);
+    const validation = validateEventForm(e.currentTarget, highlights);
     setFieldErrors(validation);
     if (Object.keys(validation).length) {
       setError("Revisa los campos indicados antes de guardar.");
       return;
     }
-    const fields = new FormData(e.currentTarget);
-    const data = Object.fromEntries(
-      [
-        "title",
-        "startsAt",
-        "endsAt",
-        "location",
-        "description",
-        "highlights",
-        "featured",
-      ].map((name) => [name, fields.get(name)]),
-    );
-    data.featured = data.featured === "on";
-    data.imageCrop = image.crop ?? { x: 50, y: 50, zoom: 1 };
-    data.imageUrl = image.url.trim() || null;
-    data.highlights = data.highlights
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-    data.startsAt = fromLimaInputValue(
-      data.startsAt,
-      originalTime,
-      event?.startsAt,
-    );
-    data.endsAt = fromLimaInputValue(data.endsAt, originalEnd, event?.endsAt);
-    if (isPublished) {
-      delete data.startsAt;
-      delete data.endsAt;
-    }
+    const data = buildEventPayload(new FormData(e.currentTarget), {
+      image,
+      highlights,
+      event,
+      isPublished,
+    });
     setBusy(true);
     setError("");
     try {
@@ -125,9 +99,12 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
         data.imageUrl = uploaded.imageUrl;
         setImage({ ...image, url: uploaded.imageUrl, file: null });
       }
-      if (original) await editEvent(original, data);
-      else await createEvent(data);
-      onSaved();
+      const saved = original
+        ? await editEvent(original, data)
+        : await createEvent(data);
+      setDirty(false);
+      allowNextNavigation();
+      onSaved(saved);
     } catch (failure) {
       setFieldErrors(normalizeEventErrors(failure.fields));
       setError(failure.message);
@@ -137,22 +114,20 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
   }
   return (
     <form
+      id="event-form"
       ref={formRef}
       noValidate
       aria-busy={busy}
       onChange={(event) => {
-        if (TRACKED_FIELDS.includes(event.target.name)) trackChanges();
+        if (EVENT_TRACKED_FIELDS.includes(event.target.name)) trackChanges();
       }}
       onSubmit={submit}
-      className={
-        inline
-          ? "grid max-w-2xl gap-4"
-          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
-      }
+      className={surfaceClass({ className: "@container grid min-w-0 gap-4" })}
     >
       <div className="border-b border-line/60 pb-3">
         <Title
-          level="h4"
+          level="h3"
+          className="text-lg leading-snug"
           text={
             !event
               ? "Nuevo evento"
@@ -178,33 +153,12 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
           maxLength={160}
           required
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field
-            label="Inicio (hora de Lima)"
-            name="startsAt"
-            errorMessage={fieldErrors.startsAt}
-            type="datetime-local"
-            defaultValue={originalTime}
-            disabled={isPublished}
-            required
-          />
-          <Field
-            label="Finalización (hora de Lima)"
-            name="endsAt"
-            type="datetime-local"
-            defaultValue={originalEnd}
-            errorMessage={fieldErrors.endsAt}
-            disabled={isPublished}
-            required
-          />
-          {isPublished && (
-            <Paragraph
-              size="sm"
-              className="sm:col-span-2"
-              text="La fecha de un evento publicado se cambia con «Reprogramar» o «Posponer», para que la web muestre el aviso del cambio."
-            />
-          )}
-        </div>
+        <EventDateFields
+          startsAt={toLimaInputValue(event?.startsAt)}
+          endsAt={toLimaInputValue(event?.endsAt)}
+          errors={fieldErrors}
+          locked={isPublished}
+        />
         <Field
           label="Lugar"
           name="location"
@@ -231,11 +185,14 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
           }}
           disabled={busy}
         />
-        <TextareaField
-          label="Puntos destacados (hasta cuatro, uno por línea)"
-          name="highlights"
+        <EventHighlightsField
+          items={highlights}
           errorMessage={fieldErrors.highlights}
-          defaultValue={event?.highlights?.join("\n") ?? ""}
+          disabled={busy}
+          onChange={(next) => {
+            setHighlights(next);
+            trackChanges(image, next);
+          }}
         />
         <CheckboxField
           name="featured"
@@ -268,7 +225,9 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
             text="Cancelar"
             disabled={busy}
             onClick={async () => {
-              if (await confirmExit()) onCancel();
+              if (!(await confirmExit())) return;
+              allowNextNavigation();
+              onCancel();
             }}
           />
         </div>

@@ -1,12 +1,16 @@
+import { LoadingList } from "../../molecules/loadingList";
+import { surfaceClass } from "../../../helpers/surface";
+import { FiPlus } from "react-icons/fi";
 import { useEventsManager } from "../../../hooks/useEventsManager";
+import { useSubRoute } from "../../../hooks/useSubRoute";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { EventCard } from "../../molecules/events/eventCard";
+import { EventCard } from "./eventCard";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { TabsBar } from "../../molecules/tabsBar";
-import { EventForm } from "./eventForm";
+import { EventEditor } from "./eventEditor";
 
 const EVENT_TABS = [
   { id: "published", label: "Publicados" },
@@ -28,21 +32,17 @@ export function EventsPanel() {
     page,
     list,
     counts,
-    editor,
     operation,
     historyEvent,
     busy,
     error,
     notice,
     setNotice,
-    setEditor,
     setOperation,
     setHistoryEvent,
     refresh,
     selectTab,
     goToPage,
-    openNewEvent,
-    openEditEvent,
     openScheduleAction,
     openHistory,
     openDeleteConfirm,
@@ -51,7 +51,33 @@ export function EventsPanel() {
     discardChanges,
   } = useEventsManager();
 
-  const creatingNew = Boolean(editor && !editor.id);
+  // /eventos/nuevo y /eventos/<id>/editar abren el editor con vista previa.
+  const { segments, go } = useSubRoute("/eventos");
+  const [first, second] = segments;
+  const editorId = first === "nuevo" ? null : second === "editar" ? first : undefined;
+
+  if (editorId !== undefined) {
+    return (
+      <EventEditor
+        eventId={editorId}
+        onCancel={() => go([])}
+        onSaved={(saved) => {
+          if (!editorId) {
+            setNotice("Borrador guardado en la pestaña Borradores.");
+            refresh("drafts");
+          } else {
+            setNotice(
+              saved?.published
+                ? "Cambios guardados sin publicar. Revisa y pulsa «Publicar cambios» cuando estén listos."
+                : "Borrador guardado.",
+            );
+            refresh();
+          }
+          go([]);
+        }}
+      />
+    );
+  }
 
   return (
     <section className="mt-8">
@@ -64,25 +90,11 @@ export function EventsPanel() {
             className="mt-0.5"
           />
         </div>
-        <Button
-          variant={creatingNew ? "secondary" : "primary"}
-          text={creatingNew ? "Cerrar nuevo evento" : "Crear evento"}
-          disabled={busy}
-          onClick={openNewEvent}
-        />
+        <Button disabled={busy} onClick={() => go(["nuevo"])}>
+          <FiPlus aria-hidden="true" />
+          Crear evento
+        </Button>
       </div>
-
-      {creatingNew && (
-        <EventForm
-          key="new"
-          event={null}
-          onCancel={() => setEditor(null)}
-          onSaved={() => {
-            setNotice("Borrador guardado en la pestaña Borradores.");
-            refresh("drafts");
-          }}
-        />
-      )}
 
       <TabsBar
         tabs={EVENT_TABS}
@@ -112,10 +124,10 @@ export function EventsPanel() {
         </div>
       )}
       {!list && !error && (
-        <Paragraph role="status" text="Cargando eventos…" className="mt-5" />
+        <LoadingList label="Cargando eventos…" className="mt-5" />
       )}
       {list && !list.events.length && (
-        <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className={surfaceClass({ className: "mt-5" })}>
           <Paragraph text={EMPTY_MESSAGES[scope] ?? EMPTY_MESSAGES.all} />
         </div>
       )}
@@ -126,21 +138,11 @@ export function EventsPanel() {
               key={event.id}
               event={event}
               busy={busy}
-              isEditing={editor?.id === event.id}
               activeAction={
                 operation?.event.id === event.id ? operation.action : null
               }
               isShowingHistory={historyEvent?.id === event.id}
-              onEdit={openEditEvent}
-              onCancelEdit={() => setEditor(null)}
-              onSavedEdit={() => {
-                setNotice(
-                  event.published
-                    ? "Cambios guardados sin publicar. Revisa y pulsa «Publicar cambios» cuando estén listos."
-                    : "Borrador guardado.",
-                );
-                refresh();
-              }}
+              onEdit={(item) => go([item.id, "editar"])}
               onScheduleAction={openScheduleAction}
               onCancelSchedule={() => setOperation(null)}
               onSavedSchedule={() => {

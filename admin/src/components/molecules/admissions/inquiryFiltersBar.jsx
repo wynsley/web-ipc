@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { FiSearch, FiX } from "react-icons/fi";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import {
@@ -32,13 +33,13 @@ export function InquiryFiltersBar({
   ];
 
   return (
-    <div className="mt-3.5 rounded-xl border border-line bg-card p-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+    <div className={surfaceClass({ padding: "sm", className: "mt-3.5" })}>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <form
           onSubmit={onSubmitSearch}
-          className="flex min-w-0 gap-2 sm:col-span-2 md:col-span-3 xl:col-span-1"
+          className="flex min-w-0 gap-2 sm:col-span-2 md:col-span-3 2xl:col-span-1"
         >
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1" role="search">
             <FiSearch
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
@@ -47,20 +48,13 @@ export function InquiryFiltersBar({
               type="search"
               value={searchInput}
               onChange={(event) => onSearchInputChange(event.target.value)}
-              placeholder="Buscar por nombre, correo, teléfono o mensaje…"
+              placeholder="Buscar nombre, correo, teléfono…"
               aria-label="Buscar consultas"
               maxLength={100}
               disabled={disabled}
               className="min-h-11 py-1.5 pl-9 text-base sm:min-h-10 sm:text-sm"
             />
           </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            size="sm"
-            text="Buscar"
-            disabled={disabled}
-          />
         </form>
 
         <Select

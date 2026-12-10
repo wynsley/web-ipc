@@ -2,6 +2,7 @@ import { sessionCommand } from "./sessionCommand";
 import { isRecoveryPending } from "./recoveryPending";
 import { broadcastLogout, broadcastSession } from "./sessionChannel";
 import { pauseForBroadcast, withSessionLock } from "./sessionLock";
+import { isLockedError, setLocked } from "./sessionLockState";
 import {
   EXPIRED_NOTICE,
   applySession,
@@ -11,7 +12,8 @@ import {
   shareRefresh,
 } from "./sessionStore";
 
-export function refreshSession() {
+// notice: aviso al volver al acceso si el servidor ya no acepta la sesión.
+export function refreshSession(notice = EXPIRED_NOTICE) {
   const previousToken = getSession()?.accessToken;
   if (!previousToken) return Promise.resolve(null);
   return shareRefresh(() =>
@@ -33,9 +35,13 @@ export function refreshSession() {
         await pauseForBroadcast();
         return session;
       } catch (error) {
+        if (isLockedError(error)) {
+          setLocked(true);
+          throw error;
+        }
         if (error.status === 401) {
-          applySession(null, EXPIRED_NOTICE);
-          broadcastLogout(EXPIRED_NOTICE);
+          applySession(null, notice);
+          broadcastLogout(notice);
           await pauseForBroadcast();
           return null;
         }

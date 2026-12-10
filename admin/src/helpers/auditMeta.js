@@ -29,9 +29,9 @@ export const AUDIT_CATEGORY_LABELS = {
 };
 
 const SEVERITY_STYLES = {
-  danger: { variant: "danger", accent: "border-l-[#f87171]" },
-  warning: { variant: "warning", accent: "border-l-[#f59e0b]" },
-  success: { variant: "success", accent: "border-l-[#34d399]" },
+  danger: { variant: "danger", accent: "border-l-danger-light" },
+  warning: { variant: "warning", accent: "border-l-warning" },
+  success: { variant: "success", accent: "border-l-success-light" },
   institutional: { variant: "institutional", accent: "border-l-blue-light" },
   neutral: { variant: "neutral", accent: "border-l-muted/50" },
 };
@@ -51,6 +51,18 @@ export const AUDIT_ACTION_META = {
   "auth.refresh": { label: "Renovación de sesión", severity: "neutral" },
   "auth.refresh_reuse": {
     label: "Alerta: reutilización de token de renovación",
+    severity: "danger",
+  },
+  "auth.unlock": {
+    label: "Desbloqueo del panel tras inactividad",
+    severity: "neutral",
+  },
+  "auth.unlock_failed": {
+    label: "Código incorrecto en la pantalla de bloqueo",
+    severity: "warning",
+  },
+  "auth.unlock_blocked": {
+    label: "Sesión cerrada por códigos incorrectos al desbloquear",
     severity: "danger",
   },
   "auth.mfa_enrolled": {
@@ -249,6 +261,10 @@ export const AUDIT_ACTION_META = {
   },
 
   // Auditoría
+  "audit.open": {
+    label: "Acceso a Auditoría confirmado con contraseña y código",
+    severity: "warning",
+  },
   "audit.exported": {
     label: "Exportación CSV de auditoría",
     severity: "warning",

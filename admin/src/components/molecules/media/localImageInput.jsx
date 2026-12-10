@@ -93,16 +93,21 @@ export function LocalImageInput({
         }`}
       />
       <div className="space-y-1">
-        <Paragraph
-          size="sm"
-          variant="ink"
-          weight="semibold"
-          text={
-            dragging
-              ? "Suelta la imagen aquí"
-              : "Arrastra una imagen aquí, pega con Ctrl+V o selecciónala"
-          }
-        />
+        {/* En pantallas táctiles no se arrastra ni se pega con Ctrl+V. */}
+        <Paragraph size="sm" variant="ink" weight="semibold">
+          {dragging ? (
+            "Suelta la imagen aquí"
+          ) : (
+            <>
+              <span className="pointer-coarse:hidden">
+                Arrastra una imagen aquí, pega con Ctrl+V o selecciónala
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                Elige una foto de tu galería o tómala con la cámara
+              </span>
+            </>
+          )}
+        </Paragraph>
         <Paragraph
           size="small"
           className="text-muted"
@@ -122,7 +127,7 @@ export function LocalImageInput({
           htmlFor={id}
           variant="light"
           text={file || saved ? "Cambiar archivo" : "Seleccionar imagen"}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-blue-light/25 bg-blue px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-blue-light/25 bg-blue px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-strong peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
         />
       </div>
       {(file || saved) && (

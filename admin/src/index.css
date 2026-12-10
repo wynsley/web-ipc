@@ -29,6 +29,35 @@
   --color-soft: #1b263b;
   --color-accent: #ed6262;
   --color-focus: #60a5fa;
+  --color-blue-strong: #1d4ed8;
+  --color-soft-hover: #1f2b42;
+  /* Superficies elevadas: menús, avisos flotantes y opciones de listas. */
+  --color-raised: #141d2e;
+  --color-info-soft: #10223f;
+  --color-warning-tint: #2a2110;
+
+  /* Estados: un solo tono por intención en todo el panel. */
+  --color-success: #10b981;
+  --color-success-light: #34d399;
+  --color-success-soft: #6ee7b7;
+  --color-success-pale: #a7f3d0;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fbbf24;
+  --color-warning-soft: #fcd34d;
+  --color-danger: #ef4444;
+  --color-danger-light: #f87171;
+  --color-danger-soft: #fca5a5;
+  --color-danger-strong: #991b1b;
+  --color-danger-deep: #7f1d1d;
+
+  /* Paleta del sitio público, solo para las vistas previas. */
+  --color-site-navy: #0b1f4d;
+  --color-site-paper: #eef2fb;
+  --color-site-orange: #f97316;
+
+  /* Brillo superior de las tarjetas del panel. */
+  --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  --shadow-float: 0 24px 60px -30px rgb(0 0 0 / 0.45);
 
   --font-poppins: "Poppins", Arial, sans-serif;
   --font-hani: "Rajdhani", Arial, sans-serif;
@@ -41,6 +70,15 @@
     color: var(--color-ink);
     background-color: var(--color-surface);
     -webkit-tap-highlight-color: transparent;
+    /* La barra superior fija del celular no debe tapar el campo enfocado ni
+       el destino de un salto (scrollIntoView, enlaces #). */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    :root {
+      scroll-padding-top: 1.5rem;
+    }
   }
 }
 
@@ -77,8 +115,8 @@
 }
 
 [data-change="modified"] {
-  border-color: color-mix(in srgb, #f59e0b 65%, transparent);
-  box-shadow: inset 3px 0 0 #f59e0b;
+  border-color: color-mix(in srgb, var(--color-warning) 65%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-warning);
 }
 
 [data-change="moved"] {
@@ -105,5 +143,32 @@
 @media (prefers-reduced-motion: reduce) {
   .toast-enter {
     animation: none;
+  }
+}
+
+/* Desplegables (<details>): flecha propia en lugar del triángulo del sistema,
+   alineada con el texto aunque ocupe dos líneas. */
+@layer base {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--color-blue-light);
+    border-bottom: 2px solid var(--color-blue-light);
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+  }
+  details[open] > summary::before {
+    transform: rotate(45deg);
   }
 }
