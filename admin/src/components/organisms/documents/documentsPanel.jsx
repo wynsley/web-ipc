@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { useCallback, useEffect, useState } from "react";
 import {
   deleteDocumentDraft,
@@ -114,14 +115,14 @@ export function DocumentsPanel() {
           <Paragraph
             size="sm"
             className="mt-0.5 max-w-3xl"
-            text="Sube los PDFs oficiales de planes de estudio, mallas curriculares y titulación (máximo 10 MB). Los archivos nuevos quedan en borrador privado hasta que pulses «Publicar». Si subes una nueva versión de un PDF publicado, la web sigue mostrando el actual hasta que publiques la nueva."
+            text="PDFs oficiales de planes de estudio, mallas y titulación. Cada archivo aparece en la web cuando pulsas «Publicar»."
           />
         </div>
 
         {data?.counts && (
           <div className="flex flex-wrap gap-2">
             <Badge
-              variant="success"
+              variant={data.counts.all > 0 && data.counts.published === data.counts.all ? "success" : "neutral"}
               text={`${data.counts.published} de ${data.counts.all} publicados`}
             />
             {data.counts.drafts > 0 && (
@@ -170,11 +171,7 @@ export function DocumentsPanel() {
       )}
 
       {loading && !data && (
-        <Paragraph
-          role="status"
-          text="Cargando catálogo de documentos PDF…"
-          className="mt-4"
-        />
+        <LoadingList label="Cargando documentos…" count={3} />
       )}
 
       {data && (

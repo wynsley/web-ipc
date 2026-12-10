@@ -10,22 +10,26 @@ export const INQUIRY_STATUS_META = {
   new: {
     label: "Nueva",
     variant: "warning",
-    accent: "border-l-[#f59e0b]",
+    accent: "border-l-warning",
+    dot: "bg-warning",
   },
   in_progress: {
     label: "En seguimiento",
     variant: "institutional",
     accent: "border-l-blue-light",
+    dot: "bg-blue-light",
   },
   resolved: {
     label: "Resuelta",
     variant: "success",
-    accent: "border-l-[#34d399]",
+    accent: "border-l-success-light",
+    dot: "bg-success-light",
   },
   archived: {
     label: "Archivada",
     variant: "neutral",
     accent: "border-l-muted/50",
+    dot: "bg-muted/60",
   },
 };
 
@@ -78,6 +82,7 @@ export function inquiryStatusInfo(status) {
       label: status,
       variant: "neutral",
       accent: "border-l-muted/50",
+      dot: "bg-muted/60",
     }
   );
 }

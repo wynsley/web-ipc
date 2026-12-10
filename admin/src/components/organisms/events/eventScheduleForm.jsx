@@ -15,7 +15,7 @@ import { useFeedback } from "../../../context/feedbackContext";
 const labels = {
   reschedule: "Reprogramar evento",
   postpone: "Posponer evento",
-  cancel: "Cancelar evento",
+  cancel: "Anular evento",
 };
 export function EventScheduleForm({
   event,
@@ -90,7 +90,7 @@ export function EventScheduleForm({
       className={
         inline
           ? "grid max-w-2xl gap-4"
-          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-card"
       }
     >
       <div className="border-b border-line/60 pb-3">

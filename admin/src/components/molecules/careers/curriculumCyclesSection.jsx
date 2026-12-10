@@ -1,10 +1,9 @@
+import { ItemCardHeader } from "../itemCardHeader";
 import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { Paragraph } from "../../atoms/paragraph";
-import { Title } from "../../atoms/titles";
 import { Field } from "../field";
 import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
-import { RemoveButton } from "../removeButton";
 import { StringListEditor } from "./stringListEditor";
 import { itemKey } from "../../../helpers/itemKeys";
 
@@ -30,6 +29,7 @@ export function CurriculumCyclesSection({
 
   return (
     <EditorSection
+      fields={["curriculumCycles"]}
       title="Ciclos académicos y cursos (opcional, 0 a 8)"
       addLabel="Añadir ciclo"
       onAdd={add}
@@ -52,14 +52,13 @@ export function CurriculumCyclesSection({
               key={itemKey(cycle, index)}
               className="grid grid-cols-1 content-start gap-3 rounded-lg border border-line bg-card p-3.5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <Title level="h5" text={cycle.title || `Ciclo ${index + 1}`} />
-                <RemoveButton
-                  label={`Quitar ciclo ${index + 1}`}
-                  disabled={disabled}
-                  onClick={() => remove(index)}
-                />
-              </div>
+              <ItemCardHeader
+                label="Ciclo"
+                index={index}
+                name={cycle.title}
+                disabled={disabled}
+                onRemove={() => remove(index)}
+              />
               <Field
                 label="Nombre del ciclo"
                 value={cycle.title}
@@ -77,6 +76,7 @@ export function CurriculumCyclesSection({
                 items={courses}
                 minItems={1}
                 maxItems={MAX_COURSES}
+                addLabel="Añadir curso"
                 fieldPrefix={`curriculumCycles.${index}.courses`}
                 fieldErrors={fieldErrors}
                 disabled={disabled}
