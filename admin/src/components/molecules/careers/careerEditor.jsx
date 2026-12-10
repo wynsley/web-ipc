@@ -1,4 +1,5 @@
 import { fieldErrorFor } from "../../../helpers/contentMeta";
+import { IMAGE_FRAMES } from "../../../helpers/imageFrames";
 import { Field } from "../field";
 import { InlineImagePicker } from "../media/inlineImagePicker";
 import { TextareaField } from "../textareaField";
@@ -13,10 +14,8 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
     onChange((current) => ({ ...current, [key]: value }));
   };
 
-
-
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <EditorSection title="Datos generales y portada">
         <InlineImagePicker
           label="Imagen de portada de la carrera (opcional)"
@@ -25,10 +24,19 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
           disabled={disabled}
           errorMessage={fieldErrorFor(fieldErrors, "coverImageUrl")}
           onChange={(coverImageUrl) =>
-            onChange((current) => ({ ...current, coverImageUrl }))
+            onChange((current) => ({
+              ...current,
+              coverImageUrl,
+              coverImageCrop: undefined,
+            }))
+          }
+          framePreset={IMAGE_FRAMES.careerCover}
+          crop={data.coverImageCrop}
+          onCropChange={(coverImageCrop) =>
+            onChange((current) => ({ ...current, coverImageCrop }))
           }
         />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Nombre de la carrera"
             value={data.title}
@@ -77,6 +85,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="highlights"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(highlights) =>
           onChange((current) => ({ ...current, highlights }))
         }
@@ -91,6 +100,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="learningAreas"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(learningAreas) =>
           onChange((current) => ({ ...current, learningAreas }))
         }
@@ -118,7 +128,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
           onChange={(workplaces) =>
             onChange((current) => ({ ...current, workplaces }))
           }
-          className="grid gap-2.5 md:grid-cols-2"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
         />
       </EditorSection>
 
@@ -131,6 +141,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
         fieldPrefix="benefits"
         fieldErrors={fieldErrors}
         disabled={disabled}
+        onDataChange={onChange}
         onChange={(benefits) =>
           onChange((current) => ({ ...current, benefits }))
         }

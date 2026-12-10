@@ -34,6 +34,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
     alias: {
       "@ipc/image": resource("../frontend/src/components/atoms/image.jsx"),
+      "@ipc/media-presets": resource("../frontend/src/data/mediaPresets.js"),
       "@ipc/logo": resource("../frontend/public/LOGO.webp"),
       "@ipc/campus": resource(
         "../frontend/src/assets/images/studentLife/fachada.webp",

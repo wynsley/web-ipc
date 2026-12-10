@@ -22,7 +22,7 @@ const sampleCampaign = {
   bannerAlt: "Afiche oficial de Admisión 2030-I del IPC",
 };
 
-test("Convocatoria única de admisión: bloqueo de duplicados, edición en vivo, historial y cierre automático", async () => {
+test("Convocatoria única de admisión: bloqueo de duplicados, cambios pendientes, historial y cierre automático", async () => {
   const ctx = await createJwtContext();
   const campaignIds = [];
   const imageIds = [];
@@ -150,24 +150,50 @@ test("Convocatoria única de admisión: bloqueo de duplicados, edición en vivo,
     assert.equal((await pub1.json()).data.status, "published");
     assert.equal((await ctx.app.request(imageUrl)).status, 200);
 
-    const editedLive = await api(admissionsSession, "/" + camp1.id, "PATCH", {
+    // Editar la convocatoria publicada deja los cambios pendientes: la web no cambia.
+    const publicTitle = async () =>
+      (await (await ctx.app.request("/api/v1/admissions/campaign")).json()).data.campaign.title;
+    const pendingRes = await api(admissionsSession, "/" + camp1.id, "PATCH", {
       version: 2,
+      title: "Nuevo título",
       examDate: "2030-04-12T09:00:00-05:00",
-      examDateLabel: "12 de abril de 2030 · 9:00 a. m.",
     });
-    assert.equal(editedLive.status, 200);
-    assert.equal((await editedLive.json()).data.version, 3);
+    assert.equal(pendingRes.status, 200);
+    const pendingData = (await pendingRes.json()).data;
+    assert.equal(pendingData.version, 3);
+    assert.equal(pendingData.pendingChanges.title, "Nuevo título");
+    assert.ok(pendingData.pendingChanges.examDateLabel);
+    assert.equal(await publicTitle(), sampleCampaign.title);
+    assert.equal(
+      (await api(admissionsSession, "/" + camp1.id + "/pending", "DELETE", { version: 3 })).status,
+      200,
+    );
+    assert.equal(
+      (
+        await api(admissionsSession, "/" + camp1.id, "PATCH", {
+          version: 4,
+          title: "Nuevo título",
+        })
+      ).status,
+      200,
+    );
+    const published = await api(admissionsSession, "/" + camp1.id + "/publish-changes", "POST", {
+      version: 5,
+    });
+    assert.equal(published.status, 200);
+    assert.equal((await published.json()).data.pendingChanges, null);
+    assert.equal(await publicTitle(), "Nuevo título");
 
     // No se puede crear otra ni eliminar mientras está publicada (409)
     assert.equal((await api(adminSession, "", "POST", sampleCampaign)).status, 409);
     assert.equal(
-      (await api(admissionsSession, "/" + camp1.id, "DELETE", { version: 3 })).status,
+      (await api(admissionsSession, "/" + camp1.id, "DELETE", { version: 6 })).status,
       409,
     );
 
     // Finalizar manualmente la convocatoria -> pasa a Historial (solo lectura) y libera el espacio
     const finished1 = await api(admissionsSession, "/" + camp1.id + "/finish", "POST", {
-      version: 3,
+      version: 6,
     });
     assert.equal(finished1.status, 200);
     const finData = (await finished1.json()).data;
@@ -178,11 +204,11 @@ test("Convocatoria única de admisión: bloqueo de duplicados, edición en vivo,
 
     // Una convocatoria finalizada no se puede editar ni volver a publicar (409)
     assert.equal(
-      (await api(admissionsSession, "/" + camp1.id, "PATCH", { version: 4, title: "Otro" })).status,
+      (await api(admissionsSession, "/" + camp1.id, "PATCH", { version: 7, title: "Otro" })).status,
       409,
     );
     assert.equal(
-      (await api(admissionsSession, "/" + camp1.id + "/publish", "POST", { version: 4 })).status,
+      (await api(admissionsSession, "/" + camp1.id + "/publish", "POST", { version: 7 })).status,
       409,
     );
 

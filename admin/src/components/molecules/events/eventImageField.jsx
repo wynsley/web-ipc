@@ -6,7 +6,8 @@ import { Field } from "../field";
 import { LocalImageInput } from "../media/localImageInput";
 import { MediaLibraryBrowser } from "../media/mediaLibraryBrowser";
 import { MediaSourceTabs } from "../media/mediaSourceTabs";
-import { ImageCropEditor } from "./imageCropEditor";
+import { ImageFramer } from "../media/imageFramer";
+import { IMAGE_FRAMES } from "../../../helpers/imageFrames";
 
 export function EventImageField({ value, onChange, disabled, errorMessage }) {
   const [mode, setMode] = useState(
@@ -46,7 +47,7 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
 
       <MediaSourceTabs mode={mode} disabled={disabled} onChange={switchMode} />
 
-      <div className="mt-4 grid gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3">
         {mode === "link" && (
           <>
             <Field
@@ -94,7 +95,7 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
             <div className="mb-2 flex items-center justify-between gap-3">
               <Paragraph
                 size="small"
-                text="Vista previa"
+                text="Encuadre"
                 className="font-bold"
               />
               <Button
@@ -104,10 +105,11 @@ export function EventImageField({ value, onChange, disabled, errorMessage }) {
                 onClick={() => change({ url: "", file: null })}
               />
             </div>
-            <ImageCropEditor
+            <ImageFramer
               key={preview.src}
               src={preview.src}
               crop={value.crop}
+              preset={IMAGE_FRAMES.event}
               disabled={disabled}
               onChange={(crop) => onChange({ ...value, crop })}
               onError={() =>

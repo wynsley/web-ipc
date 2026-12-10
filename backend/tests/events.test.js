@@ -102,13 +102,44 @@ test("Eventos: permisos, borradores, publicación y retiro", async () => {
         previousEndsAt: null,
       },
     ]);
-    assert.equal((await request("/" + id, "PATCH", { version: 3, title: "Cambio" })).status, 409);
-    assert.equal((await request("/" + id + "/unpublish", "POST", { version: 3 })).status, 200);
+    // Editar un evento publicado guarda cambios pendientes; la web no cambia.
+    const dates = await request("/" + id, "PATCH", {
+      version: 3,
+      startsAt: "2027-02-01T10:00:00-05:00",
+    });
+    assert.equal(dates.status, 422);
+    assert.equal((await dates.json()).error.code, "EVENT_DATES_LOCKED");
+    const saved = await request("/" + id, "PATCH", { version: 3, title: "Cambio" });
+    assert.equal(saved.status, 200);
+    assert.deepEqual((await saved.json()).data.pendingChanges, { title: "Cambio" });
+    assert.equal((await visible())[0].title, "Nuevo taller");
+    assert.equal(
+      (await request("/" + id + "/publish-changes", "POST", { version: 3 })).status,
+      409,
+    );
+    assert.equal(
+      (await request("/" + id + "/publish-changes", "POST", { version: 4 })).status,
+      200,
+    );
+    assert.equal((await visible())[0].title, "Cambio");
+    // Volver al valor publicado no deja nada pendiente; descartar deshace.
+    const same = await request("/" + id, "PATCH", { version: 5, title: "Cambio" });
+    assert.equal((await same.json()).data.pendingChanges, null);
+    assert.equal((await request("/" + id, "PATCH", { version: 6, location: "Patio" })).status, 200);
+    assert.equal((await request("/" + id + "/pending", "DELETE", { version: 7 })).status, 200);
+    assert.equal((await request("/" + id + "/pending", "DELETE", { version: 8 })).status, 409);
+    assert.equal((await visible())[0].location, data.location);
+    // Al retirar, los cambios pendientes pasan al borrador.
+    assert.equal((await request("/" + id, "PATCH", { version: 8, featured: false })).status, 200);
+    assert.equal((await visible())[0].featured, true);
+    assert.equal((await request("/" + id + "/unpublish", "POST", { version: 9 })).status, 200);
     assert.deepEqual(await visible(), []);
-    assert.equal((await request("/" + id, "PATCH", { version: 4, featured: false })).status, 200);
-    assert.equal((await request("/" + id + "/publish", "POST", { version: 5 })).status, 200);
+    const draft = await (await request("/" + id)).json();
+    assert.equal(draft.data.featured, false);
+    assert.equal(draft.data.pendingChanges, null);
+    assert.equal((await request("/" + id + "/publish", "POST", { version: 10 })).status, 200);
     assert.equal((await visible())[0].featured, false);
-    assert.equal(await ctx.db.auditLog.count({ where: { targetId: id } }), 6);
+    assert.equal(await ctx.db.auditLog.count({ where: { targetId: id } }), 11);
   } finally {
     if (id) await ctx.db.event.deleteMany({ where: { id } });
     await ctx.db.$disconnect();

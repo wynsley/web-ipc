@@ -170,7 +170,7 @@ export function AdmissionsPanel({ admin }) {
       )}
 
       {list && !list.inquiries.length && (
-        <div className="mt-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
           <Paragraph text={emptyMessage} />
           {hasActiveFilters && (
             <Button
@@ -186,7 +186,7 @@ export function AdmissionsPanel({ admin }) {
       )}
 
       {list && list.inquiries.length > 0 && (
-        <ul className="mt-4 grid gap-2.5">
+        <ul className="mt-4 grid grid-cols-1 gap-2.5">
           {list.inquiries.map((inquiry) => (
             <InquiryCard
               key={inquiry.id}

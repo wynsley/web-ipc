@@ -2,7 +2,7 @@ import { Image } from "@/components/atoms/image"
 import { Paragraph } from "@/components/atoms/paragraph"
 import { Title } from "@/components/atoms/titles"
 
-function ActivityCard({ title, description, image, alt }) {
+function ActivityCard({ title, description, image, imageCrop, alt }) {
   return (
     <article className="group relative isolate h-full">
       <span
@@ -14,10 +14,12 @@ function ActivityCard({ title, description, image, alt }) {
         <Image
           fill
           src={image}
+          crop={imageCrop}
           alt={alt}
           decoding="async"
           draggable={false}
-          imageClassName="object-cover transition-transform duration-700 ease-out group-hover:-rotate-[30deg] group-hover:scale-150"
+          // Acercamiento sutil (5 %) solo con ratón; sin giro ni movimiento si se reduce el movimiento.
+          imageClassName="object-cover transition-transform duration-[400ms] ease-[cubic-bezier(0.23,1,0.32,1)] will-change-transform motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
         />
 
         <div

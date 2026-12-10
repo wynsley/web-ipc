@@ -53,7 +53,7 @@ export function EventHistory({ event, inline = false, onClose }) {
       className={
         inline
           ? "grid gap-4"
-          : "mt-5 grid gap-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "mt-5 grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
@@ -82,7 +82,7 @@ export function EventHistory({ event, inline = false, onClose }) {
       {data && data.changes.length > 0 && (
         <ol className="divide-y divide-line/60">
           {data.changes.map((change) => (
-            <li key={change.id} className="grid gap-1.5 py-3.5 first:pt-0 last:pb-0">
+            <li key={change.id} className="grid grid-cols-1 gap-1.5 py-3.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant="institutional" text={labels[change.action]} />
                 <Paragraph

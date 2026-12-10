@@ -1,3 +1,7 @@
+## Portada de Inicio y galerías de Vida estudiantil editables, sección Medios — 8 de diciembre de 2026
+
+El hero de Inicio (`HomeBanner`) y las galerías de actividades e infraestructura de `/student-life` dejan de estar fijos en código: se editan en `/admin/contenido` (bloques `home.hero`, `studentLife.activities` y `studentLife.infrastructure`, 15 en total). Las fotos actuales quedan como fotos base (`frontend/src/data/mediaPresets.js`), así que sin publicación o con cambios solo de texto el sitio se ve igual. Nueva área `/admin/medios` (solo admin) para subir, reemplazar y eliminar imágenes; no se puede eliminar una imagen en uso. V1 sale sin correo automático. Detalle en [BACKEND_ADMIN.md](BACKEND_ADMIN.md).
+
 ## Contenido Etapa 3: Carreras y Documentos PDF oficiales (`/admin/carreras` y `/admin/documentos`) — 19 de noviembre de 2026
 
 Completados los últimos dos módulos de V1 en el backend (`backend/src/modules/documents/` y `backend/src/modules/careers/`, migración `20261119195332_add_documents_and_careers`) y sus vistas exclusivas para `admin` bajo *Sitio y contenido institucional*. **Documentos PDF** permite subir/reemplazar (arrastrando o seleccionando, hasta `10 MB` con validación binaria `%PDF-`/`%%EOF`), previsualizar en borrador privado, editar textos, publicar con `ETag` o retirar las 11 ranuras oficiales (planes de estudio y mallas de las 4 carreras + requisitos, procesos y cronogramas de titulación). **Carreras** permite editar y publicar los datos, áreas de aprendizaje, campo laboral, beneficios, portada y ciclos de las 4 carreras oficiales. Todo conectado en vivo a las 4 páginas de carreras y `/alumni` mediante `SiteContentProvider` con respaldo limpio. Contrato en [documentsAndCareers.md](backend/documentsAndCareers.md) y detalle en [BACKEND_ADMIN.md](BACKEND_ADMIN.md).
@@ -232,7 +236,7 @@ Revisión de main en `dbf2f02`, con el árbol limpio al iniciar. Consulta [REVIS
 | Nosotros              | Hero, descripción, misión/visión, valores, equipo y relato de inicio                                                   |
 | Eventos               | Hero, selector de tres eventos, contador y seis destacados; acciones pendientes de conexión                            |
 | Compartidos           | MyTemplate acepta className y alias classmame con overflow-x-clip; curva en curvePath.jsx; carrusel con withTransition |
-| PDF                   | AcademicDocumentCard obtiene document.pdfUrl y muestra isReference o estado pendiente                                  |
+| PDF                   | AcademicDocumentCard abre el PDF oficial publicado o muestra el aviso de documento pendiente                            |
 | Traducción de Idiomas | Página desarrollada; áreas orientativas, imágenes generadas y documentos oficiales pendientes                          |
 | Rutas pendientes      | Admisión, Contacto y Contabilidad siguen como páginas de título                                                        |
 | Backend               | Sigue sin implementación en este checkout                                                                              |
@@ -523,7 +527,7 @@ Validación: autoplay avanza sin scroll, arrastre cambia su posición y autoplay
 
 ### PDF de muestra de Computación — 2 de octubre de 2026
 
-Se crea public/computation-informatic/computacion-referencia.pdf (dos páginas: plan y malla ficticios), con paleta institucional y avisos visibles de referencia no oficial en ambas páginas. No establece duración, créditos ni certificaciones reales. Las dos entradas de computerScienceDocuments apuntan a este mismo archivo y activan isReference; sus descripciones aclaran su carácter de ejemplo y la ubicación de la malla en la segunda página.
+(Histórico) Computación usó un PDF de referencia ficticio; se retiró el 8 de diciembre de 2026 y las tarjetas muestran el aviso de documento no publicado hasta que se publique el oficial.
 
 Se reutiliza sin cambios CareerDocuments → AcademicDocumentCard → usePdfViewer → PdfViewerProvider/PdfViewerModal, el mismo flujo de Administración. No se introduce un segundo visor. Verificado el render de ambas páginas, apertura desde las dos tarjetas, navegación a página 2, zoom, descarga, cierre y apertura móvil, sin errores de navegador. Los documentos oficiales siguen pendientes y deberán sustituir la muestra.
 
@@ -571,7 +575,7 @@ Se mantienen rutas, contenido, imágenes, estilos y comportamiento. Actualizados
 - Traducción: CTA principal «Ver admisión» hacia /admissions; secundario «Explorar la carrera» hacia #aprendizaje. Admisión continúa como página provisional de título; no se implementa su contenido en esta tarea.
 - Paragraph admite as (p por defecto). Con as="span", size/variant/weight/align heredan por defecto y pueden definirse explícitamente. Los consumidores existentes sin as conservan sus valores anteriores. Los textos inline de carreras usan este átomo; los spans decorativos permanecen nativos. Link incorpora la variante plain para enlaces sin estilo de botón.
 - Migradas 21 imágenes de carreras a src/assets/images/careers/{administration,accounting,computerScience,languageTranslation}, mediante imports @assets. Actualizados todos sus consumidores, incluida la foto de FINANZAS de HomeAdmissions; esta sección usa Image para sus fotografías. Conservados los originales y la transparencia de Computación. Los PDF permanecen en public.
-- Traducción abre public/documents/languageTranslation/traduccion-referencia.pdf desde ambas tarjetas usando el visor global. Página 1: plan de referencia. Página 2: malla ficticia por etapas, sin créditos ni duración. Ambas incluyen «DOCUMENTO DE REFERENCIA - NO OFICIAL» y las tarjetas isReference=true. Sustituir por documentos oficiales cuando se disponga de ellos.
+- Traducción: sin PDF oficial publicado, ambas tarjetas muestran su aviso «aún no está publicado». Los PDF oficiales se suben desde /admin/documentos (el PDF de referencia se retiró el 8 de diciembre de 2026).
 - Verificados los tres breadcrumbs, regreso a inicio, ambos CTA, teclado de pestañas, carga de imágenes y anchos 320/390/768/1440. PDF renderizado e inspeccionado visualmente; apertura desde ambas tarjetas, dos páginas, navegación, zoom y descarga HTTP 200. Sin errores JavaScript. Build y lint del alcance pasan; la advertencia previa del bundle y los dos errores globales conocidos quedan fuera del alcance.
 
 ## Imágenes exclusivas de Traducción — 6 de octubre de 2026

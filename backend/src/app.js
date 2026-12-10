@@ -38,6 +38,8 @@ import {
 } from "./modules/careers/careerRoutes.js";
 
 import { createHealthRoutes } from "./modules/health/healthRoutes.js";
+import { createDashboardRepository } from "./modules/dashboard/dashboardRepository.js";
+import { createAdminDashboardRoutes } from "./modules/dashboard/dashboardRoutes.js";
 import { createImageRepository } from "./modules/media/imageRepository.js";
 import { createImageService } from "./modules/media/imageService.js";
 import { createImageRoutes, createImageUploadRoutes } from "./modules/media/imageRoutes.js";
@@ -65,6 +67,10 @@ export async function createApp({
     c.json({ error: { code: "NOT_FOUND", message: "Ruta no encontrada." } }, 404),
   );
   app.route("/api/v1/health", createHealthRoutes(db));
+  app.route(
+    "/api/v1/admin/dashboard",
+    createAdminDashboardRoutes(createDashboardRepository(db), service, config),
+  );
   app.route("/api/v1/auth", createAuthRoutes(service, config, clientIp));
   const images = createImageService(createImageRepository(db), service, storage);
   app.route("/api/v1/admin/images", createImageUploadRoutes(images, service, config, clientIp));

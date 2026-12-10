@@ -52,6 +52,11 @@ function LanguageTranslationPage() {
         <LanguageTranslationHero
           title={title}
           image={heroImage}
+          imageCrop={
+            publishedCareer?.coverImageUrl
+              ? publishedCareer.coverImageCrop
+              : undefined
+          }
           career={publishedCareer}
         />
       </div>

@@ -1,11 +1,13 @@
 import { Badge } from "../../atoms/badge";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { MEDIA_BLOCK_KEYS } from "../../../helpers/contentMeta";
+import { ContentPreviewMedia } from "./contentPreviewMedia";
 import { ContentPreviewStage2 } from "./contentPreviewStage2";
 
 function ContactPreview({ data }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Encabezado y sede" />
         <Paragraph size="sm" className="mt-2 text-ink" text={data.address} />
@@ -45,8 +47,16 @@ function ContactPreview({ data }) {
 function FeesPreview({ data }) {
   return (
     <div className="rounded-xl border border-blue-light/30 bg-blue-deep p-5 text-white">
-      <p className="font-hani text-lg font-bold">{data.sectionTitle}</p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+      <Paragraph
+        variant="inherit"
+        size="inherit"
+        weight="inherit"
+        align="inherit"
+        className="font-hani text-lg font-bold"
+      >
+        {data.sectionTitle}
+      </Paragraph>
+      <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {data.items.map((item, index) => (
           <div
             key={`${item.label}-${index}`}
@@ -60,9 +70,15 @@ function FeesPreview({ data }) {
         ))}
       </dl>
       {data.footnote && (
-        <p className="mt-4 border-t border-white/15 pt-3 font-poppins text-xs text-white/80">
+        <Paragraph
+          variant="inherit"
+          size="inherit"
+          weight="inherit"
+          align="inherit"
+          className="mt-4 border-t border-white/15 pt-3 font-poppins text-xs text-white/80"
+        >
           {data.footnote}
-        </p>
+        </Paragraph>
       )}
     </div>
   );
@@ -70,7 +86,7 @@ function FeesPreview({ data }) {
 
 function StatsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {data.items.map((item, index) => (
         <div
           key={index}
@@ -80,14 +96,26 @@ function StatsPreview({ data }) {
               : "border-line bg-soft/60 text-ink"
           }`}
         >
-          <p className="font-hani text-3xl font-bold text-orange">
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="font-hani text-3xl font-bold text-orange"
+          >
             {item.prefix}
             {item.value}
             {item.suffix}
-          </p>
-          <p className="mt-1 font-poppins text-xs opacity-85">
+          </Paragraph>
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="mt-1 font-poppins text-xs opacity-85"
+          >
             {item.description}
-          </p>
+          </Paragraph>
         </div>
       ))}
     </div>
@@ -96,7 +124,7 @@ function StatsPreview({ data }) {
 
 function ProcessPreview({ data }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Requisitos" />
         <ul className="mt-2 list-disc space-y-1 pl-5 font-poppins text-sm text-ink">
@@ -106,7 +134,11 @@ function ProcessPreview({ data }) {
         </ul>
         <div className="mt-4 border-t border-line pt-3">
           <Badge variant="institutional" text={data.modality} />
-          <Paragraph size="sm" className="mt-1.5" text={data.modalityDescription} />
+          <Paragraph
+            size="sm"
+            className="mt-1.5"
+            text={data.modalityDescription}
+          />
           <Paragraph
             size="sm"
             className="mt-1 text-xs"
@@ -123,7 +155,15 @@ function ProcessPreview({ data }) {
                 {String(index + 1).padStart(2, "0")}.
               </strong>{" "}
               <strong className="text-ink">{step.title}</strong>
-              <p className="text-xs text-muted">{step.description}</p>
+              <Paragraph
+                variant="inherit"
+                size="inherit"
+                weight="inherit"
+                align="inherit"
+                className="text-xs text-muted"
+              >
+                {step.description}
+              </Paragraph>
             </li>
           ))}
         </ol>
@@ -134,21 +174,29 @@ function ProcessPreview({ data }) {
 
 function IdentityPreview({ data }) {
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-line bg-soft/60 p-4">
           <Title level="h5" text={data.missionTitle} />
-          <Paragraph size="sm" className="mt-2 text-ink" text={data.missionText} />
+          <Paragraph
+            size="sm"
+            className="mt-2 text-ink"
+            text={data.missionText}
+          />
         </div>
         <div className="rounded-lg border border-line bg-soft/60 p-4">
           <Title level="h5" text={data.visionTitle} />
-          <Paragraph size="sm" className="mt-2 text-ink" text={data.visionText} />
+          <Paragraph
+            size="sm"
+            className="mt-2 text-ink"
+            text={data.visionText}
+          />
         </div>
       </div>
       <div className="rounded-lg border border-line bg-soft/60 p-4">
         <Title level="h5" text="Valores institucionales" />
         <Paragraph size="sm" className="mt-1" text={data.valuesIntro} />
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {data.values.map((item, index) => (
             <li
               key={index}
@@ -166,14 +214,18 @@ function IdentityPreview({ data }) {
 
 function AgreementsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {data.items.map((item, index) => (
         <div
           key={index}
           className="rounded-lg border border-line bg-soft/60 p-3.5"
         >
           <Title level="h5" text={item.title} />
-          <Paragraph size="sm" className="mt-1 text-xs" text={item.description} />
+          <Paragraph
+            size="sm"
+            className="mt-1 text-xs"
+            text={item.description}
+          />
         </div>
       ))}
     </div>
@@ -188,5 +240,7 @@ export function ContentPreview({ blockKey, data }) {
   if (blockKey === "admissions.process") return <ProcessPreview data={data} />;
   if (blockKey === "about.identity") return <IdentityPreview data={data} />;
   if (blockKey === "home.agreements") return <AgreementsPreview data={data} />;
+  if (MEDIA_BLOCK_KEYS.has(blockKey))
+    return <ContentPreviewMedia blockKey={blockKey} data={data} />;
   return <ContentPreviewStage2 blockKey={blockKey} data={data} />;
 }

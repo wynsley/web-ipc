@@ -47,7 +47,7 @@ export function Paragraph({
   return (
     <Tag
       className={twMerge(
-        "m-0 font-poppins",
+        "font-poppins",
         variants[variant] ?? variants.default,
         sizes[size] ?? sizes.medium,
         alignments[align] ?? alignments.left,

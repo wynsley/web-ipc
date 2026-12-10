@@ -131,7 +131,7 @@ export function AuditPanel() {
       )}
 
       {list && !list.entries.length && (
-        <div className="mt-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
           <Paragraph
             text={
               hasActiveFilters
@@ -152,7 +152,7 @@ export function AuditPanel() {
       )}
 
       {list && list.entries.length > 0 && (
-        <ul className="mt-4 grid gap-2">
+        <ul className="mt-4 grid grid-cols-1 gap-2">
           {list.entries.map((entry) => (
             <AuditEntryRow
               key={entry.id}

@@ -8,6 +8,7 @@ function CardOurTeam({
   position,
   description,
   photo,
+  photoCrop,
   subjects = [],
   onContact,
 }) {
@@ -45,6 +46,7 @@ function CardOurTeam({
         <Image
           fill
           src={photo}
+          crop={photoCrop}
           alt={name}
           draggable={false}
           imageClassName="select-none object-cover object-top"

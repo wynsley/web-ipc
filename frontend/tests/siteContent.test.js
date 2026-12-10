@@ -189,8 +189,8 @@ test("resolvers de Etapa 2 mapean historia, equipo, egresados, bienestar y priva
 test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras", () => {
   const docs = applyPublishedDocuments(
     [
-      { id: "plan", title: "Ref Plan", description: "Ref", pdfUrl: "/old.pdf", isReference: true },
-      { id: "malla", title: "Ref Malla", description: "Ref", pdfUrl: "/old2.pdf", isReference: true },
+      { id: "plan", title: "Ref Plan", description: "Ref", pdfUrl: "/old.pdf" },
+      { id: "malla", title: "Ref Malla", description: "Ref", pdfUrl: "/old2.pdf" },
     ],
     ["administration.study_plan", "administration.curriculum"],
     {
@@ -203,10 +203,8 @@ test("resolvers de Etapa 3 aplican PDFs oficiales y datos publicados de carreras
     },
   );
   assert.equal(docs[0].title, "Plan Oficial 2027");
-  assert.equal(docs[0].isReference, false);
   assert.equal(docs[0].pdfUrl, "/api/v1/documents/administration.study_plan/file");
   // Sin PDF oficial publicado no se ofrece el archivo de referencia.
-  assert.equal(docs[1].isReference, false);
   assert.equal(docs[1].pdfUrl, null);
   assert.equal(docs[1].title, "Ref Malla");
 
@@ -304,4 +302,57 @@ test("A-05: datos publicados de carreras llegan a ficha, malla e Inicio", () => 
   assert.equal(cards[0].img, "/media/portada.webp");
   assert.equal(cards[1].img, "acc.webp");
   assert.deepEqual(mergeCareerCards(base, {}), base);
+});
+
+test("hero y galerías usan fotos de Biblioteca, fotos base o el contenido base", async () => {
+  const {
+    resolveHomeHero,
+    resolveStudentLifeActivities,
+    resolveStudentLifeInfrastructure,
+  } = await import("../src/helpers/siteContentMedia.js");
+  const presets = { "hero-campus": "/campus.webp", "space-library": "/lib.webp" };
+
+  const fallback = resolveHomeHero(null, presets);
+  assert.equal(fallback.slides.length, 4);
+  assert.equal(fallback.slides[0].src, "/campus.webp");
+  assert.equal(fallback.slides[1].src, "");
+
+  const hero = resolveHomeHero(
+    {
+      eyebrow: "Nueva frase",
+      title: "Nuevo título",
+      slides: [
+        {
+          imageUrl: "/api/v1/media/abc",
+          preset: "hero-campus",
+          alt: "Foto",
+          imageCrop: { x: 70, y: 40, zoom: 1.2 },
+        },
+      ],
+    },
+    presets,
+  );
+  assert.equal(hero.title, "Nuevo título");
+  assert.deepEqual(hero.slides, [
+    { src: "/api/v1/media/abc", crop: { x: 70, y: 40, zoom: 1.2 }, alt: "Foto" },
+  ]);
+
+  assert.equal(resolveStudentLifeActivities({ items: [] }, presets).items.length, 6);
+
+  const infra = resolveStudentLifeInfrastructure(
+    {
+      title: "T",
+      intro: "I",
+      note: "",
+      items: [
+        { title: "A", category: "Aulas", description: "d", imageUrl: "", preset: "space-library", alt: "" },
+        { title: "B", category: "Aulas", description: "d", imageUrl: "", preset: "", alt: "" },
+        { title: "C", category: "Patio", description: "d", imageUrl: "", preset: "", alt: "" },
+      ],
+    },
+    presets,
+  );
+  assert.deepEqual(infra.categories, ["Aulas", "Patio"]);
+  assert.equal(infra.spaces[0].image, "/lib.webp");
+  assert.equal(infra.spaces[0].alt, "A");
 });

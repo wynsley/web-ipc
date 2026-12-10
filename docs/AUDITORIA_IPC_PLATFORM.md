@@ -362,7 +362,7 @@ Se escanearon la raíz del repositorio, `backend/`, `admin/`, `frontend/` y `doc
 - [ ] Cargar desde `/admin` los datos reales del IPC: correo oficial, enlaces reales de Facebook/Instagram/TikTok, plana docente real, egresados reales, cifras verificadas y los 11 PDFs oficiales (`A-07`, `B-02`; las URLs de pravatar y los PDF de referencia ya se retiraron).
 - [ ] Implementar SEO básico en `frontend/`: `<title>` y `<meta name="description">` dinámicos por ruta, OpenGraph, `robots.txt`, `sitemap.xml` y `noindex, nofollow` en `admin/index.html` (`A-09`).
 - [x] Corregir accesibilidad y rendimiento en `ModalMessage`, `PdfViewerModal` (foco atrapado, `Escape`, `role="dialog"`, renderizado paginado de `<canvas>`) y `OurTeam` (`inert` en clones), además de convertir `computing-study-plan.png` a WebP (`M-05`, `B-01`, corregido el 8 de diciembre de 2026).
-- [ ] Decidir alcance institucional sobre el módulo `mail/` (actualmente vacío): confirmar operación sin correo para V1 (retirando `mail/.gitkeep`) o integrar envío SMTP de notificaciones/invitaciones.
+- [x] Decidir alcance institucional sobre el módulo `mail/` (actualmente vacío): confirmar operación sin correo para V1 (retirando `mail/.gitkeep`) o integrar envío SMTP de notificaciones/invitaciones. **Resuelto el 8 de diciembre de 2026: V1 sin correo automático; carpeta retirada (ver scope.md).**
 
 ### Bloque 3 — Infraestructura, Despliegue y Operación (Deploy & Ops)
 - [ ] Configurar proxy inverso único (Nginx o Caddy) con HTTPS sirviendo `frontend/dist` en `/`, `admin/dist` en `/admin/` y reenviando `/api/v1/*` a `backend`.

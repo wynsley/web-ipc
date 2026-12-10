@@ -1,12 +1,17 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import {
   ALUMNI_STAT_ICON_OPTIONS,
   fieldErrorFor,
 } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function AlumniStatsBlockEditor({
   data,
@@ -14,6 +19,8 @@ export function AlumniStatsBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -40,39 +47,35 @@ export function AlumniStatsBlockEditor({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Indicadores de egresados (1 a 6)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 6}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir indicador
-        </Button>
+        <AddItemButton
+          label="Añadir indicador"
+          count={data.items.length}
+          max={6}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {data.items.map((item, index) => (
+          <Fragment key={itemKey(item, index)}>
+          <RemovedItems changes={itemsChanges} at={index} itemLabel="Indicador" full={data.items.length >= 6} disabled={disabled} />
           <section
-            key={index}
-            className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4"
+            {...itemsChanges.itemProps(index)}
+            className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Indicador ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar indicador ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar indicador ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
             <Field
               label="Cifra destacada (ej. 96% o 150+)"
@@ -102,7 +105,9 @@ export function AlumniStatsBlockEditor({
               disabled={disabled}
             />
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Indicador" full={data.items.length >= 6} disabled={disabled} />
       </div>
     </div>
   );

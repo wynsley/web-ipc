@@ -7,14 +7,21 @@ import { Button } from "@/components/atoms/button"
 import { ScrollReveal } from "@/components/layouts/scrollReveal"
 import { GalleryLightbox } from "@/components/molecules/shared/galleryLightBox"
 import { countCells, SHOWCASE_MOSAIC } from "../../../../utils/galeryMosaicLayout"
-import { infrastructureCategories, infrastructureSpaces } from "@/data/studentLife/infraestructure"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext"
+import { MEDIA_PRESETS } from "@/data/mediaPresets"
+import { resolveStudentLifeInfrastructure } from "@/helpers/siteContentMedia"
 import { GalleryMosaic } from "../shared/galeryMosaic"
 
 function InfrastructureGallery() {
-  // Solo lo más importante: tantas fotos como celdas tiene el layout (7)
-  const spaces = useMemo(
-    () => infrastructureSpaces.slice(0, countCells(SHOWCASE_MOSAIC)),
-    []
+  const published = useSiteBlock("studentLife.infrastructure")
+  const { title, intro, note, spaces, categories } = useMemo(
+    () => resolveStudentLifeInfrastructure(published, MEDIA_PRESETS),
+    [published]
+  )
+  // El mosaico muestra tantas fotos como celdas tiene el layout (7); el visor, todas.
+  const mosaicSpaces = useMemo(
+    () => spaces.slice(0, countCells(SHOWCASE_MOSAIC)),
+    [spaces]
   )
   const [openIndex, setOpenIndex] = useState(null)
   const close = useCallback(() => setOpenIndex(null), [])
@@ -31,7 +38,7 @@ function InfrastructureGallery() {
           className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
 
           <Title
-            text="ESPACIOS PENSADOS PARA TU ROFMACIÓN"
+            text={title}
             level="h2" 
             weight="bold" 
             className="font-hani"/>
@@ -46,22 +53,24 @@ function InfrastructureGallery() {
           >
             <Paragraph
               size="small"
-              text="Contamos con espacios destinados al desarrollo de las actividades académicas y a la experiencia diaria de nuestros estudiantes."
+              text={intro}
               variant="secondary"
               className="font-poppins"
             />
-            <Paragraph
-              size="small"
-              text="Conoce algunos de nuestros ambientes."
-              variant="secondary"
-              className="font-poppins"
-            />
+            {note && (
+              <Paragraph
+                size="small"
+                text={note}
+                variant="secondary"
+                className="font-poppins"
+              />
+            )}
           </Motion.div>
         </Motion.div>
 
         <div className="mt-10 md:mt-14">
           <GalleryMosaic
-            items={spaces}
+            items={mosaicSpaces}
             layout={SHOWCASE_MOSAIC}
             onOpen={setOpenIndex}
           />
@@ -69,7 +78,7 @@ function InfrastructureGallery() {
 
         <ScrollReveal y={20} className="mt-8 sm:mt-10">
           <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-euro text-xs uppercase tracking-[0.2em] text-blue-deep/70 sm:text-sm">
-            {infrastructureCategories.map((category, i) => (
+            {categories.map((category, i) => (
               <li key={category} className="flex items-center gap-3">
                 {i > 0 && (
                   <span aria-hidden="true" className="text-orange">

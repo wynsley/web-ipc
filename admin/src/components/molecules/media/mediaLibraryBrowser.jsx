@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FiCheck, FiRefreshCw } from "react-icons/fi";
 import { Image } from "@ipc/image";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
+import { mediaPreviewUrl, usageLabel as formatUsage } from "../../../helpers/mediaUsage";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { listImages } from "../../../services/images";
 import { Badge } from "../../atoms/badge";
@@ -10,19 +11,10 @@ import { Paragraph } from "../../atoms/paragraph";
 import { Pagination } from "../pagination";
 import { StatusBanner } from "../statusBanner";
 
-const USAGE_PREFIX = {
-  event: "Evento",
-  campaign: "Convocatoria",
-  content: "Contenido",
-  career: "Carrera",
-};
-
 function LibraryThumb({ item, selected, disabled, onSelect }) {
-  const preview = useImagePreview({ file: null, url: item.imageUrl });
+  const preview = useImagePreview({ file: null, url: mediaPreviewUrl(item) });
   const firstUsage = item.usages?.[0];
-  const usageLabel = firstUsage
-    ? `${USAGE_PREFIX[firstUsage.type] || "Uso"}: ${firstUsage.label}`
-    : "Sin usos activos";
+  const usageLabel = firstUsage ? formatUsage(firstUsage) : "Sin usos activos";
 
   return (
     <button
@@ -59,7 +51,7 @@ function LibraryThumb({ item, selected, disabled, onSelect }) {
         )}
       </div>
 
-      <div className="grid gap-1 p-2">
+      <div className="grid grid-cols-1 gap-1 p-2">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <Badge
             variant={
@@ -79,15 +71,15 @@ function LibraryThumb({ item, selected, disabled, onSelect }) {
             className="px-1.5 py-0 text-[10px]"
           />
         </div>
-        <p
+        <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" 
           title={usageLabel}
           className="truncate font-poppins text-[11px] font-medium text-ink"
         >
           {usageLabel}
-        </p>
-        <p className="font-poppins text-[10px] text-muted">
+        </Paragraph>
+        <Paragraph variant="inherit" size="inherit" weight="inherit" align="inherit" className="font-poppins text-[10px] text-muted">
           {formatLimaDateTime(item.createdAt)}
-        </p>
+        </Paragraph>
       </div>
     </button>
   );

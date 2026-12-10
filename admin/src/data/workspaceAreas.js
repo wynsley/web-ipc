@@ -5,6 +5,7 @@ import {
   FiFolder,
   FiImage,
   FiInbox,
+  FiLayers,
   FiShield,
   FiUsers,
 } from "react-icons/fi";
@@ -17,7 +18,7 @@ export const WORKSPACE_AREAS = [
     Icon: FiFileText,
     title: "Contenido institucional",
     description:
-      "Textos del sitio, contacto, horarios, costos, cifras, equipo, egresados y privacidad.",
+      "Textos y fotos del sitio: portada, galerías, contacto, costos, cifras, equipo, egresados y privacidad.",
     roles: ["admin"],
     scopeLabel: "Solo admin",
     scopeVariant: "institutional",
@@ -42,6 +43,18 @@ export const WORKSPACE_AREAS = [
     title: "Documentos PDF",
     description:
       "Subida, vista previa y publicación de planes de estudio, mallas curriculares y titulación.",
+    roles: ["admin"],
+    scopeLabel: "Solo admin",
+    scopeVariant: "institutional",
+  },
+  {
+    slug: "medios",
+    group: "site",
+    path: "/medios",
+    Icon: FiLayers,
+    title: "Medios",
+    description:
+      "Biblioteca de imágenes: sube, reemplaza o elimina fotos y revisa dónde se usa cada una.",
     roles: ["admin"],
     scopeLabel: "Solo admin",
     scopeVariant: "institutional",

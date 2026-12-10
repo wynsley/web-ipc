@@ -123,7 +123,7 @@ export function AccountItem({
           onSubmit={submit}
           aria-busy={submitting}
           aria-label={`${current.region} de ${account.name}`}
-          className="grid gap-3 rounded-lg border border-orange/40 bg-soft p-3 sm:max-w-md"
+          className="grid grid-cols-1 gap-3 rounded-lg border border-orange/40 bg-soft p-3 sm:max-w-md"
         >
           <Paragraph size="small" variant="ink" text={current.note} />
           {action === "role" && (

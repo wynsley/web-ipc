@@ -1,26 +1,51 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
+import { useFeedback } from "./feedbackContext";
 import { UnsavedChangesContext } from "./unsavedChangesContext";
 
 export function UnsavedChangesProvider({ children }) {
-  const [guard, setGuard] = useState({ dirty: false, busy: false });
-  const confirmExit = useCallback(() => {
+  const { confirm } = useFeedback();
+  const [guard, setGuard] = useState({ dirty: false, busy: false, scope: null });
+
+  // Promesa: true si se puede salir (no hay cambios o se aceptó perderlos).
+  const confirmExit = useCallback(async () => {
     if (guard.busy) {
-      window.alert("Espera a que termine el guardado antes de salir.");
+      await confirm({
+        tone: "info",
+        title: "Espera un momento",
+        message: "Se están guardando los cambios. Podrás salir en cuanto termine.",
+      });
       return false;
     }
-    return (
-      !guard.dirty ||
-      window.confirm("Hay cambios sin guardar. ¿Quieres descartarlos y salir?")
-    );
-  }, [guard]);
-  const blocker = useBlocker(guard.dirty || guard.busy);
+    if (!guard.dirty) return true;
+    return confirm({
+      tone: "danger",
+      title: "¿Salir sin guardar?",
+      message:
+        "Tienes cambios sin guardar en este formulario. Si sales ahora, se perderán.",
+      confirmText: "Salir y descartar",
+      cancelText: "Seguir editando",
+    });
+  }, [guard, confirm]);
+
+  const blocker = useBlocker(({ nextLocation }) => {
+    if (!guard.dirty && !guard.busy) return false;
+    const path = nextLocation.pathname;
+    const insideScope =
+      guard.scope && (path === guard.scope || path.startsWith(guard.scope + "/"));
+    return !insideScope;
+  });
+  const asking = useRef(false);
   useEffect(() => {
-    if (blocker.state === "blocked") {
-      if (confirmExit()) blocker.proceed();
+    if (blocker.state !== "blocked" || asking.current) return;
+    asking.current = true;
+    confirmExit().then((leave) => {
+      asking.current = false;
+      if (leave) blocker.proceed();
       else blocker.reset();
-    }
+    });
   }, [blocker, confirmExit]);
+
   useEffect(() => {
     if (!guard.dirty && !guard.busy) return;
     function beforeUnload(event) {
@@ -30,6 +55,7 @@ export function UnsavedChangesProvider({ children }) {
     window.addEventListener("beforeunload", beforeUnload);
     return () => window.removeEventListener("beforeunload", beforeUnload);
   }, [guard]);
+
   return (
     <UnsavedChangesContext.Provider value={{ setGuard, confirmExit }}>
       {children}

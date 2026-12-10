@@ -42,7 +42,7 @@ export function RegisterAdminForm({ onIssued }) {
   }
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <article className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
       <div>
         <Title
           level="h3"
@@ -54,7 +54,7 @@ export function RegisterAdminForm({ onIssued }) {
           text="Crea una cuenta pendiente y genera un código de activación de un solo uso válido por 24 horas. Confirma con tu contraseña y un código nuevo del autenticador."
         />
       </div>
-      <form onSubmit={submit} aria-busy={busy} className="mt-6 grid gap-4">
+      <form onSubmit={submit} aria-busy={busy} className="mt-6 grid grid-cols-1 gap-4">
         <Field
           label="Nombre completo"
           name="name"

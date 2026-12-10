@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 
 function BrandedHeroFrame({
   image,
+  imageCrop,
   children,
   variant = "default",
   className = "",
@@ -21,6 +22,7 @@ function BrandedHeroFrame({
     >
       <Image
         src={image}
+        crop={imageCrop}
         alt=""
         fill
         loading="eager"

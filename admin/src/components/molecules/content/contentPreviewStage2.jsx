@@ -24,7 +24,7 @@ function TimelinePreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {data.milestones.map((item, index) => (
           <li
             key={index}
@@ -47,7 +47,7 @@ function TeamPreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {data.members.map((member, index) => (
           <div
             key={index}
@@ -83,16 +83,30 @@ function TeamPreview({ data }) {
 
 function AlumniStatsPreview({ data }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {data.items.map((item, index) => (
         <div
           key={index}
           className="rounded-xl border border-line bg-soft/60 p-4 text-center"
         >
-          <p className="font-hani text-3xl font-bold text-orange">
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="font-hani text-3xl font-bold text-orange"
+          >
             {item.number}
-          </p>
-          <p className="mt-1 font-poppins text-xs text-ink">{item.label}</p>
+          </Paragraph>
+          <Paragraph
+            variant="inherit"
+            size="inherit"
+            weight="inherit"
+            align="inherit"
+            className="mt-1 font-poppins text-xs text-ink"
+          >
+            {item.label}
+          </Paragraph>
         </div>
       ))}
     </div>
@@ -103,7 +117,7 @@ function GraduatesPreview({ data }) {
   return (
     <div className="space-y-4">
       <Paragraph size="sm" className="text-ink" text={data.intro} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {data.items.map((item, index) => (
           <div
             key={index}
@@ -113,7 +127,10 @@ function GraduatesPreview({ data }) {
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Title level="h5" text={item.name} />
-                <Badge variant="institutional" text={`Promoción ${item.year}`} />
+                <Badge
+                  variant="institutional"
+                  text={`Promoción ${item.year}`}
+                />
               </div>
               <Paragraph
                 size="sm"
@@ -135,7 +152,7 @@ function WellbeingPreview({ data }) {
         <Title level="h4" text={data.title} />
         <Paragraph size="sm" className="mt-1 text-ink" text={data.intro} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item, index) => (
           <div
             key={index}
@@ -162,7 +179,11 @@ function PrivacyPreview({ data }) {
         <div className="rounded-lg border-l-4 border-blue-light bg-blue/10 p-3.5">
           {data.noticeTitle && <Title level="h5" text={data.noticeTitle} />}
           {data.noticeBody && (
-            <Paragraph size="sm" className="mt-1 text-xs" text={data.noticeBody} />
+            <Paragraph
+              size="sm"
+              className="mt-1 text-xs"
+              text={data.noticeBody}
+            />
           )}
         </div>
       )}

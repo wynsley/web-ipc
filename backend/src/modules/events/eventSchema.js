@@ -1,18 +1,12 @@
 import { z } from "zod";
+import { imageCropSchema } from "../media/imageCropSchema.js";
 
 export const eventFields = z
   .object({
-    imageCrop: z
-      .object({
-        x: z.number().min(0).max(100),
-        y: z.number().min(0).max(100),
-        zoom: z.number().min(1).max(3),
-      })
-      .strict()
-      .optional(),
+    imageCrop: imageCropSchema.optional(),
     featured: z.boolean().optional(),
     title: z.string().trim().min(1).max(160),
-    description: z.string().trim().min(1).max(2000),
+    description: z.string().trim().min(1).max(600),
     location: z.string().trim().min(1).max(200),
     imageUrl: z
       .union([

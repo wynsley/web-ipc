@@ -11,7 +11,6 @@ const administrationDocuments = [
       "Conoce las áreas de formación y descubre cómo desarrollar una visión integral de la empresa.",
     image: contabilidadImage,
     tone: "light",
-    previewImage: "/documents/administracion-plan-estudios-preview.png",
     pdfUrl: null,
   },
   {
@@ -23,7 +22,6 @@ const administrationDocuments = [
       "Explora las áreas de aprendizaje y empieza a imaginar tu recorrido profesional.",
     image: administracionImage,
     tone: "dark",
-    previewImage: "/documents/administracion-malla-curricular-preview.png",
     pdfUrl: null,
   },
 ];

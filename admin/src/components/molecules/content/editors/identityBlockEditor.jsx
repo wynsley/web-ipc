@@ -1,11 +1,18 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const valuesChanges = useListChanges("values", data.values, onChange);
+  const [valuesListRef, revealValues] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
     onChange((current) => ({ ...current, [name]: value }));
@@ -37,9 +44,9 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4 md:grid-cols-2">
-        <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-6">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3">
           <Field
             label="Título de misión"
             value={data.missionTitle}
@@ -56,7 +63,7 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
             errorMessage={fieldErrorFor(fieldErrors, "missionText")}
           />
         </div>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <Field
             label="Título de visión"
             value={data.visionTitle}
@@ -75,19 +82,17 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Valores institucionales (1 a 8)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.values.length >= 8}
-            onClick={addValue}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir valor
-          </Button>
+          <AddItemButton
+            label="Añadir valor"
+            count={data.values.length}
+            max={8}
+            disabled={disabled}
+            reveal={revealValues}
+            onAdd={addValue}
+          />
         </div>
 
         <Field
@@ -98,24 +103,22 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
           errorMessage={fieldErrorFor(fieldErrors, "valuesIntro")}
         />
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div ref={valuesListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.values.map((item, index) => (
+            <Fragment key={itemKey(item, index)}>
+            <RemovedItems changes={valuesChanges} at={index} itemLabel="Valor" full={data.values.length >= 8} disabled={disabled} />
             <div
-              key={index}
-              className="grid gap-3 rounded-lg border border-line bg-card p-3"
+              {...valuesChanges.itemProps(index)}
+              className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3"
             >
+              <ItemChangeBadge changes={valuesChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Valor ${index + 1}`} />
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  aria-label={`Quitar valor ${index + 1}`}
+                <RemoveButton
+                  label={`Quitar valor ${index + 1}`}
                   disabled={disabled || data.values.length <= 1}
                   onClick={() => removeValue(index)}
-                >
-                  <FiTrash2 aria-hidden="true" />
-                </Button>
+                />
               </div>
               <Field
                 label="Nombre"
@@ -143,7 +146,9 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={valuesChanges} at={data.values.length} itemLabel="Valor" full={data.values.length >= 8} disabled={disabled} />
         </div>
       </section>
     </div>

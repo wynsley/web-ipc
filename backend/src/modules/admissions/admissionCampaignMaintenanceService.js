@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { isCampaignExpired } from "./admissionCampaignPolicy.js";
 
 export function createAdmissionCampaignMaintenanceService(db) {
@@ -30,6 +31,8 @@ export function createAdmissionCampaignMaintenanceService(db) {
           await tx.admissionCampaign.update({
             where: { id },
             data: {
+              pendingChanges: Prisma.DbNull,
+              pendingBannerUrl: null,
               status: "finished",
               published: false,
               finishedAt: now,

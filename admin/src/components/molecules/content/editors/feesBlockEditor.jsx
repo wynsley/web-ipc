@@ -1,11 +1,18 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
+  const [itemsListRef, revealItems] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
     onChange((current) => ({ ...current, [name]: value }));
@@ -37,8 +44,8 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Field
           label="Título en portada de Admisión"
           value={data.sectionTitle}
@@ -62,7 +69,7 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
         />
       </div>
 
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <Title level="h4" text="Conceptos e importes (1 a 6)" />
@@ -71,24 +78,25 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
               text="Ingresa montos enteros en soles sin decimales."
             />
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.items.length >= 6}
-            onClick={addItem}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir concepto
-          </Button>
+          <AddItemButton
+            label="Añadir concepto"
+            count={data.items.length}
+            max={6}
+            disabled={disabled}
+            reveal={revealItems}
+            onAdd={addItem}
+          />
         </div>
 
-        <div className="grid gap-3">
+        <div ref={itemsListRef} className="grid grid-cols-1 gap-3">
           {data.items.map((item, index) => (
+            <Fragment key={itemKey(item, index)}>
+            <RemovedItems changes={itemsChanges} at={index} itemLabel="Concepto" full={data.items.length >= 6} disabled={disabled} />
             <div
-              key={index}
-              className="grid items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
+              {...itemsChanges.itemProps(index)}
+              className="grid grid-cols-1 items-end gap-3 rounded-lg border border-line bg-card p-3 sm:grid-cols-[1fr_10rem_auto]"
             >
+              <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
               <Field
                 label={`Concepto ${index + 1}`}
                 value={item.label}
@@ -118,18 +126,15 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
                   `items.${index}.amount`,
                 )}
               />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar concepto ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar concepto ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Concepto" full={data.items.length >= 6} disabled={disabled} />
         </div>
       </section>
 

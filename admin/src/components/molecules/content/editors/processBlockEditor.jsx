@@ -1,11 +1,22 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const shiftsChanges = useListChanges("shifts", data.shifts, onChange);
+  const stepsChanges = useListChanges("steps", data.steps, onChange);
+  const requirementsChanges = useListChanges("requirements", data.requirements, onChange);
+  const [requirementsListRef, revealRequirements] = useListReveal();
+  const [stepsListRef, revealSteps] = useListReveal();
+  const [shiftsListRef, revealShifts] = useListReveal();
   const updateList = (key, index, value) => {
     onChange((current) => ({
       ...current,
@@ -36,26 +47,28 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+    <div className="grid grid-cols-1 gap-6">
+      <section ref={requirementsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Requisitos para postular (1 a 10)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.requirements.length >= 10}
-            onClick={() => addListItem("requirements", 10, "")}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir requisito
-          </Button>
+          <AddItemButton
+            label="Añadir requisito"
+            count={data.requirements.length}
+            max={10}
+            disabled={disabled}
+            reveal={revealRequirements}
+            onAdd={() => addListItem("requirements", 10, "")}
+          />
         </div>
         {data.requirements.map((item, index) => (
+          <Fragment key={itemKey(item, index)}>
+          <RemovedItems changes={requirementsChanges} at={index} itemLabel="Requisito" full={data.requirements.length >= 10} disabled={disabled} compact />
           <div
-            key={index}
-            className="grid items-end gap-2 sm:grid-cols-[1fr_auto]"
+            {...requirementsChanges.itemProps(index)}
+              data-compact
+            className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_auto]"
           >
+            <ItemChangeBadge changes={requirementsChanges} index={index} disabled={disabled} compact />
             <Field
               label={`Requisito ${index + 1}`}
               value={item}
@@ -68,53 +81,45 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 `requirements.${index}`,
               )}
             />
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              aria-label={`Quitar requisito ${index + 1}`}
-              disabled={disabled || data.requirements.length <= 1}
-              onClick={() => removeListItem("requirements", index)}
-            >
-              <FiTrash2 aria-hidden="true" />
-            </Button>
+            <RemoveButton
+                  label={`Quitar requisito ${index + 1}`}
+                  disabled={disabled || data.requirements.length <= 1}
+                  onClick={() => removeListItem("requirements", index)}
+                />
           </div>
+          </Fragment>
         ))}
+        <RemovedItems changes={requirementsChanges} at={data.requirements.length} itemLabel="Requisito" full={data.requirements.length >= 10} disabled={disabled} compact />
       </section>
 
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+      <section ref={stepsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Pasos del proceso (1 a 6)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.steps.length >= 6}
-            onClick={() =>
-              addListItem("steps", 6, { title: "", description: "" })
-            }
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir paso
-          </Button>
+          <AddItemButton
+            label="Añadir paso"
+            count={data.steps.length}
+            max={6}
+            disabled={disabled}
+            reveal={revealSteps}
+            onAdd={() =>
+              addListItem("steps", 6, { title: "", description: "" })}
+          />
         </div>
         {data.steps.map((step, index) => (
+          <Fragment key={itemKey(step, index)}>
+          <RemovedItems changes={stepsChanges} at={index} itemLabel="Paso" full={data.steps.length >= 6} disabled={disabled} />
           <div
-            key={index}
-            className="grid gap-3 rounded-lg border border-line bg-card p-3"
+            {...stepsChanges.itemProps(index)}
+            className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3"
           >
+            <ItemChangeBadge changes={stepsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Paso ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar paso ${index + 1}`}
-                disabled={disabled || data.steps.length <= 1}
-                onClick={() => removeListItem("steps", index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar paso ${index + 1}`}
+                  disabled={disabled || data.steps.length <= 1}
+                  onClick={() => removeListItem("steps", index)}
+                />
             </div>
             <Field
               label="Título del paso"
@@ -139,12 +144,14 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
               )}
             />
           </div>
+          </Fragment>
         ))}
+        <RemovedItems changes={stepsChanges} at={data.steps.length} itemLabel="Paso" full={data.steps.length >= 6} disabled={disabled} />
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <Title level="h4" text="Modalidad y turnos" />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Modalidad"
             value={data.modality}
@@ -172,20 +179,25 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h5" text="Turnos disponibles (1 a 4)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.shifts.length >= 4}
-            onClick={() => addListItem("shifts", 4, "")}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir turno
-          </Button>
+          <AddItemButton
+            label="Añadir turno"
+            count={data.shifts.length}
+            max={4}
+            disabled={disabled}
+            reveal={revealShifts}
+            onAdd={() => addListItem("shifts", 4, "")}
+          />
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div ref={shiftsListRef} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {data.shifts.map((shift, index) => (
-            <div key={index} className="grid items-end gap-2 grid-cols-[1fr_auto]">
+            <Fragment key={itemKey(shift, index)}>
+            <RemovedItems changes={shiftsChanges} at={index} itemLabel="Turno" full={data.shifts.length >= 4} disabled={disabled} compact />
+            <div
+              {...shiftsChanges.itemProps(index)}
+              data-compact
+              className="grid items-end gap-2 grid-cols-[1fr_auto]"
+            >
+              <ItemChangeBadge changes={shiftsChanges} index={index} disabled={disabled} compact />
               <Field
                 label={`Turno ${index + 1}`}
                 value={shift}
@@ -195,18 +207,15 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 disabled={disabled}
                 errorMessage={fieldErrorFor(fieldErrors, `shifts.${index}`)}
               />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar turno ${index + 1}`}
-                disabled={disabled || data.shifts.length <= 1}
-                onClick={() => removeListItem("shifts", index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar turno ${index + 1}`}
+                  disabled={disabled || data.shifts.length <= 1}
+                  onClick={() => removeListItem("shifts", index)}
+                />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={shiftsChanges} at={data.shifts.length} itemLabel="Turno" full={data.shifts.length >= 4} disabled={disabled} compact />
         </div>
       </section>
     </div>

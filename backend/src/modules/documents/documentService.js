@@ -23,6 +23,13 @@ export function createDocumentService(repository, auth, storage) {
     }
   }
 
+  // Tras confirmar el cambio en la base, borra el archivo que dejó de usarse.
+  async function withFileCleanup(operation) {
+    const { document, removedStorageKey } = await operation;
+    if (removedStorageKey) await storage.remove(removedStorageKey).catch(() => {});
+    return document;
+  }
+
   return {
     assertCanManage,
     getPublicDocuments: () => repository.getPublicDocuments(),
@@ -30,9 +37,11 @@ export function createDocumentService(repository, auth, storage) {
     updateMetadata: (actor, requestId, slotKey, version, changes) =>
       repository.updateMetadata(actor, requestId, slotKey, version, changes),
     publish: (actor, requestId, slotKey, version) =>
-      repository.publish(actor, requestId, slotKey, version),
+      withFileCleanup(repository.publish(actor, requestId, slotKey, version)),
     unpublish: (actor, requestId, slotKey, version) =>
-      repository.unpublish(actor, requestId, slotKey, version),
+      withFileCleanup(repository.unpublish(actor, requestId, slotKey, version)),
+    discardPending: (actor, requestId, slotKey, version) =>
+      withFileCleanup(repository.discardPending(actor, requestId, slotKey, version)),
 
     async upload(actor, requestId, slotKey, file) {
       assertCanManage(actor);
@@ -82,26 +91,29 @@ export function createDocumentService(repository, auth, storage) {
       }
     },
 
-    async readFile(slotKey, accessToken, ifNoneMatch) {
+    async readFile(slotKey, accessToken, ifNoneMatch, { pending = false } = {}) {
       if (!getDocumentSlot(slotKey)) throw missingDocumentSlot();
       const doc = await repository.findBySlot(slotKey);
       if (!doc) throw missingDocumentSlot();
+      if (pending && !doc.pendingStorageKey) throw missingDocumentSlot();
 
-      const isPublic = doc.published;
+      // La versión pendiente solo la ve administración, como un borrador.
+      const isPublic = doc.published && !pending;
       if (!isPublic) {
         if (!accessToken) throw missingDocumentSlot();
         const actor = await auth.authenticate(accessToken);
         if (!canManageDocuments(actor.admin.role)) throw missingDocumentSlot();
       }
 
+      const fileName = pending ? doc.pendingFileName : doc.fileName;
       const etag = `"${doc.sha256}"`;
       if (isPublic && matchesEtag(ifNoneMatch, etag)) {
-        return { isPublic, etag, fileName: doc.fileName, notModified: true, data: null };
+        return { isPublic, etag, fileName, notModified: true, data: null };
       }
 
-      const data = await storage.read(doc.storageKey);
+      const data = await storage.read(pending ? doc.pendingStorageKey : doc.storageKey);
       if (!data) throw missingDocumentSlot();
-      return { isPublic, etag, fileName: doc.fileName, notModified: false, data };
+      return { isPublic, etag, fileName, notModified: false, data };
     },
   };
 }

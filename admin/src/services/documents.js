@@ -53,6 +53,12 @@ export function unpublishDocument(slotKey, version) {
   });
 }
 
+export function discardPendingDocument(slotKey, version) {
+  return request(`/${encodeURIComponent(slotKey)}/pending`, "DELETE", {
+    version,
+  });
+}
+
 export function deleteDocumentDraft(slotKey, version) {
   return request(
     `/${encodeURIComponent(slotKey)}`,

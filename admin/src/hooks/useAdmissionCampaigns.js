@@ -2,15 +2,19 @@ import { useEffect, useState } from "react";
 import { useUnsavedChanges } from "../context/unsavedChangesContext";
 import {
   deleteCampaign,
+  discardCampaignChanges,
   finishCampaign,
   getCurrentCampaign,
   listCampaignHistory,
   publishCampaign,
+  publishCampaignChanges,
   unpublishCampaign,
 } from "../services/admissionCampaigns";
+import { useFeedback } from "../context/feedbackContext";
 
 export function useAdmissionCampaigns() {
   const { confirmExit } = useUnsavedChanges();
+  const { confirm } = useFeedback();
   const [tab, setTab] = useState("current");
   const [historyPage, setHistoryPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -30,7 +34,6 @@ export function useAdmissionCampaigns() {
   });
 
   const [editor, setEditor] = useState(null);
-  const [confirmAction, setConfirmAction] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
@@ -94,32 +97,28 @@ export function useAdmissionCampaigns() {
 
   function refresh() {
     setEditor(null);
-    setConfirmAction(null);
     setActionError("");
     setRevision((value) => value + 1);
   }
 
-  function selectTab(nextTab) {
-    if (busy || nextTab === tab || !confirmExit()) return;
+  async function selectTab(nextTab) {
+    if (busy || nextTab === tab || !(await confirmExit())) return;
     setEditor(null);
-    setConfirmAction(null);
     setActionError("");
     setNotice("");
     setTab(nextTab);
   }
 
-  function openCreate(template = null) {
-    if (busy || campaign || !confirmExit()) return;
-    setConfirmAction(null);
+  async function openCreate(template = null) {
+    if (busy || campaign || !(await confirmExit())) return;
     setActionError("");
     setNotice("");
     setTab("current");
     setEditor({ mode: "create", template });
   }
 
-  function openEdit() {
-    if (busy || !campaign || !confirmExit()) return;
-    setConfirmAction(null);
+  async function openEdit() {
+    if (busy || !campaign || !(await confirmExit())) return;
     setActionError("");
     setNotice("");
     setEditor((current) =>
@@ -131,12 +130,25 @@ export function useAdmissionCampaigns() {
     setEditor(null);
   }
 
-  function requestConfirm(kind) {
-    if (busy || !confirmExit()) return;
+  async function requestConfirm(kind) {
+    if (busy || !(await confirmExit())) return;
     setEditor(null);
     setActionError("");
     setNotice("");
-    setConfirmAction((current) => (current === kind ? null : kind));
+    const finishing = kind === "finish";
+    const accepted = await confirm({
+      tone: "danger",
+      title: finishing
+        ? `¿Finalizar «${campaign.title}»?`
+        : `¿Descartar el borrador «${campaign.title}»?`,
+      message: finishing
+        ? "Dejará de mostrarse en la página de Admisión y pasará al Historial, de solo lectura. Así queda libre el espacio para preparar la siguiente convocatoria."
+        : "El borrador se borrará para siempre. No afecta a la web porque no está publicado.",
+      confirmText: finishing ? "Finalizar y archivar" : "Descartar borrador",
+    });
+    if (!accepted) return;
+    if (finishing) await confirmFinish();
+    else await confirmDelete();
   }
 
   function goToHistoryPage(nextPage) {
@@ -146,7 +158,7 @@ export function useAdmissionCampaigns() {
   }
 
   async function publish() {
-    if (busy || !campaign || campaign.status !== "draft" || !confirmExit())
+    if (busy || !campaign || campaign.status !== "draft" || !(await confirmExit()))
       return;
     setBusy(true);
     setActionError("");
@@ -165,8 +177,20 @@ export function useAdmissionCampaigns() {
   }
 
   async function unpublish() {
-    if (busy || !campaign || campaign.status !== "published" || !confirmExit())
+    if (busy || !campaign || campaign.status !== "published" || !(await confirmExit()))
       return;
+    const accepted = await confirm({
+      tone: "danger",
+      title: "¿Retirar la convocatoria de la web?",
+      message:
+        "Dejará de mostrarse en la página de Admisión y volverá a borrador hasta que la publiques de nuevo.",
+      note: campaign.pendingChanges
+        ? "Los cambios sin publicar pasarán al borrador."
+        : undefined,
+      confirmText: "Pasar a borrador",
+    });
+    if (!accepted) return;
+    setEditor(null);
     setBusy(true);
     setActionError("");
     setNotice("");
@@ -174,6 +198,40 @@ export function useAdmissionCampaigns() {
       await unpublishCampaign(campaign);
       setNotice(
         "Convocatoria pasada a borrador. Dejó de mostrarse en la web hasta que vuelvas a publicarla.",
+      );
+      refresh();
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runPendingAction(publishing) {
+    if (busy || !campaign?.pendingChanges || !(await confirmExit())) return;
+    const accepted = await confirm({
+      tone: publishing ? undefined : "danger",
+      title: publishing
+        ? "¿Publicar los cambios de la convocatoria?"
+        : "¿Descartar los cambios sin publicar?",
+      message: publishing
+        ? "La página de Admisión mostrará la nueva versión en cuanto confirmes."
+        : "Se perderán los cambios guardados sin publicar. La web sigue igual.",
+      confirmText: publishing ? "Publicar cambios" : "Descartar cambios",
+    });
+    if (!accepted) return;
+    setEditor(null);
+    setBusy(true);
+    setActionError("");
+    setNotice("");
+    try {
+      await (publishing ? publishCampaignChanges : discardCampaignChanges)(
+        campaign,
+      );
+      setNotice(
+        publishing
+          ? "Cambios publicados en /admissions."
+          : "Cambios descartados. La convocatoria queda como está publicada.",
       );
       refresh();
     } catch (failure) {
@@ -226,12 +284,10 @@ export function useAdmissionCampaigns() {
     historyPage,
     historyData,
     editor,
-    confirmAction,
     busy,
     error,
     notice,
     setNotice,
-    setConfirmAction,
     selectTab,
     openCreate,
     openEdit,
@@ -242,6 +298,8 @@ export function useAdmissionCampaigns() {
     unpublish,
     confirmFinish,
     confirmDelete,
+    publishChanges: () => runPendingAction(true),
+    discardChanges: () => runPendingAction(false),
     refresh,
   };
 }

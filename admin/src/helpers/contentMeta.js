@@ -1,3 +1,4 @@
+import { ensureItemKeys } from "./itemKeys.js";
 export const CONTENT_SECTION_TABS = [
   { id: "all", label: "Todos" },
   { id: "general", label: "Sitio y contacto" },
@@ -7,6 +8,13 @@ export const CONTENT_SECTION_TABS = [
   { id: "alumni", label: "Egresados" },
   { id: "studentLife", label: "Vida estudiantil" },
 ];
+
+// Bloques con fotos (hero y galerías): vista previa propia.
+export const MEDIA_BLOCK_KEYS = new Set([
+  "home.hero",
+  "studentLife.activities",
+  "studentLife.infrastructure",
+]);
 
 export const AGREEMENT_ICON_OPTIONS = [
   { value: "buildings", text: "Universidad / Institución" },
@@ -70,8 +78,9 @@ export function contentStatusMeta(block) {
   };
 }
 
+// Copia editable de un bloque, con id estable en cada elemento de sus listas.
 export function cloneContentData(value) {
-  return structuredClone(value);
+  return ensureItemKeys(structuredClone(value));
 }
 
 export function areContentValuesEqual(a, b) {

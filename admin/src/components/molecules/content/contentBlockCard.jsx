@@ -5,12 +5,13 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
+import { BlockLocations } from "./blockLocations";
 
 export function ContentBlockCard({ block, disabled, onOpen }) {
   const status = contentStatusMeta(block);
 
   return (
-    <li className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
+    <li className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="institutional" text={block.sectionLabel} />
@@ -22,29 +23,20 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
           <Paragraph size="sm" text={block.description} className="mt-1" />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {block.pages.map((page) => (
-            <span
-              key={page}
-              className="rounded-md border border-line bg-soft px-2 py-0.5 font-poppins text-xs text-muted"
-            >
-              {page}
-            </span>
-          ))}
-        </div>
+        <BlockLocations blockKey={block.key} pages={block.pages} compact />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <div className="font-poppins text-xs text-muted">
-          {block.publishedAt ? (
+          {block.hasDraftChanges && block.updatedAt ? (
+            <span className="text-[#fbbf24]">
+              Borrador guardado: {formatLimaDateTime(block.updatedAt)}
+              {block.updatedByName ? ` · ${block.updatedByName}` : ""}
+            </span>
+          ) : block.publishedAt ? (
             <span>
               Publicado: {formatLimaDateTime(block.publishedAt)}
               {block.publishedByName ? ` · ${block.publishedByName}` : ""}
-            </span>
-          ) : block.updatedAt ? (
-            <span>
-              Borrador: {formatLimaDateTime(block.updatedAt)}
-              {block.updatedByName ? ` · ${block.updatedByName}` : ""}
             </span>
           ) : (
             <span>Aún sin editar en el panel</span>

@@ -1,10 +1,16 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function GraduatesBlockEditor({
   data,
@@ -12,6 +18,8 @@ export function GraduatesBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -41,7 +49,7 @@ export function GraduatesBlockEditor({
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <TextareaField
         label="Descripción introductoria de Egresados destacados"
         rows={2}
@@ -55,36 +63,32 @@ export function GraduatesBlockEditor({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Perfiles destacados (1 a 20)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 20}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir egresado
-        </Button>
+        <AddItemButton
+          label="Añadir egresado"
+          count={data.items.length}
+          max={20}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid gap-4">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-4">
         {data.items.map((item, index) => (
+          <Fragment key={itemKey(item, index)}>
+          <RemovedItems changes={itemsChanges} at={index} itemLabel="Egresado" full={data.items.length >= 20} disabled={disabled} />
           <section
-            key={index}
-            className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+            {...itemsChanges.itemProps(index)}
+            className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={item.name || `Egresado ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar egresado ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar egresado ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
 
             <InlineImagePicker
@@ -96,10 +100,16 @@ export function GraduatesBlockEditor({
                 fieldErrors,
                 `items.${index}.photoUrl`,
               )}
-              onChange={(photoUrl) => updateItem(index, "photoUrl", photoUrl)}
+              onChange={(photoUrl) => {
+                updateItem(index, "photoUrl", photoUrl);
+                updateItem(index, "imageCrop", undefined);
+              }}
+              framePreset={IMAGE_FRAMES.graduate}
+              crop={item.imageCrop}
+              onCropChange={(imageCrop) => updateItem(index, "imageCrop", imageCrop)}
             />
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
               <Field
                 label="Nombre completo"
                 value={item.name}
@@ -136,7 +146,9 @@ export function GraduatesBlockEditor({
               )}
             />
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Egresado" full={data.items.length >= 20} disabled={disabled} />
       </div>
     </div>
   );

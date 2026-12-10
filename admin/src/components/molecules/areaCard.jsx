@@ -18,7 +18,7 @@ export function AreaCard({
       <Link
         to={path}
         variant="card"
-        className="flex h-full flex-col justify-between gap-4 p-6"
+        className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6"
       >
         <div>
           <div className="flex items-center justify-between gap-3">

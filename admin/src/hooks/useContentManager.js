@@ -1,9 +1,12 @@
+import { ensureItemKeys } from "../helpers/itemKeys";
 import { useCallback, useEffect, useState } from "react";
 import { useDraftGuard } from "../context/unsavedChangesContext";
+import { segmentFromTab, tabFromSegment, useSubRoute } from "./useSubRoute";
 import {
   areContentValuesEqual,
   cloneContentData,
 } from "../helpers/contentMeta";
+import { formatLimaTime } from "../helpers/eventDates";
 import {
   discardContentDraft,
   getContentBlock,
@@ -20,7 +23,6 @@ export function useContentManager() {
   const [selectedKey, setSelectedKey] = useState(null);
   const [activeBlock, setActiveBlock] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [workspaceTab, setWorkspaceTab] = useState("edit");
   const [summary, setSummary] = useState("");
   const [revisions, setRevisions] = useState(null);
   const [revisionsPage, setRevisionsPage] = useState(1);
@@ -29,11 +31,41 @@ export function useContentManager() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [notice, setNotice] = useState("");
+  const [conflict, setConflict] = useState(false);
+
+  // La URL manda: /contenido/<bloque>/<pestaña>.
+  const { segments, go, pathFor } = useSubRoute("/contenido");
+  const [urlKey = null, tabSegment = ""] = segments;
+  const workspaceTab = tabFromSegment(tabSegment);
+  const isOpen = Boolean(urlKey && urlKey === selectedKey && activeBlock);
+  const [catalogTick, setCatalogTick] = useState(0);
+  const [previousKey, setPreviousKey] = useState(urlKey);
+  if (previousKey !== urlKey) {
+    // Al volver a la lista se limpian los avisos del bloque y se refrescan
+    // los contadores del catálogo.
+    setPreviousKey(urlKey);
+    if (!urlKey) {
+      // Lo que no se guardó se descarta: al volver, el bloque se abre limpio.
+      setSelectedKey(null);
+      setActiveBlock(null);
+      setDraft(null);
+      setRevisions(null);
+      setNotice("");
+      setError("");
+      setConflict(false);
+      setFieldErrors({});
+      setSummary("");
+      setCatalogTick((value) => value + 1);
+    }
+  }
 
   const dirty = Boolean(
-    activeBlock && draft && !areContentValuesEqual(draft, activeBlock.draftData),
+    isOpen &&
+    draft &&
+    !areContentValuesEqual(draft, activeBlock.draftData),
   );
-  const confirmExit = useDraftGuard(dirty, busy);
+  // Cambiar de pestaña dentro del mismo bloque no pide confirmación.
+  useDraftGuard(dirty, busy, isOpen ? pathFor([urlKey]) : null);
 
   const loadCatalog = useCallback(async (targetSection) => {
     setLoading(true);
@@ -58,7 +90,9 @@ export function useContentManager() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message || "No se pudo cargar el contenido institucional.");
+        setError(
+          err.message || "No se pudo cargar el contenido institucional.",
+        );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -66,7 +100,7 @@ export function useContentManager() {
     return () => {
       cancelled = true;
     };
-  }, [section]);
+  }, [section, catalogTick]);
 
   const loadRevisions = useCallback(async (key, page = 1) => {
     try {
@@ -78,51 +112,60 @@ export function useContentManager() {
     }
   }, []);
 
-  const openBlock = useCallback(
-    async (key) => {
-      if (dirty && !confirmExit()) return;
-      setBusy(true);
-      setError("");
-      setFieldErrors({});
-      setNotice("");
-      setSummary("");
-      setWorkspaceTab("edit");
-      try {
-        const block = await getContentBlock(key);
-        setSelectedKey(key);
+  useEffect(() => {
+    if (!urlKey || urlKey === selectedKey) return;
+    let cancelled = false;
+    getContentBlock(urlKey)
+      .then((block) => {
+        if (cancelled) return;
+        setSelectedKey(urlKey);
         setActiveBlock(block);
         setDraft(cloneContentData(block.draftData));
         setRevisions(null);
         setRevisionsPage(1);
-      } catch (err) {
+        setFieldErrors({});
+        setNotice("");
+        setSummary("");
+        setError("");
+        setConflict(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
         setError(err.message || "No se pudo abrir el bloque seleccionado.");
-      } finally {
-        setBusy(false);
-      }
-    },
-    [dirty, confirmExit],
-  );
+        go([], { replace: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [urlKey, selectedKey, go]);
 
-  const closeBlock = useCallback(() => {
-    if (dirty && !confirmExit()) return;
-    setSelectedKey(null);
-    setActiveBlock(null);
-    setDraft(null);
-    setRevisions(null);
-    setFieldErrors({});
-    setError("");
-    setSummary("");
-    loadCatalog(section);
-  }, [dirty, confirmExit, loadCatalog, section]);
+  useEffect(() => {
+    if (!isOpen || workspaceTab !== "history" || revisions) return;
+    let cancelled = false;
+    listContentRevisions(selectedKey, 1)
+      .then((data) => {
+        if (cancelled) return;
+        setRevisions(data);
+        setRevisionsPage(1);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "No se pudo cargar el historial de revisiones.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, workspaceTab, revisions, selectedKey]);
+
+  const openBlock = useCallback((key) => go([key]), [go]);
 
   const changeWorkspaceTab = useCallback(
     (nextTab) => {
-      setWorkspaceTab(nextTab);
-      if (nextTab === "history" && selectedKey && !revisions) {
-        loadRevisions(selectedKey, 1);
-      }
+      if (!urlKey) return;
+      go([urlKey, segmentFromTab(nextTab)], { replace: true });
     },
-    [selectedKey, revisions, loadRevisions],
+    [urlKey, go],
   );
 
   const selectSection = useCallback((nextSection) => {
@@ -132,8 +175,9 @@ export function useContentManager() {
 
   const updateDraft = useCallback((updater) => {
     setFieldErrors({});
+    setNotice("");
     setDraft((current) =>
-      typeof updater === "function" ? updater(current) : updater,
+      ensureItemKeys(typeof updater === "function" ? updater(current) : updater),
     );
   }, []);
 
@@ -154,6 +198,7 @@ export function useContentManager() {
 
   const handleError = useCallback((err, fallback) => {
     setError(err.message || fallback);
+    setConflict(err.code === "CONTENT_CONFLICT");
     setFieldErrors(err.fields || {});
   }, []);
 
@@ -171,7 +216,7 @@ export function useContentManager() {
       );
       applyServerBlock(updated);
       setNotice(
-        "Borrador guardado. La web pública conserva su versión actual hasta que publiques.",
+        `Borrador guardado a las ${formatLimaTime(updated.updatedAt || Date.now()).replace(/\.$/, "")}. La web pública no cambia hasta que pulses «Publicar en la web».`,
       );
     } catch (err) {
       handleError(err, "No se pudo guardar el borrador.");
@@ -257,6 +302,7 @@ export function useContentManager() {
     if (!selectedKey) return loadCatalog(section);
     setBusy(true);
     setError("");
+    setConflict(false);
     setFieldErrors({});
     try {
       const block = await getContentBlock(selectedKey);
@@ -299,7 +345,9 @@ export function useContentManager() {
     section,
     catalog,
     selectedKey,
-    activeBlock,
+    activeBlock: isOpen ? activeBlock : null,
+    conflict,
+    blockLoading: Boolean(urlKey && !isOpen),
     draft,
     dirty,
     workspaceTab,
@@ -314,7 +362,6 @@ export function useContentManager() {
     setSummary,
     selectSection,
     openBlock,
-    closeBlock,
     changeWorkspaceTab,
     updateDraft,
     saveDraft,

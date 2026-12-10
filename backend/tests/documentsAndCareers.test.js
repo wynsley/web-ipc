@@ -138,7 +138,7 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
       body: JSON.stringify({ version: doc2.version }),
     });
     assert.equal(pubRes.status, 200);
-    const doc3 = (await pubRes.json()).data;
+    let doc3 = (await pubRes.json()).data;
     assert.equal(doc3.published, true);
 
     const publicManifest = (await (await ctx.app.request("/api/v1/documents")).json()).data;
@@ -160,17 +160,74 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
       304,
     );
 
-    // Reemplazar un PDF publicado se rechaza (A-02): el archivo público no cambia
-    const blocked = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
-    assert.equal(blocked.status, 409);
-    assert.equal((await blocked.json()).error.code, "DOCUMENT_PUBLISHED");
+    // Subir sobre un PDF publicado deja la nueva versión pendiente: la web
+    // sigue sirviendo la actual hasta publicarla.
+    const json = (body) => ({
+      method: "POST",
+      headers: { ...headers(adminSession), "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const pendingRes = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
+    assert.equal(pendingRes.status, 200);
+    const pendingDoc = (await pendingRes.json()).data;
+    assert.equal(pendingDoc.published, true);
+    assert.equal(pendingDoc.hasPendingFile, true);
+    assert.equal(pendingDoc.sha256, doc3.sha256);
     const stillLive = await ctx.app.request(`/api/v1/documents/${slotKey}/file`);
-    assert.equal(stillLive.status, 200);
     assert.equal(stillLive.headers.get("etag"), etag);
     assert.deepEqual(Buffer.from(await stillLive.arrayBuffer()), SAMPLE_PDF);
-    const row = await ctx.db.document.findUnique({ where: { slotKey } });
-    assert.equal(row.version, doc3.version);
-    assert.equal(row.sha256, doc3.sha256);
+    assert.equal(
+      (await ctx.app.request(`/api/v1/documents/${slotKey}/file?pending=1`)).status,
+      404,
+    );
+    const pendingFile = await ctx.app.request(`/api/v1/documents/${slotKey}/file?pending=1`, {
+      headers: headers(adminSession),
+    });
+    assert.equal(pendingFile.status, 200);
+    assert.equal(pendingFile.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual(Buffer.from(await pendingFile.arrayBuffer()), SAMPLE_PDF_V2);
+
+    // Descartar la nueva versión deja todo como estaba
+    const discardRes = await ctx.app.request(`/api/v1/admin/documents/${slotKey}/pending`, {
+      ...json({ version: pendingDoc.version }),
+      method: "DELETE",
+    });
+    assert.equal(discardRes.status, 200);
+    const discarded = (await discardRes.json()).data;
+    assert.equal(discarded.hasPendingFile, false);
+    assert.equal(discarded.published, true);
+    assert.equal(
+      (await ctx.app.request(`/api/v1/documents/${slotKey}/file`)).headers.get("etag"),
+      etag,
+    );
+
+    // Publicar la nueva versión la pone en la web sin retirar el documento
+    const pending2 = (await (await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf")).json())
+      .data;
+    const swapRes = await ctx.app.request(
+      `/api/v1/admin/documents/${slotKey}/publish`,
+      json({ version: pending2.version }),
+    );
+    assert.equal(swapRes.status, 200);
+    const swapped = (await swapRes.json()).data;
+    assert.equal(swapped.published, true);
+    assert.equal(swapped.hasPendingFile, false);
+    assert.notEqual(swapped.sha256, doc3.sha256);
+    const newLive = await ctx.app.request(`/api/v1/documents/${slotKey}/file`);
+    assert.deepEqual(Buffer.from(await newLive.arrayBuffer()), SAMPLE_PDF_V2);
+    const swappedRow = await ctx.db.document.findUnique({ where: { slotKey } });
+    assert.equal(swappedRow.pendingStorageKey, null);
+    // Ya publicado y sin versión pendiente: publicar otra vez es un conflicto
+    assert.equal(
+      (
+        await ctx.app.request(
+          `/api/v1/admin/documents/${slotKey}/publish`,
+          json({ version: swapped.version }),
+        )
+      ).status,
+      409,
+    );
+    doc3 = swapped;
 
     // No se puede borrar mientras esté publicado (409)
     assert.equal(
@@ -193,7 +250,7 @@ test("Documentos PDF: permisos solo admin, validación %PDF, vista previa privad
     assert.equal(unpubRes.status, 200);
     assert.equal((await ctx.app.request(`/api/v1/documents/${slotKey}/file`)).status, 404);
 
-    const up2 = await uploadPdf(adminSession, SAMPLE_PDF_V2, "plan-v2.pdf");
+    const up2 = await uploadPdf(adminSession, SAMPLE_PDF, "plan-v1.pdf");
     assert.equal(up2.status, 200);
     const doc5 = (await up2.json()).data;
     assert.notEqual(doc5.sha256, doc3.sha256);

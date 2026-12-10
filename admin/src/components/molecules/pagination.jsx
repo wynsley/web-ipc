@@ -1,5 +1,6 @@
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { buildPaginationRange } from "../../helpers/paginationRange";
+import { Paragraph } from "../atoms/paragraph";
 
 export function Pagination({
   page,
@@ -15,20 +16,27 @@ export function Pagination({
   const safeTotalPages = Math.max(1, Number(totalPages) || 1);
   if (safeTotal === 0 && safeTotalPages <= 1) return null;
 
-  const from = safeTotal === 0 ? 0 : Math.min((page - 1) * pageSize + 1, safeTotal);
+  const from =
+    safeTotal === 0 ? 0 : Math.min((page - 1) * pageSize + 1, safeTotal);
   const to = safeTotal === 0 ? 0 : Math.min(page * pageSize, safeTotal);
   const pages = buildPaginationRange(page, safeTotalPages);
 
   return (
     <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row">
-      <p className="font-poppins text-xs text-muted tabular-nums sm:text-sm">
+      <Paragraph
+        variant="inherit"
+        size="inherit"
+        weight="inherit"
+        align="inherit"
+        className="font-poppins text-xs text-muted tabular-nums sm:text-sm"
+      >
         Mostrando{" "}
         <strong className="font-semibold text-ink">
           {from}–{to}
         </strong>{" "}
         de <strong className="font-semibold text-ink">{safeTotal}</strong>{" "}
         {itemLabel}
-      </p>
+      </Paragraph>
 
       {safeTotalPages > 1 && (
         <nav

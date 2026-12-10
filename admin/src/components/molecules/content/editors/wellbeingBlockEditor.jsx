@@ -1,13 +1,18 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import {
   fieldErrorFor,
   WELLBEING_ICON_OPTIONS,
 } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function WellbeingBlockEditor({
   data,
@@ -15,6 +20,8 @@ export function WellbeingBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -44,8 +51,8 @@ export function WellbeingBlockEditor({
   };
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-4">
         <Field
           label="Título de la sección"
           value={data.title}
@@ -67,39 +74,35 @@ export function WellbeingBlockEditor({
         />
       </div>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Pilares de bienestar (1 a 9)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.items.length >= 9}
-            onClick={addItem}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir pilar
-          </Button>
+          <AddItemButton
+            label="Añadir pilar"
+            count={data.items.length}
+            max={9}
+            disabled={disabled}
+            reveal={revealItems}
+            onAdd={addItem}
+          />
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.items.map((item, index) => (
+            <Fragment key={itemKey(item, index)}>
+            <RemovedItems changes={itemsChanges} at={index} itemLabel="Pilar" full={data.items.length >= 9} disabled={disabled} />
             <div
-              key={index}
-              className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+              {...itemsChanges.itemProps(index)}
+              className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
+              <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Pilar ${index + 1}`} />
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  aria-label={`Quitar pilar ${index + 1}`}
+                <RemoveButton
+                  label={`Quitar pilar ${index + 1}`}
                   disabled={disabled || data.items.length <= 1}
                   onClick={() => removeItem(index)}
-                >
-                  <FiTrash2 aria-hidden="true" />
-                </Button>
+                />
               </div>
               <Field
                 label="Título"
@@ -136,7 +139,9 @@ export function WellbeingBlockEditor({
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Pilar" full={data.items.length >= 9} disabled={disabled} />
         </div>
       </section>
     </div>

@@ -87,6 +87,7 @@ model Image {
   storageKey String?   @unique @db.VarChar(80)
   orphanedAt DateTime? @db.Timestamptz(3)
   deletedAt  DateTime? @db.Timestamptz(3)
+  replacedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   @@map("images")
@@ -109,9 +110,15 @@ model Event {
   highlights       String[]      @default([])
   featured         Boolean       @default(false)
   published        Boolean       @default(false)
+  // Cambios guardados sobre un evento publicado: la web sigue mostrando las
+  // columnas hasta que se publican. pendingImageUrl permite saber qué foto
+  // usa el borrador (Medios no la purga).
+  pendingChanges   Json?
+  pendingImageUrl  String?       @db.VarChar(2048)
   version          Int           @default(1)
 
   @@index([published, startsAt, id])
+  @@index([pendingImageUrl])
   // GET /api/v1/media/:id comprueba si la imagen está publicada.
   @@index([imageUrl])
   @@map("events")
@@ -249,29 +256,33 @@ enum AdmissionCampaignStatus {
 }
 
 model AdmissionCampaign {
-  id            String                  @id @default(uuid()) @db.Uuid
-  eyebrow       String                  @db.VarChar(80)
-  title         String                  @db.VarChar(140)
-  examDate      DateTime?               @db.Timestamptz(3)
-  examDateLabel String                  @db.VarChar(80)
-  introduction  String                  @db.VarChar(400)
-  description   String                  @db.VarChar(1000)
-  guidanceTitle String                  @db.VarChar(120)
-  guidance      String                  @db.VarChar(400)
-  ctaLabel      String                  @db.VarChar(60)
-  bannerUrl     String?                 @db.VarChar(2048)
-  bannerAlt     String                  @default("") @db.VarChar(200)
-  status        AdmissionCampaignStatus @default(draft)
-  published     Boolean                 @default(false)
-  publishedAt   DateTime?               @db.Timestamptz(3)
-  finishedAt    DateTime?               @db.Timestamptz(3)
-  version       Int                     @default(1)
-  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime                @updatedAt @db.Timestamptz(3)
+  id               String                  @id @default(uuid()) @db.Uuid
+  eyebrow          String                  @db.VarChar(80)
+  title            String                  @db.VarChar(140)
+  examDate         DateTime?               @db.Timestamptz(3)
+  examDateLabel    String                  @db.VarChar(80)
+  introduction     String                  @db.VarChar(400)
+  description      String                  @db.VarChar(1000)
+  guidanceTitle    String                  @db.VarChar(120)
+  guidance         String                  @db.VarChar(400)
+  ctaLabel         String                  @db.VarChar(60)
+  bannerUrl        String?                 @db.VarChar(2048)
+  bannerAlt        String                  @default("") @db.VarChar(200)
+  // Cambios de una convocatoria publicada que aún no se ven en la web.
+  pendingChanges   Json?
+  pendingBannerUrl String?                 @db.VarChar(2048)
+  status           AdmissionCampaignStatus @default(draft)
+  published        Boolean                 @default(false)
+  publishedAt      DateTime?               @db.Timestamptz(3)
+  finishedAt       DateTime?               @db.Timestamptz(3)
+  version          Int                     @default(1)
+  createdAt        DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                @updatedAt @db.Timestamptz(3)
 
   @@index([status, updatedAt])
   @@index([published, updatedAt])
   @@index([bannerUrl])
+  @@index([pendingBannerUrl])
   // También existe el índice único parcial "admission_campaigns_single_current_idx"
   // (WHERE status IN ('draft', 'published')), creado en SQL en la migración
   // 20261119150623_refine_admission_campaign_lifecycle: garantiza una sola convocatoria
@@ -326,22 +337,28 @@ model ContentRevision {
 }
 
 model Document {
-  id             String    @id @default(uuid()) @db.Uuid
-  slotKey        String    @unique @db.VarChar(64)
-  title          String    @db.VarChar(140)
-  description    String    @db.VarChar(400)
-  fileName       String    @db.VarChar(160)
-  storageKey     String    @unique @db.VarChar(80)
-  sizeBytes      Int
-  sha256         String    @db.Char(64)
-  published      Boolean   @default(false)
-  publishedAt    DateTime? @db.Timestamptz(3)
-  version        Int       @default(1)
-  uploadedById   String?   @db.Uuid
-  uploadedBy     Admin?    @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
-  uploadedByName String    @db.VarChar(100)
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  id                String    @id @default(uuid()) @db.Uuid
+  slotKey           String    @unique @db.VarChar(64)
+  title             String    @db.VarChar(140)
+  description       String    @db.VarChar(400)
+  fileName          String    @db.VarChar(160)
+  storageKey        String    @unique @db.VarChar(80)
+  sizeBytes         Int
+  sha256            String    @db.Char(64)
+  // Nueva versión subida sobre un PDF publicado: la web sigue sirviendo
+  // storageKey hasta que se publique, y entonces sustituye al actual.
+  pendingFileName   String?   @db.VarChar(160)
+  pendingStorageKey String?   @unique @db.VarChar(80)
+  pendingSizeBytes  Int?
+  pendingSha256     String?   @db.Char(64)
+  published         Boolean   @default(false)
+  publishedAt       DateTime? @db.Timestamptz(3)
+  version           Int       @default(1)
+  uploadedById      String?   @db.Uuid
+  uploadedBy        Admin?    @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedByName    String    @db.VarChar(100)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([published, updatedAt])
   @@map("documents")

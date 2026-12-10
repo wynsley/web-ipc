@@ -1,12 +1,19 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const sectionsChanges = useListChanges("sections", data.sections, onChange);
+  const [sectionsListRef, revealSections] = useListReveal();
   const setField = (name) => (event) => {
     const value = event.target.value;
     onChange((current) => ({ ...current, [name]: value }));
@@ -38,7 +45,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <Field
         label="Título principal de la página"
         value={data.title}
@@ -47,7 +54,7 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
         errorMessage={fieldErrorFor(fieldErrors, "title")}
       />
 
-      <section className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
           <Title level="h4" text="Aviso destacado superior (opcional)" />
           <Paragraph
@@ -72,39 +79,35 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
         />
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Title level="h4" text="Secciones de la política (1 a 12)" />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || data.sections.length >= 12}
-            onClick={addSection}
-          >
-            <FiPlus aria-hidden="true" />
-            Añadir sección
-          </Button>
+          <AddItemButton
+            label="Añadir sección"
+            count={data.sections.length}
+            max={12}
+            disabled={disabled}
+            reveal={revealSections}
+            onAdd={addSection}
+          />
         </div>
 
-        <div className="grid gap-3">
+        <div ref={sectionsListRef} className="grid grid-cols-1 gap-3">
           {data.sections.map((section, index) => (
+            <Fragment key={itemKey(section, index)}>
+            <RemovedItems changes={sectionsChanges} at={index} itemLabel="Sección" full={data.sections.length >= 12} disabled={disabled} />
             <div
-              key={index}
-              className="grid gap-3 rounded-lg border border-line bg-card p-3.5"
+              {...sectionsChanges.itemProps(index)}
+              className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
+              <ItemChangeBadge changes={sectionsChanges} index={index} disabled={disabled} />
               <div className="flex items-center justify-between gap-2">
                 <Title level="h5" text={`Sección ${index + 1}`} />
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  aria-label={`Quitar sección ${index + 1}`}
+                <RemoveButton
+                  label={`Quitar sección ${index + 1}`}
                   disabled={disabled || data.sections.length <= 1}
                   onClick={() => removeSection(index)}
-                >
-                  <FiTrash2 aria-hidden="true" />
-                </Button>
+                />
               </div>
               <Field
                 label="Encabezado"
@@ -132,7 +135,9 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
                 )}
               />
             </div>
+            </Fragment>
           ))}
+          <RemovedItems changes={sectionsChanges} at={data.sections.length} itemLabel="Sección" full={data.sections.length >= 12} disabled={disabled} />
         </div>
       </section>
     </div>

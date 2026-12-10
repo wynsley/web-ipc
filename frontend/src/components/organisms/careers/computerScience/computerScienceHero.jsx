@@ -9,7 +9,10 @@ function ComputerScienceHero({ title, content }) {
       aria-labelledby="computer-science-title"
       className="relative isolate overflow-hidden bg-blue-deep font-poppins"
     >
-      <ComputerScienceHeroBackground image={content.background} />
+      <ComputerScienceHeroBackground
+        image={content.background}
+        imageCrop={content.backgroundCrop}
+      />
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-6 pt-6 pb-18 sm:px-10 sm:pt-8 sm:pb-24 lg:grid-cols-2 lg:gap-12">
         <ComputerScienceHeroHeading
           titleId="computer-science-title"

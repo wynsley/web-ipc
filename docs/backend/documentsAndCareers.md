@@ -25,7 +25,7 @@ Contratos vigentes de la **Etapa 3** de contenido institucional: gestión de arc
 ### Endpoints administrativos (solo rol `admin`, CSRF en mutaciones)
 
 - `GET /api/v1/admin/documents?category=all|careers|alumni`: catálogo completo de las 11 ranuras con conteos (`published`, `drafts`, `missing`).
-- `POST /api/v1/admin/documents/:slotKey/upload` (multipart campo `file`, `throttleMediaUpload`): sube o reemplaza el PDF de una ranura en borrador, elimina el archivo físico anterior tras confirmar la transacción y registra `document.uploaded`. Si la ranura está publicada responde `409 DOCUMENT_PUBLISHED` sin tocar el archivo público: hay que retirarla primero.
+- `POST /api/v1/admin/documents/:slotKey/upload` (multipart campo `file`, `throttleMediaUpload`): sube o reemplaza el PDF de una ranura en borrador, elimina el archivo físico anterior tras confirmar la transacción y registra `document.uploaded`. Si la ranura está publicada, el archivo queda como «nueva versión pendiente» (`pendingStorageKey`) sin tocar el PDF público; se ve con `GET /api/v1/documents/:slotKey/file?pending=1` (solo admin), se publica con `POST /:slotKey/publish` (borra el archivo anterior) o se descarta con `DELETE /:slotKey/pending`.
 - `PATCH /api/v1/admin/documents/:slotKey`: edita `title` y `description` con `version` (`409 DOCUMENT_CONFLICT` si está obsoleta); auditoría `document.edited`.
 - `POST /api/v1/admin/documents/:slotKey/publish` y `/unpublish`: publica o retira a borrador con `version`; auditoría `document.published` / `document.unpublished`.
 - `DELETE /api/v1/admin/documents/:slotKey`: elimina un borrador (`409 DOCUMENT_PUBLISHED` si está publicado) y borra su archivo físico; auditoría `document.deleted`.

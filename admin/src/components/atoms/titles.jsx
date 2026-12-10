@@ -54,7 +54,7 @@ export function Title({
   return (
     <Tag
       className={twMerge(
-        "m-0 font-hani text-balance focus:outline-0",
+        "font-hani text-balance focus:outline-0",
         defaultByLevel[level] || defaultByLevel.h1,
         sizes[size] || "",
         weights[weight] || weights.bold,

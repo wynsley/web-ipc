@@ -11,7 +11,7 @@ import { EventsCountdownBand } from "@/components/molecules/events/eventCountDow
 import { Image } from "@/components/atoms/image";
 import { Button } from "@/components/atoms/button";
 import { Title } from "@/components/atoms/titles";
-import { Paragraph } from "@/components/atoms/paragraph";
+import { ExpandableText } from "@/components/molecules/shared/expandableText";
 
 // El modal ya no vive aquí: lo renderiza EventsPage y este componente solo lo pide.
 function EventsShowcase({ publishedEvents, now, clockOffset = 0, onOpenCalendar }) {
@@ -95,8 +95,9 @@ function EventsShowcase({ publishedEvents, now, clockOffset = 0, onOpenCalendar 
                 </div>
 
                 <div className="mt-4">
-                  <Paragraph
+                  <ExpandableText
                     text={event.longDescription}
+                    lines={4}
                     variant="secondary"
                     className="font-poppins"
                     size="base"

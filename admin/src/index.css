@@ -43,3 +43,67 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+/* Elemento recién añadido en un editor de listas (useListReveal). */
+@keyframes item-added {
+  from {
+    border-color: var(--color-blue-light);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue-light) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+[data-just-added] {
+  animation: item-added 1.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-just-added] {
+    animation: none;
+    border-color: var(--color-blue-light);
+  }
+}
+
+/* Estado de un elemento del borrador frente a la web (useListChanges). */
+[data-change] {
+  position: relative;
+}
+
+[data-change="new"] {
+  border-color: color-mix(in srgb, var(--color-blue-light) 70%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-blue-light);
+}
+
+[data-change="modified"] {
+  border-color: color-mix(in srgb, #f59e0b 65%, transparent);
+  box-shadow: inset 3px 0 0 #f59e0b;
+}
+
+[data-change="moved"] {
+  border-style: dashed;
+}
+
+/* Filas de un solo campo: sin barra lateral, solo la etiqueta en la esquina. */
+[data-change][data-compact] {
+  box-shadow: none;
+}
+
+/* Aviso flotante (ToastStack). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.toast-enter {
+  animation: toast-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter {
+    animation: none;
+  }
+}

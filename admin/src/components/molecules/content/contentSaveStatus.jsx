@@ -1,0 +1,71 @@
+import { FiCheckCircle, FiEdit3, FiFileText, FiGlobe } from "react-icons/fi";
+import { twMerge } from "tailwind-merge";
+import { formatLimaDateTime } from "../../../helpers/eventDates";
+
+const tones = {
+  pending: "border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#fcd34d]",
+  draft: "border-blue-light/30 bg-blue/12 text-blue-light",
+  live: "border-[#34d399]/25 bg-[#10b981]/10 text-[#a7f3d0]",
+  base: "border-line bg-soft text-muted",
+};
+
+function describe(block, dirty) {
+  if (dirty) {
+    return {
+      tone: "pending",
+      Icon: FiEdit3,
+      title: "Cambios sin guardar",
+      text: "Guarda el borrador para no perderlos o publícalos directamente.",
+    };
+  }
+  if (block.hasDraftChanges) {
+    const savedAt = block.updatedAt
+      ? ` el ${formatLimaDateTime(block.updatedAt)}`
+      : "";
+    const author = block.updatedByName ? ` por ${block.updatedByName}` : "";
+    return {
+      tone: "draft",
+      Icon: FiFileText,
+      title: `Borrador guardado${savedAt}${author}`,
+      text: block.isPublished
+        ? `La web pública sigue mostrando la versión publicada v${block.publishedVersion} hasta que pulses «Publicar en la web».`
+        : "La web pública sigue mostrando el contenido base hasta que pulses «Publicar en la web».",
+    };
+  }
+  if (block.isPublished) {
+    return {
+      tone: "live",
+      Icon: FiGlobe,
+      title: `Al día con la web (v${block.publishedVersion})`,
+      text: "Lo que ves aquí es exactamente lo que muestra la web pública.",
+    };
+  }
+  return {
+    tone: "base",
+    Icon: FiCheckCircle,
+    title: "Usando el contenido base",
+    text: "La web muestra los textos originales del sitio. Edita y guarda para crear un borrador.",
+  };
+}
+
+export function ContentSaveStatus({ block, dirty, className = "" }) {
+  const { tone, Icon, title, text } = describe(block, dirty);
+
+  return (
+    <div
+      className={twMerge(
+        "flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 font-poppins text-sm",
+        tones[tone],
+        className,
+      )}
+    >
+      <Icon aria-hidden="true" className="mt-0.5 shrink-0 text-base" />
+      <div className="min-w-0">
+        <span className="font-semibold">
+          {title.endsWith(".") ? title : `${title}.`}
+        </span>{" "}
+        <span className="text-ink/75">{text}</span>
+      </div>
+    </div>
+  );
+}

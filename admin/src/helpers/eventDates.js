@@ -14,6 +14,15 @@ const inputFormatter = new Intl.DateTimeFormat("sv-SE", {
   hourCycle: "h23",
 });
 
+const timeFormatter = new Intl.DateTimeFormat("es-PE", {
+  timeStyle: "short",
+  timeZone: "America/Lima",
+});
+
+export function formatLimaTime(value) {
+  return timeFormatter.format(new Date(value));
+}
+
 export function formatLimaDateTime(value) {
   return displayFormatter.format(new Date(value));
 }

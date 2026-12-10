@@ -1,26 +1,63 @@
-import { FiArrowLeft } from "react-icons/fi";
+import { lazy, Suspense, useState } from "react";
+import { AreaCrumbContext } from "../../context/areaCrumbContext";
 import { Badge } from "../atoms/badge";
-import { Link } from "../atoms/links";
+import { Breadcrumbs } from "../molecules/breadcrumbs";
 import { Paragraph } from "../atoms/paragraph";
 import { Title } from "../atoms/titles";
-import { AccountInvitations } from "../organisms/admin/accountInvitations";
-import { AdmissionCampaignsPanel } from "../organisms/admissions/admissionCampaignsPanel";
-import { AdmissionsPanel } from "../organisms/admissions/admissionsPanel";
-import { AuditPanel } from "../organisms/audit/auditPanel";
-import { CareersPanel } from "../organisms/careers/careersPanel";
-import { ContentPanel } from "../organisms/content/contentPanel";
-import { DocumentsPanel } from "../organisms/documents/documentsPanel";
-import { EventsPanel } from "../organisms/events/eventsPanel";
+
+// Cada panel se descarga solo al abrir su área (code splitting).
+const lazyPanel = (loader, name) =>
+  lazy(() => loader().then((module) => ({ default: module[name] })));
+
+const PANELS = {
+  cuentas: lazyPanel(
+    () => import("../organisms/admin/accountInvitations"),
+    "AccountInvitations",
+  ),
+  admision: lazyPanel(
+    () => import("../organisms/admissions/admissionsPanel"),
+    "AdmissionsPanel",
+  ),
+  convocatoria: lazyPanel(
+    () => import("../organisms/admissions/admissionCampaignsPanel"),
+    "AdmissionCampaignsPanel",
+  ),
+  eventos: lazyPanel(
+    () => import("../organisms/events/eventsPanel"),
+    "EventsPanel",
+  ),
+  contenido: lazyPanel(
+    () => import("../organisms/content/contentPanel"),
+    "ContentPanel",
+  ),
+  carreras: lazyPanel(
+    () => import("../organisms/careers/careersPanel"),
+    "CareersPanel",
+  ),
+  documentos: lazyPanel(
+    () => import("../organisms/documents/documentsPanel"),
+    "DocumentsPanel",
+  ),
+  medios: lazyPanel(() => import("../organisms/media/mediaPanel"), "MediaPanel"),
+  auditoria: lazyPanel(
+    () => import("../organisms/audit/auditPanel"),
+    "AuditPanel",
+  ),
+};
 
 export function AreaPage({ area, admin }) {
   const { Icon, title, description, slug, scopeLabel, scopeVariant } = area;
+  const Panel = PANELS[slug];
+  const [crumb, setCrumb] = useState(null);
+  const crumbs = [
+    { label: "Escritorio", to: "/" },
+    { label: title, to: area.path },
+    ...(crumb ? [{ label: crumb }] : []),
+  ];
   return (
-    <section className="pt-5">
-      <Link to="/" className="min-h-10">
-        <FiArrowLeft aria-hidden="true" />
-        Volver al escritorio
-      </Link>
-      <div className="mt-4 border-b border-line pb-6">
+    <section className="md:pt-5">
+      <Breadcrumbs items={crumbs} />
+      <div className={`mt-3 border-b border-line ${crumb ? "pb-4" : "pb-6"}`}>
         <div className="flex flex-wrap items-center gap-3">
           <Icon aria-hidden="true" className="text-xl text-blue-light" />
           <Title level="h2" text={title} />
@@ -28,22 +65,30 @@ export function AreaPage({ area, admin }) {
             <Badge variant={scopeVariant || "neutral"} text={scopeLabel} />
           )}
           {area.pending && (
-            <Badge
-              variant="warning"
-              text="Esta área está en preparación."
-            />
+            <Badge variant="warning" text="Esta área está en preparación." />
           )}
         </div>
-        <Paragraph text={description} className="mt-1.5 max-w-2xl" />
+        {/* Con un elemento abierto basta la ruta: la descripción del área sobra. */}
+        {!crumb && (
+          <Paragraph text={description} className="mt-1.5 max-w-2xl" />
+        )}
       </div>
-      {slug === "cuentas" && <AccountInvitations />}
-      {slug === "admision" && <AdmissionsPanel admin={admin} />}
-      {slug === "convocatoria" && <AdmissionCampaignsPanel />}
-      {slug === "eventos" && <EventsPanel />}
-      {slug === "contenido" && <ContentPanel />}
-      {slug === "carreras" && <CareersPanel />}
-      {slug === "documentos" && <DocumentsPanel />}
-      {slug === "auditoria" && <AuditPanel />}
+      {Panel && (
+        <Suspense
+          fallback={
+            <Paragraph
+              role="status"
+              size="sm"
+              text="Cargando área…"
+              className="mt-6"
+            />
+          }
+        >
+          <AreaCrumbContext.Provider value={setCrumb}>
+            <Panel admin={admin} />
+          </AreaCrumbContext.Provider>
+        </Suspense>
+      )}
     </section>
   );
 }

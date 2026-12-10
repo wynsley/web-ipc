@@ -1,13 +1,18 @@
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { Fragment } from "react";
 import {
   AGREEMENT_ICON_OPTIONS,
   fieldErrorFor,
 } from "../../../../helpers/contentMeta";
-import { Button } from "../../../atoms/button";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
 import { TextareaField } from "../../textareaField";
+import { useListReveal } from "../../../../hooks/useListReveal";
+import { AddItemButton } from "../../addItemButton";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
+import { RemoveButton } from "../../removeButton";
 
 export function AgreementsBlockEditor({
   data,
@@ -15,6 +20,8 @@ export function AgreementsBlockEditor({
   fieldErrors,
   disabled,
 }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
+  const [itemsListRef, revealItems] = useListReveal();
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -44,39 +51,35 @@ export function AgreementsBlockEditor({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Title level="h4" text="Convenios e instituciones aliadas (1 a 12)" />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={disabled || data.items.length >= 12}
-          onClick={addItem}
-        >
-          <FiPlus aria-hidden="true" />
-          Añadir convenio
-        </Button>
+        <AddItemButton
+          label="Añadir convenio"
+          count={data.items.length}
+          max={12}
+          disabled={disabled}
+          reveal={revealItems}
+          onAdd={addItem}
+        />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div ref={itemsListRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {data.items.map((item, index) => (
+          <Fragment key={itemKey(item, index)}>
+          <RemovedItems changes={itemsChanges} at={index} itemLabel="Convenio" full={data.items.length >= 12} disabled={disabled} />
           <section
-            key={index}
-            className="grid gap-3 rounded-xl border border-line bg-soft/40 p-4"
+            {...itemsChanges.itemProps(index)}
+            className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
+            <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <div className="flex items-center justify-between gap-2">
               <Title level="h5" text={`Convenio ${index + 1}`} />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Quitar convenio ${index + 1}`}
-                disabled={disabled || data.items.length <= 1}
-                onClick={() => removeItem(index)}
-              >
-                <FiTrash2 aria-hidden="true" />
-              </Button>
+              <RemoveButton
+                  label={`Quitar convenio ${index + 1}`}
+                  disabled={disabled || data.items.length <= 1}
+                  onClick={() => removeItem(index)}
+                />
             </div>
             <Field
               label="Institución aliada"
@@ -110,7 +113,9 @@ export function AgreementsBlockEditor({
               )}
             />
           </section>
+          </Fragment>
         ))}
+        <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Convenio" full={data.items.length >= 12} disabled={disabled} />
       </div>
     </div>
   );

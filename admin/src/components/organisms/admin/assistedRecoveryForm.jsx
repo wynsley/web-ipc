@@ -25,7 +25,7 @@ export function AssistedRecoveryForm() {
       onSubmit={submit}
       result={
         token && (
-          <div className="mt-4 grid gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-3">
             <Paragraph text="Entrega este código al titular por el canal privado verificado. Vence en 15 minutos." />
             <Code text={token} />
             <Button text="Terminar entrega" onClick={() => setToken("")} />

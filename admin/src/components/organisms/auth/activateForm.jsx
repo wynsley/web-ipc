@@ -52,7 +52,7 @@ export function ActivateForm({ onActivated, onBack, recovering = false }) {
             : "Introduce el código de invitación de un solo uso y crea una contraseña de al menos 15 caracteres."
         }
       />
-      <form onSubmit={submit} aria-busy={busy} className="mt-8 grid gap-4.5">
+      <form onSubmit={submit} aria-busy={busy} className="mt-8 grid grid-cols-1 gap-4.5">
         <Field
           label={
             recovering ? "Código de restablecimiento" : "Código de activación"

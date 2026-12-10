@@ -1,9 +1,9 @@
 import { motion as Motion } from "motion/react"
-import { ScrollReveal } from "@/components/layouts/scrollReveal"
 import { staggerContainer } from "@/components/animations/animation"
 import { Title } from "@/components/atoms/titles"
-import { Paragraph } from "@/components/atoms/paragraph"
-import { activities } from "@/data/studentLife/activities"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext"
+import { MEDIA_PRESETS } from "@/data/mediaPresets"
+import { resolveStudentLifeActivities } from "@/helpers/siteContentMedia"
 import { useCardsPerView } from "@/hooks/globals/useCardPowerView"
 import { ActivitiesCarousel } from "./studentLifeActivitesCarousel"
 
@@ -12,7 +12,10 @@ const ACTIVITIES_VIEW = { base: 1.15, 640: 2.15, 1024: 3 }
 function StudentLifeActivities() {
 
   const cardsPerView = useCardsPerView(ACTIVITIES_VIEW)
-  const title = "APRENDE, PARTICIPAR Y VIVE NUESTRAS EXPERIENCIAS"
+  const { title, items: activities } = resolveStudentLifeActivities(
+    useSiteBlock("studentLife.activities"),
+    MEDIA_PRESETS,
+  )
   return (
     <section aria-label="Actividades" className="bg-white">
       <div className="mx-auto flex flex-col gap-5 w-[92%] md:w-[90%] max-w-6xl pt-6 sm:pt-10 md:pt-14 pb-16 sm:pb-20 md:pb-24">

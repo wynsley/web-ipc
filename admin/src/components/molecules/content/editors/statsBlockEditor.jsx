@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   fieldErrorFor,
   STAT_PREFIX_OPTIONS,
@@ -6,6 +7,9 @@ import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
 import { SelectField } from "../../selectField";
+import { useListChanges } from "../../../../hooks/useListChanges";
+import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { itemKey } from "../../../../helpers/itemKeys";
 
 const SLOT_LABELS = [
   "Indicador 1 (superior en Inicio / izquierda en Vida estudiantil)",
@@ -14,6 +18,7 @@ const SLOT_LABELS = [
 ];
 
 export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
+  const itemsChanges = useListChanges("items", data.items, onChange);
   const updateItem = (index, key, value) => {
     onChange((current) => ({
       ...current,
@@ -24,21 +29,24 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Paragraph
         size="sm"
         text="El diseño reserva exactamente 3 indicadores institucionales para mantener el equilibrio visual en Inicio y Vida estudiantil."
       />
       {data.items.map((item, index) => (
+        <Fragment key={itemKey(item, index)}>
+        <RemovedItems changes={itemsChanges} at={index} itemLabel="Indicador" full={data.items.length >= 3} disabled={disabled} />
         <section
-          key={index}
-          className="grid gap-4 rounded-xl border border-line bg-soft/40 p-4"
+          {...itemsChanges.itemProps(index)}
+          className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
         >
+          <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
           <Title
             level="h4"
             text={SLOT_LABELS[index] || `Indicador ${index + 1}`}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field
               label="Valor numérico"
               type="number"
@@ -86,7 +94,9 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
             />
           </div>
         </section>
+        </Fragment>
       ))}
+      <RemovedItems changes={itemsChanges} at={data.items.length} itemLabel="Indicador" full={data.items.length >= 3} disabled={disabled} />
     </div>
   );
 }

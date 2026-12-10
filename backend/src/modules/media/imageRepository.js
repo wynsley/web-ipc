@@ -1,8 +1,144 @@
+import { AppError } from "../../middleware/errors.js";
 import { recordAudit } from "../audit/auditRepository.js";
 import { isCampaignExpired } from "../admissions/admissionCampaignPolicy.js";
 import { getBlockDefinition } from "../content/contentCatalog.js";
 
 const LIBRARY_PAGE_SIZE = 12;
+const mediaUrlOf = (id) => "/api/v1/media/" + id;
+const idOf = (url) => url?.split("/").pop();
+
+const imageInUse = (usages) =>
+  new AppError(
+    409,
+    "IMAGE_IN_USE",
+    "Esta imagen está en uso. Reemplázala o quítala primero de donde aparece.",
+    undefined,
+    { usages },
+  );
+const missingImage = () => new AppError(404, "IMAGE_NOT_FOUND", "Imagen no encontrada.");
+
+// Usos de cada imagen: borradores, publicados y revisiones restaurables de Contenido
+// (scope: no borrar recursos referenciados, incluidas revisiones restaurables).
+async function collectUsages(db, ids) {
+  const urls = ids.map(mediaUrlOf);
+  const [events, campaigns, blocks, careers, revisions] = await Promise.all([
+    db.event.findMany({
+      where: { OR: [{ imageUrl: { in: urls } }, { pendingImageUrl: { in: urls } }] },
+      select: { id: true, title: true, imageUrl: true, pendingImageUrl: true, published: true },
+    }),
+    db.admissionCampaign.findMany({
+      where: { OR: [{ bannerUrl: { in: urls } }, { pendingBannerUrl: { in: urls } }] },
+      select: {
+        id: true,
+        eyebrow: true,
+        bannerUrl: true,
+        pendingBannerUrl: true,
+        status: true,
+        examDate: true,
+      },
+    }),
+    db.contentBlock.findMany({
+      where: {
+        OR: [{ draftMediaIds: { hasSome: ids } }, { publishedMediaIds: { hasSome: ids } }],
+      },
+      select: { key: true, draftMediaIds: true, publishedMediaIds: true },
+    }),
+    db.career.findMany({
+      where: {
+        OR: [{ coverImageUrl: { in: urls } }, { publishedCoverImageUrl: { in: urls } }],
+      },
+      select: {
+        title: true,
+        coverImageUrl: true,
+        publishedCoverImageUrl: true,
+        published: true,
+      },
+    }),
+    db.contentRevision.findMany({
+      where: { mediaIds: { hasSome: ids } },
+      select: { mediaIds: true, block: { select: { key: true } } },
+    }),
+  ]);
+
+  const usageMap = new Map(ids.map((id) => [id, { isPublished: false, usages: [] }]));
+
+  for (const event of events) {
+    const entry = usageMap.get(idOf(event.imageUrl));
+    if (entry) {
+      if (event.published) entry.isPublished = true;
+      entry.usages.push({ type: "event", label: event.title });
+    }
+    const pendingEntry = usageMap.get(idOf(event.pendingImageUrl));
+    if (pendingEntry && pendingEntry !== entry) {
+      pendingEntry.usages.push({ type: "event", label: event.title + " (cambio pendiente)" });
+    }
+  }
+
+  for (const campaign of campaigns) {
+    const entry = usageMap.get(idOf(campaign.bannerUrl));
+    if (entry) {
+      if (campaign.status === "published" && !isCampaignExpired(campaign)) {
+        entry.isPublished = true;
+      }
+      entry.usages.push({ type: "campaign", label: campaign.eyebrow });
+    }
+    const pendingEntry = usageMap.get(idOf(campaign.pendingBannerUrl));
+    if (pendingEntry && pendingEntry !== entry) {
+      pendingEntry.usages.push({
+        type: "campaign",
+        label: campaign.eyebrow + " (cambio pendiente)",
+      });
+    }
+  }
+
+  for (const block of blocks) {
+    const label = getBlockDefinition(block.key)?.title ?? block.key;
+    const referenced = new Set([...block.draftMediaIds, ...block.publishedMediaIds]);
+    for (const id of referenced) {
+      const entry = usageMap.get(id);
+      if (!entry) continue;
+      if (block.publishedMediaIds.includes(id)) entry.isPublished = true;
+      entry.usages.push({ type: "content", label });
+    }
+  }
+
+  for (const career of careers) {
+    const draftId = idOf(career.coverImageUrl);
+    const publishedId = career.published ? idOf(career.publishedCoverImageUrl) : undefined;
+    for (const id of new Set([draftId, publishedId])) {
+      const entry = usageMap.get(id);
+      if (!entry) continue;
+      if (id === publishedId) entry.isPublished = true;
+      entry.usages.push({ type: "career", label: career.title });
+    }
+  }
+
+  for (const revision of revisions) {
+    const label = getBlockDefinition(revision.block.key)?.title ?? revision.block.key;
+    for (const id of revision.mediaIds) {
+      const entry = usageMap.get(id);
+      if (!entry) continue;
+      // Un aviso por bloque; si el bloque ya la usa ahora, basta con ese uso.
+      const known = entry.usages.some(
+        (usage) => usage.label === label && (usage.type === "content" || usage.type === "revision"),
+      );
+      if (known) continue;
+      entry.usages.push({ type: "revision", label });
+    }
+  }
+
+  return usageMap;
+}
+
+async function lockImage(tx, id) {
+  await tx.$queryRaw`SELECT id FROM images WHERE id = ${id}::uuid FOR UPDATE`;
+  const image = await tx.image.findUnique({
+    where: { id },
+    select: { id: true, storageKey: true, deletedAt: true },
+  });
+  if (!image || image.deletedAt) throw missingImage();
+  return image;
+}
 
 export function createImageRepository(db) {
   return {
@@ -26,7 +162,7 @@ export function createImageRepository(db) {
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           skip,
           take: LIBRARY_PAGE_SIZE,
-          select: { id: true, createdAt: true },
+          select: { id: true, createdAt: true, replacedAt: true },
         }),
       ]);
 
@@ -42,80 +178,10 @@ export function createImageRepository(db) {
         };
       }
 
-      const ids = rows.map((row) => row.id);
-      const urls = ids.map((id) => "/api/v1/media/" + id);
-
-      const [events, campaigns, blocks, careers] = await Promise.all([
-        db.event.findMany({
-          where: { imageUrl: { in: urls } },
-          select: { id: true, title: true, imageUrl: true, published: true },
-        }),
-        db.admissionCampaign.findMany({
-          where: { bannerUrl: { in: urls } },
-          select: { id: true, eyebrow: true, bannerUrl: true, status: true, examDate: true },
-        }),
-        db.contentBlock.findMany({
-          where: {
-            OR: [{ draftMediaIds: { hasSome: ids } }, { publishedMediaIds: { hasSome: ids } }],
-          },
-          select: { key: true, draftMediaIds: true, publishedMediaIds: true },
-        }),
-        db.career.findMany({
-          where: {
-            OR: [{ coverImageUrl: { in: urls } }, { publishedCoverImageUrl: { in: urls } }],
-          },
-          select: {
-            title: true,
-            coverImageUrl: true,
-            publishedCoverImageUrl: true,
-            published: true,
-          },
-        }),
-      ]);
-
-      const usageMap = new Map(ids.map((id) => [id, { isPublished: false, usages: [] }]));
-
-      for (const event of events) {
-        const id = event.imageUrl?.split("/").pop();
-        const entry = usageMap.get(id);
-        if (!entry) continue;
-        if (event.published) entry.isPublished = true;
-        entry.usages.push({ type: "event", label: event.title });
-      }
-
-      for (const campaign of campaigns) {
-        const id = campaign.bannerUrl?.split("/").pop();
-        const entry = usageMap.get(id);
-        if (!entry) continue;
-        if (campaign.status === "published" && !isCampaignExpired(campaign)) {
-          entry.isPublished = true;
-        }
-        entry.usages.push({ type: "campaign", label: campaign.eyebrow });
-      }
-
-      for (const block of blocks) {
-        const label = getBlockDefinition(block.key)?.title ?? block.key;
-        const referenced = new Set([...block.draftMediaIds, ...block.publishedMediaIds]);
-        for (const id of referenced) {
-          const entry = usageMap.get(id);
-          if (!entry) continue;
-          if (block.publishedMediaIds.includes(id)) entry.isPublished = true;
-          entry.usages.push({ type: "content", label });
-        }
-      }
-
-      for (const career of careers) {
-        const draftId = career.coverImageUrl?.split("/").pop();
-        const publishedId = career.published
-          ? career.publishedCoverImageUrl?.split("/").pop()
-          : undefined;
-        for (const id of new Set([draftId, publishedId])) {
-          const entry = usageMap.get(id);
-          if (!entry) continue;
-          if (id === publishedId) entry.isPublished = true;
-          entry.usages.push({ type: "career", label: career.title });
-        }
-      }
+      const usageMap = await collectUsages(
+        db,
+        rows.map((row) => row.id),
+      );
 
       return {
         items: rows.map((row) => {
@@ -124,6 +190,7 @@ export function createImageRepository(db) {
             id: row.id,
             imageUrl: "/api/v1/media/" + row.id,
             createdAt: row.createdAt.toISOString(),
+            replacedAt: row.replacedAt ? row.replacedAt.toISOString() : null,
             isPublished: info.isPublished,
             usageCount: info.usages.length,
             usages: info.usages,
@@ -135,6 +202,34 @@ export function createImageRepository(db) {
         totalPages,
         hasMore: page < totalPages,
       };
+    },
+    // Bloquea la fila: un evento o bloque que intente usarla a la vez espera y
+    // luego ve la imagen eliminada (claimMediaImage responde 422).
+    remove(id, actorId, requestId) {
+      return db.$transaction(async (tx) => {
+        const image = await lockImage(tx, id);
+        const { usages } = (await collectUsages(tx, [id])).get(id);
+        if (usages.length) throw imageInUse(usages);
+        await tx.image.update({ where: { id }, data: { deletedAt: new Date() } });
+        await recordAudit(tx, "image.deleted", actorId, id, requestId);
+        return image;
+      });
+    },
+    // Cambia el archivo sin cambiar la URL: todos los usos muestran la imagen nueva.
+    replace(id, storageKey, actorId, requestId) {
+      return db.$transaction(async (tx) => {
+        const image = await lockImage(tx, id);
+        const replacedAt = new Date();
+        await tx.image.update({
+          where: { id },
+          data: { storageKey, data: null, replacedAt },
+        });
+        await recordAudit(tx, "image.replaced", actorId, id, requestId);
+        return { previousKey: image.storageKey, replacedAt };
+      });
+    },
+    purge(id) {
+      return db.image.deleteMany({ where: { id, deletedAt: { not: null } } });
     },
     // Una sola consulta (una conexión del pool) por imagen; usa los índices de
     // events.imageUrl, admission_campaigns.bannerUrl, careers.publishedCoverImageUrl
@@ -162,7 +257,7 @@ export function createImageRepository(db) {
     findById(id) {
       return db.image.findUnique({
         where: { id },
-        select: { data: true, storageKey: true, deletedAt: true },
+        select: { data: true, storageKey: true, deletedAt: true, replacedAt: true },
       });
     },
   };

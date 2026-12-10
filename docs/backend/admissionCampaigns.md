@@ -29,7 +29,9 @@ Requiere `Bearer`, `X-IPC-Client: admin`, origen válido y rol `admin` o `admiss
 | `GET /api/v1/admin/admissions/campaigns/current` | Devuelve la única convocatoria abierta (`draft` o `published`, o `null` si el espacio está libre), más `historyCount` y `serverTime`. |
 | `GET /api/v1/admin/admissions/campaigns/history?page=1` | Lista paginada de solo lectura de convocatorias `finished` (10/página; `total`, `pageSize`, `totalPages`, `hasMore`). |
 | `POST /api/v1/admin/admissions/campaigns` | Crea el borrador único (`201`). Rechaza fechas de examen ya pasadas (`422 INVALID_EXAM_DATE`) y rechaza si ya existe una convocatoria abierta (`409 CAMPAIGN_ALREADY_OPEN`). |
-| `PATCH /api/v1/admin/admissions/campaigns/:id` | Permite editar la convocatoria vigente en `draft` o en vivo mientras está `published` (`version` optimista); rechaza editar convocatorias `finished` (`409 CAMPAIGN_FINISHED`). |
+| `PATCH /api/v1/admin/admissions/campaigns/:id` | En `draft` edita el borrador; en `published` guarda los cambios como pendientes (`pendingChanges`) sin tocar la web (`admission.campaign_changes_saved`). `version` optimista; rechaza convocatorias `finished` (`409 CAMPAIGN_FINISHED`). |
+| `POST /api/v1/admin/admissions/campaigns/:id/publish-changes` | Aplica los cambios pendientes a la convocatoria publicada (`409` si no hay). |
+| `DELETE /api/v1/admin/admissions/campaigns/:id/pending` | Descarta los cambios pendientes; la web sigue igual. |
 | `POST /api/v1/admin/admissions/campaigns/:id/publish` | Publica el borrador vigente (`draft → published`, `admission.campaign_published`). |
 | `POST /api/v1/admin/admissions/campaigns/:id/unpublish` | Pausa la convocatoria publicada devolviéndola a borrador (`published → draft`, `admission.campaign_withdrawn`). |
 | `POST /api/v1/admin/admissions/campaigns/:id/finish` | Finaliza y archiva la convocatoria vigente (`draft|published → finished`, `admission.campaign_finished`), moviéndola al Historial y liberando el espacio para el siguiente ciclo. |

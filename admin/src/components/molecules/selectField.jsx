@@ -11,7 +11,7 @@ export function SelectField({
 }) {
   const id = useId();
   return (
-    <div className={`grid gap-1.5 ${className}`.trim()}>
+    <div className={`grid grid-cols-1 gap-1.5 ${className}`.trim()}>
       <Label htmlFor={id} text={label} />
       <Select id={id} options={options} {...props}>
         {children}

@@ -11,6 +11,7 @@ import {
   toLimaInputValue,
 } from "../../../helpers/eventDates";
 import { changeEventSchedule } from "../../../services/events";
+import { useFeedback } from "../../../context/feedbackContext";
 const labels = {
   reschedule: "Reprogramar evento",
   postpone: "Posponer evento",
@@ -28,6 +29,7 @@ export function EventScheduleForm({
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const confirmExit = useDraftGuard(dirty, busy);
+  const { confirm } = useFeedback();
   useEffect(() => {
     formRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }, []);
@@ -57,12 +59,15 @@ export function EventScheduleForm({
       }
     }
     if (
-      !window.confirm(
-        labels[action] +
-          " «" +
-          event.title +
-          "»? El aviso será público si el evento está publicado.",
-      )
+      !(await confirm({
+        tone: action === "cancel" ? "danger" : "primary",
+        title: `¿${labels[action]} «${event.title}»?`,
+        message: event.published
+          ? "El aviso se mostrará en la web pública junto al evento."
+          : "El evento está en borrador: el aviso se verá cuando lo publiques.",
+        confirmText: labels[action],
+        cancelText: "Volver",
+      }))
     )
       return;
     setBusy(true);
@@ -85,7 +90,7 @@ export function EventScheduleForm({
       className={
         inline
           ? "grid max-w-2xl gap-4"
-          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
       }
     >
       <div className="border-b border-line/60 pb-3">
@@ -129,7 +134,7 @@ export function EventScheduleForm({
           required
         />
         {error && <StatusBanner role="alert" variant="danger" text={error} />}
-        <div className="flex flex-wrap gap-3 border-t border-line/60 pt-4">
+        <div className="flex flex-col gap-2.5 border-t border-line/60 pt-4 sm:flex-row sm:flex-wrap sm:gap-3">
           <Button
             type="submit"
             text={busy ? "Guardando…" : "Confirmar cambio"}
@@ -137,8 +142,8 @@ export function EventScheduleForm({
           <Button
             variant="secondary"
             text="Volver sin cambiar"
-            onClick={() => {
-              if (confirmExit()) onCancel();
+            onClick={async () => {
+              if (await confirmExit()) onCancel();
             }}
           />
         </div>

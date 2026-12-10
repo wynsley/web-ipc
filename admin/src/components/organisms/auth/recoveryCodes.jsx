@@ -27,14 +27,14 @@ export function RecoveryCodes({ codes, onSaved, confirmText = "Ya guardé los c�
   return (
     <>
       <Paragraph text="Guarda estos códigos en un lugar seguro antes de continuar. Solo se muestran esta vez y cada uno permite un acceso." />
-      <ul className="my-4.5 grid list-none gap-1 rounded-[7px] bg-soft p-3.5">
+      <ul className="my-4.5 grid grid-cols-1 list-none gap-1 rounded-[7px] bg-soft p-3.5">
         {codes.map((code) => (
           <li key={code}>
             <Code text={code} />
           </li>
         ))}
       </ul>
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5">
         {downloadUrl && (
           <Link
             href={downloadUrl}

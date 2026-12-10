@@ -1,7 +1,8 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RoleRoute } from "./components/organisms/roleRoute";
 import { WorkspaceDashboard } from "./components/organisms/workspaceDashboard";
-import { AccessPage } from "./components/pages/accessPage";
+import { AccountPage } from "./components/pages/accountPage";
 import { AreaPage } from "./components/pages/areaPage";
 import { WorkspacePage } from "./components/pages/workspacePage";
 import { WORKSPACE_AREAS } from "./data/workspaceAreas";
@@ -12,6 +13,13 @@ import { Button } from "./components/atoms/button";
 import { Paragraph } from "./components/atoms/paragraph";
 
 import { useUnsavedChanges } from "./context/unsavedChangesContext";
+
+// El acceso (con el generador de QR del autenticador) solo se descarga sin sesión.
+const AccessPage = lazy(() =>
+  import("./components/pages/accessPage").then((module) => ({
+    default: module.AccessPage,
+  })),
+);
 
 export function AdminApp() {
   const { confirmExit } = useUnsavedChanges();
@@ -46,10 +54,12 @@ export function AdminApp() {
         <Route
           path="/"
           element={
-            <AccessPage
-              onAuthenticated={onAuthenticated}
-              initialNotice={notice}
-            />
+            <Suspense fallback={<main className="min-h-svh bg-surface" />}>
+              <AccessPage
+                onAuthenticated={onAuthenticated}
+                initialNotice={notice}
+              />
+            </Suspense>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -63,13 +73,14 @@ export function AdminApp() {
         element={
           <WorkspacePage
             admin={session.admin}
-            onLogout={() => {
-              if (confirmExit()) logoutSession();
+            onLogout={async () => {
+              if (await confirmExit()) logoutSession();
             }}
           />
         }
       >
         <Route index element={<WorkspaceDashboard admin={session.admin} />} />
+        <Route path="/cuenta" element={<AccountPage admin={session.admin} />} />
         <Route
           path="/admision"
           element={<Navigate to="/admision/consultas" replace />}
@@ -77,7 +88,7 @@ export function AdminApp() {
         {WORKSPACE_AREAS.map((area) => (
           <Route
             key={area.slug}
-            path={area.path}
+            path={area.path + "/*"}
             element={
               <RoleRoute role={session.admin.role} allowed={area.roles}>
                 <AreaPage area={area} admin={session.admin} />

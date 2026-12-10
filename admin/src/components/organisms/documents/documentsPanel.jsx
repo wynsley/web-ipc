@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   deleteDocumentDraft,
+  discardPendingDocument,
   fetchDocumentBlob,
   listDocuments,
   publishDocument,
@@ -75,16 +76,21 @@ export function DocumentsPanel() {
     }
   }, []);
 
-  const handlePreview = useCallback(async (doc) => {
+  const handlePreview = useCallback(async (doc, { pending = false } = {}) => {
     setBusyKey(doc.slotKey);
     setError("");
     try {
-      const blob = await fetchDocumentBlob(doc.fileUrl);
+      const blob = await fetchDocumentBlob(
+        pending ? doc.pendingFileUrl : doc.fileUrl,
+      );
       const pdf =
         blob.type === "application/pdf"
           ? blob
           : new Blob([blob], { type: "application/pdf" });
-      setPreview({ title: doc.title, url: URL.createObjectURL(pdf) });
+      setPreview({
+        title: pending ? `${doc.title} (nueva versión)` : doc.title,
+        url: URL.createObjectURL(pdf),
+      });
     } catch (err) {
       setError(err.message || "No se pudo abrir la vista previa del PDF.");
     } finally {
@@ -108,7 +114,7 @@ export function DocumentsPanel() {
           <Paragraph
             size="sm"
             className="mt-0.5 max-w-3xl"
-            text="Sube los PDFs oficiales de planes de estudio, mallas curriculares y titulación (máximo 10 MB). Los archivos nuevos quedan en borrador privado hasta que pulses «Publicar». Para reemplazar un PDF publicado, retíralo primero."
+            text="Sube los PDFs oficiales de planes de estudio, mallas curriculares y titulación (máximo 10 MB). Los archivos nuevos quedan en borrador privado hasta que pulses «Publicar». Si subes una nueva versión de un PDF publicado, la web sigue mostrando el actual hasta que publiques la nueva."
           />
         </div>
 
@@ -172,7 +178,7 @@ export function DocumentsPanel() {
       )}
 
       {data && (
-        <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.items.map((doc) => (
             <DocumentSlotCard
               key={doc.slotKey}
@@ -182,7 +188,9 @@ export function DocumentsPanel() {
                 runAction(
                   slotKey,
                   () => uploadDocumentPdf(slotKey, file),
-                  `PDF subido correctamente en «${doc.pageLabel} · ${doc.title}».`,
+                  doc.published
+                    ? `Nueva versión subida para «${doc.title}». La web sigue mostrando la actual hasta que la publiques.`
+                    : `PDF subido correctamente en «${doc.pageLabel} · ${doc.title}».`,
                 )
               }
               onSaveMeta={(item, meta) =>
@@ -196,7 +204,9 @@ export function DocumentsPanel() {
                 runAction(
                   item.slotKey,
                   () => publishDocument(item.slotKey, item.version),
-                  `Documento «${item.title}» publicado en el sitio web.`,
+                  item.hasPendingFile
+                    ? `Nueva versión de «${item.title}» publicada en la web.`
+                    : `Documento «${item.title}» publicado en el sitio web.`,
                 )
               }
               onUnpublish={(item) =>
@@ -211,6 +221,13 @@ export function DocumentsPanel() {
                   item.slotKey,
                   () => deleteDocumentDraft(item.slotKey, item.version),
                   `Borrador de «${item.title}» eliminado del servidor.`,
+                )
+              }
+              onDiscardPending={(item) =>
+                runAction(
+                  item.slotKey,
+                  () => discardPendingDocument(item.slotKey, item.version),
+                  `Se descartó la nueva versión de «${item.title}».`,
                 )
               }
               onPreview={handlePreview}

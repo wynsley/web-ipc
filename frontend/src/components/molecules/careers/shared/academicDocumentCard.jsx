@@ -39,14 +39,6 @@ function AcademicDocumentCard({ document, delay = 0 }) {
           text={document.description}
           className="mt-3 mb-6 max-w-72 font-poppins leading-relaxed"
         />
-        {document.isReference && (
-          <Paragraph
-            size="compact"
-            variant={light ? "danger" : "primary"}
-            className="mb-4 font-poppins"
-            text="Documento de referencia"
-          />
-        )}
         <Button
           type="button"
           text="Ver más"

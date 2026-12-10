@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import { useFeedback } from "../context/feedbackContext";
 import {
   deleteEvent,
+  discardEventChanges,
   listEvents,
+  publishEventChanges,
   setPublication,
 } from "../services/events";
 import { useUnsavedChanges } from "../context/unsavedChangesContext";
 
 export function useEventsManager() {
   const { confirmExit } = useUnsavedChanges();
+  const { confirm } = useFeedback();
   const [scope, setScope] = useState("published");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -17,7 +21,6 @@ export function useEventsManager() {
   const [editor, setEditor] = useState(null);
   const [operation, setOperation] = useState(null);
   const [historyEvent, setHistoryEvent] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
@@ -48,7 +51,6 @@ export function useEventsManager() {
     setEditor(null);
     setOperation(null);
     setHistoryEvent(null);
-    setDeletingId(null);
   }
 
   function refresh(nextScope) {
@@ -62,8 +64,8 @@ export function useEventsManager() {
     setRevision((value) => value + 1);
   }
 
-  function selectTab(nextScope) {
-    if (busy || nextScope === scope || !confirmExit()) return;
+  async function selectTab(nextScope) {
+    if (busy || nextScope === scope || !(await confirmExit())) return;
     closePanels();
     setActionError("");
     setNotice("");
@@ -71,36 +73,33 @@ export function useEventsManager() {
     setScope(nextScope);
   }
 
-  function goToPage(nextPage) {
-    if (busy || !confirmExit()) return;
+  async function goToPage(nextPage) {
+    if (busy || !(await confirmExit())) return;
     closePanels();
     setActionError("");
     setPage(nextPage);
   }
 
-  function openNewEvent() {
-    if (busy || !confirmExit()) return;
+  async function openNewEvent() {
+    if (busy || !(await confirmExit())) return;
     setOperation(null);
     setHistoryEvent(null);
-    setDeletingId(null);
     setNotice("");
     setEditor((current) => (current && !current.id ? null : {}));
   }
 
-  function openEditEvent(event) {
-    if (busy || !confirmExit()) return;
+  async function openEditEvent(event) {
+    if (busy || !(await confirmExit())) return;
     setOperation(null);
     setHistoryEvent(null);
-    setDeletingId(null);
     setNotice("");
     setEditor((current) => (current?.id === event.id ? null : event));
   }
 
-  function openScheduleAction(event, action) {
-    if (busy || !confirmExit()) return;
+  async function openScheduleAction(event, action) {
+    if (busy || !(await confirmExit())) return;
     setEditor(null);
     setHistoryEvent(null);
-    setDeletingId(null);
     setNotice("");
     setOperation((current) =>
       current?.event.id === event.id && current?.action === action
@@ -109,30 +108,43 @@ export function useEventsManager() {
     );
   }
 
-  function openHistory(event) {
-    if (busy || !confirmExit()) return;
+  async function openHistory(event) {
+    if (busy || !(await confirmExit())) return;
     setEditor(null);
     setOperation(null);
-    setDeletingId(null);
     setHistoryEvent((current) => (current?.id === event.id ? null : event));
   }
 
-  function openDeleteConfirm(event) {
-    if (busy || !confirmExit()) return;
+  async function openDeleteConfirm(event) {
+    if (busy || !(await confirmExit())) return;
     setEditor(null);
     setOperation(null);
     setHistoryEvent(null);
     setNotice("");
-    setDeletingId((current) => (current === event.id ? null : event.id));
+    const accepted = await confirm({
+      tone: "danger",
+      title: `¿Eliminar «${event.title}»?`,
+      message:
+        "Se borrarán el borrador y su historial de cambios. No afecta a la web porque no está publicado.",
+      confirmText: "Eliminar definitivamente",
+    });
+    if (accepted) await confirmDelete(event);
   }
 
   async function togglePublication(event) {
-    if (busy || !confirmExit()) return;
+    if (busy || !(await confirmExit())) return;
     if (
       event.published &&
-      !window.confirm(
-        `¿Retirar «${event.title}» de la web? Pasará a la pestaña Borradores, donde podrás editarlo, volver a publicarlo o eliminarlo.`,
-      )
+      !(await confirm({
+        tone: "danger",
+        title: `¿Retirar «${event.title}» de la web?`,
+        message:
+          "Dejará de verse en la agenda pública y pasará a la pestaña Borradores, donde podrás volver a publicarlo o eliminarlo.",
+        note: event.pendingChanges
+          ? "Los cambios sin publicar pasarán al borrador."
+          : undefined,
+        confirmText: "Retirar de la web",
+      }))
     )
       return;
     setBusy(true);
@@ -151,6 +163,37 @@ export function useEventsManager() {
       } else {
         refresh();
       }
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runPendingAction(event, publish) {
+    if (busy || !(await confirmExit())) return;
+    const accepted = await confirm({
+      tone: publish ? undefined : "danger",
+      title: publish
+        ? `¿Publicar los cambios de «${event.title}»?`
+        : `¿Descartar los cambios de «${event.title}»?`,
+      message: publish
+        ? "La web mostrará la nueva versión del evento en cuanto confirmes."
+        : "Se perderán los cambios guardados sin publicar. La web sigue igual.",
+      confirmText: publish ? "Publicar cambios" : "Descartar cambios",
+    });
+    if (!accepted) return;
+    setBusy(true);
+    setActionError("");
+    setNotice("");
+    try {
+      await (publish ? publishEventChanges : discardEventChanges)(event);
+      setNotice(
+        publish
+          ? "Cambios publicados en la web."
+          : "Cambios descartados. El evento queda como está publicado.",
+      );
+      refresh();
     } catch (failure) {
       setActionError(failure.message);
     } finally {
@@ -187,7 +230,6 @@ export function useEventsManager() {
     editor,
     operation,
     historyEvent,
-    deletingId,
     busy,
     error,
     notice,
@@ -195,7 +237,6 @@ export function useEventsManager() {
     setEditor,
     setOperation,
     setHistoryEvent,
-    setDeletingId,
     refresh,
     selectTab,
     goToPage,
@@ -205,6 +246,7 @@ export function useEventsManager() {
     openHistory,
     openDeleteConfirm,
     togglePublication,
-    confirmDelete,
+    publishChanges: (event) => runPendingAction(event, true),
+    discardChanges: (event) => runPendingAction(event, false),
   };
 }

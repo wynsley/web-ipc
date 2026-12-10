@@ -6,17 +6,20 @@ import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Pagination } from "../pagination";
 import { ContentPreview } from "./contentPreview";
+import { useFeedback } from "../../../context/feedbackContext";
+import { describeChanges } from "../../../helpers/contentChanges";
 
 export function ContentRevisionHistory({
   blockKey,
   revisions,
   page,
+  live,
   busy,
   onPageChange,
   onRestore,
 }) {
   const [expanded, setExpanded] = useState(null);
-  const [confirming, setConfirming] = useState(null);
+  const { confirm } = useFeedback();
 
   if (!revisions) {
     return (
@@ -30,7 +33,7 @@ export function ContentRevisionHistory({
 
   if (!revisions.items.length) {
     return (
-      <div className="mt-4 rounded-xl border border-line bg-card p-6">
+      <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6">
         <Paragraph text="Aún no hay revisiones publicadas para este bloque. La primera revisión se creará al pulsar «Publicar en la web»." />
       </div>
     );
@@ -43,10 +46,11 @@ export function ContentRevisionHistory({
         text="Cada publicación queda guardada de forma inmutable. Restaurar una revisión anterior crea siempre una nueva revisión sin borrar el historial."
       />
 
-      <ul className="grid gap-3">
-        {revisions.items.map((rev) => {
+      <ul className="grid grid-cols-1 gap-3">
+        {revisions.items.map((rev, index) => {
           const isOpen = expanded === rev.revisionNumber;
-          const isConfirming = confirming === rev.revisionNumber;
+          const previous = revisions.items[index + 1];
+          const changes = previous ? describeChanges(previous.data, rev.data) : null;
 
           return (
             <li
@@ -98,16 +102,26 @@ export function ContentRevisionHistory({
                     ) : (
                       <FiChevronDown aria-hidden="true" />
                     )}
-                    {isOpen ? "Ocultar contenido" : "Ver contenido"}
+                    {isOpen ? "Ocultar cambios" : "Ver cambios"}
                   </Button>
 
-                  {!rev.isCurrentPublished && !isConfirming && (
+                  {!rev.isCurrentPublished && (
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
                       disabled={busy}
-                      onClick={() => setConfirming(rev.revisionNumber)}
+                      onClick={async () => {
+                        const accepted = await confirm({
+                          title: `¿Volver a publicar la revisión #${rev.revisionNumber}?`,
+                          message:
+                            "Su contenido pasará a la web como una revisión nueva; el historial no se borra. Así cambiará la web:",
+                          details: describeChanges(live, rev.data),
+                          note: "Se descartará cualquier borrador pendiente de este bloque.",
+                          confirmText: "Restaurar y publicar",
+                        });
+                        if (accepted) await onRestore(rev.revisionNumber);
+                      }}
                     >
                       <FiRotateCcw aria-hidden="true" />
                       Restaurar
@@ -116,41 +130,31 @@ export function ContentRevisionHistory({
                 </div>
               </div>
 
-              {isConfirming && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3">
-                  <Paragraph
-                    size="sm"
-                    className="text-ink"
-                    text={`¿Publicar la revisión #${rev.revisionNumber} como una nueva revisión vigente? Se descartará cualquier borrador pendiente en este bloque.`}
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={async () => {
-                        await onRestore(rev.revisionNumber);
-                        setConfirming(null);
-                      }}
-                    >
-                      Sí, restaurar ahora
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => setConfirming(null)}
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
-              )}
 
               {isOpen && (
-                <div className="mt-4 border-t border-line pt-4">
+                <div className="mt-4 space-y-4 border-t border-line pt-4">
+                  <div className="rounded-lg border border-line bg-surface/60 px-4 py-3 font-poppins text-sm">
+                    <p className="font-semibold text-ink">
+                      {previous
+                        ? `Qué cambió respecto a la revisión #${previous.revisionNumber}`
+                        : "Qué cambió en esta publicación"}
+                    </p>
+                    {!previous ? (
+                      <p className="mt-1 text-muted">
+                        No hay una revisión anterior en esta página para comparar.
+                      </p>
+                    ) : changes.length ? (
+                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink/85">
+                        {changes.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-muted">
+                        Mismo contenido que la revisión anterior.
+                      </p>
+                    )}
+                  </div>
                   <ContentPreview blockKey={blockKey} data={rev.data} />
                 </div>
               )}

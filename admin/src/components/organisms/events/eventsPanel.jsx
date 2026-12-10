@@ -31,7 +31,6 @@ export function EventsPanel() {
     editor,
     operation,
     historyEvent,
-    deletingId,
     busy,
     error,
     notice,
@@ -39,7 +38,6 @@ export function EventsPanel() {
     setEditor,
     setOperation,
     setHistoryEvent,
-    setDeletingId,
     refresh,
     selectTab,
     goToPage,
@@ -49,7 +47,8 @@ export function EventsPanel() {
     openHistory,
     openDeleteConfirm,
     togglePublication,
-    confirmDelete,
+    publishChanges,
+    discardChanges,
   } = useEventsManager();
 
   const creatingNew = Boolean(editor && !editor.id);
@@ -116,12 +115,12 @@ export function EventsPanel() {
         <Paragraph role="status" text="Cargando eventos…" className="mt-5" />
       )}
       {list && !list.events.length && (
-        <div className="mt-5 rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
           <Paragraph text={EMPTY_MESSAGES[scope] ?? EMPTY_MESSAGES.all} />
         </div>
       )}
       {list && list.events.length > 0 && (
-        <ul className="mt-5 grid gap-4">
+        <ul className="mt-5 grid grid-cols-1 gap-4">
           {list.events.map((event) => (
             <EventCard
               key={event.id}
@@ -132,11 +131,14 @@ export function EventsPanel() {
                 operation?.event.id === event.id ? operation.action : null
               }
               isShowingHistory={historyEvent?.id === event.id}
-              isConfirmingDelete={deletingId === event.id}
               onEdit={openEditEvent}
               onCancelEdit={() => setEditor(null)}
               onSavedEdit={() => {
-                setNotice("Borrador guardado.");
+                setNotice(
+                  event.published
+                    ? "Cambios guardados sin publicar. Revisa y pulsa «Publicar cambios» cuando estén listos."
+                    : "Borrador guardado.",
+                );
                 refresh();
               }}
               onScheduleAction={openScheduleAction}
@@ -147,10 +149,10 @@ export function EventsPanel() {
               }}
               onToggleHistory={openHistory}
               onCloseHistory={() => setHistoryEvent(null)}
-              onToggleDelete={openDeleteConfirm}
-              onCancelDelete={() => setDeletingId(null)}
-              onConfirmDelete={confirmDelete}
+              onDelete={openDeleteConfirm}
               onTogglePublication={togglePublication}
+              onPublishChanges={publishChanges}
+              onDiscardChanges={discardChanges}
             />
           ))}
         </ul>

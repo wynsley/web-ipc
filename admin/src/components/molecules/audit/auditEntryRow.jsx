@@ -108,7 +108,7 @@ export function AuditEntryRow({ entry, nowMs, isExpanded, onToggle }) {
       </div>
 
       {isExpanded && (
-        <div className="grid gap-3 border-t border-line bg-surface/55 px-4 py-3 sm:grid-cols-3 sm:px-5">
+        <div className="grid grid-cols-1 gap-3 border-t border-line bg-surface/55 px-4 py-3 sm:grid-cols-3 sm:px-5">
           <div className="space-y-1">
             <span className="block font-poppins text-xs font-semibold text-muted">
               Fecha exacta (America/Lima)

@@ -146,10 +146,9 @@ const computerScienceDocuments = [
     image: studyPlanImage,
     title: "Plan de estudios",
     description:
-      "Explora un plan de estudios ficticio, creado como referencia visual para Computación e Informática.",
+      "Conoce las competencias, unidades didácticas y módulos de Computación e Informática.",
     tone: "light",
-    pdfUrl: "/computation-informatic/computacion-referencia.pdf",
-    isReference: true,
+    pdfUrl: null,
   },
   {
     id: "computing-curriculum",
@@ -158,10 +157,9 @@ const computerScienceDocuments = [
     image: curriculumImage,
     title: "Malla curricular",
     description:
-      "Revisa una malla de ejemplo en la segunda página del documento de referencia.",
+      "Revisa la organización por ciclos y módulos formativos de la carrera.",
     tone: "dark",
-    pdfUrl: "/computation-informatic/computacion-referencia.pdf",
-    isReference: true,
+    pdfUrl: null,
   },
 ];
 

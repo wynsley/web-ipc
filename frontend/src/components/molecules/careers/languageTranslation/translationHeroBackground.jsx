@@ -1,11 +1,12 @@
 import { Image } from "@/components/atoms/image";
 
-function TranslationHeroBackground({ image }) {
+function TranslationHeroBackground({ image, imageCrop }) {
   return (
     <>
       <div className="absolute inset-0 lg:left-[30%]">
         <Image
           src={image}
+          crop={imageCrop}
           alt=""
           fill
           loading="eager"

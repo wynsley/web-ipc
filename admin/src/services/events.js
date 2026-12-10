@@ -28,3 +28,9 @@ export const changeEventSchedule = (event, action, input) =>
 
 export const getEventHistory = (id, page = 1) =>
   request("/" + id + "/history?page=" + page);
+
+export const publishEventChanges = (event) =>
+  request("/" + event.id + "/publish-changes", "POST", { version: event.version });
+
+export const discardEventChanges = (event) =>
+  request("/" + event.id + "/pending", "DELETE", { version: event.version });

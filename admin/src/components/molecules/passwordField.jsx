@@ -10,7 +10,7 @@ export function PasswordField({ label, className = "", disabled, ...props }) {
   const toggleLabel = visible ? "Ocultar contraseña" : "Mostrar contraseña";
 
   return (
-    <div className={`grid gap-1.5 ${className}`.trim()}>
+    <div className={`grid grid-cols-1 gap-1.5 ${className}`.trim()}>
       <Label htmlFor={id} text={label} />
       <div className="relative">
         <Input

@@ -1,7 +1,6 @@
 import { translationImages } from "./images";
 
-const referencePdf = "/documents/languageTranslation/traduccion-referencia.pdf";
-
+// El PDF oficial llega desde /admin/documentos; sin publicar se muestra unavailableMessage.
 const translationDocuments = [
   {
     id: "translation-plan",
@@ -9,11 +8,10 @@ const translationDocuments = [
       "El plan de estudios de Traducción de Idiomas aún no está publicado. Vuelve a consultarlo pronto.",
     title: "Plan de estudios",
     description:
-      "Explora una propuesta ilustrativa de capacidades y experiencias de aprendizaje en la página 1. No es un plan oficial.",
+      "Explora las capacidades y experiencias de aprendizaje que desarrollarás durante la carrera.",
     image: translationImages.studyPlan,
     tone: "light",
-    pdfUrl: referencePdf,
-    isReference: true,
+    pdfUrl: null,
   },
   {
     id: "translation-curriculum",
@@ -21,11 +19,10 @@ const translationDocuments = [
       "La malla curricular de Traducción de Idiomas aún no está publicada. Vuelve a consultarla pronto.",
     title: "Malla curricular",
     description:
-      "Consulta una organización ficticia por etapas en la página 2. No representa ciclos, créditos ni asignaturas aprobadas.",
+      "Consulta la organización de la carrera por ciclos y asignaturas.",
     image: translationImages.curriculum,
     tone: "dark",
-    pdfUrl: referencePdf,
-    isReference: true,
+    pdfUrl: null,
   },
 ];
 

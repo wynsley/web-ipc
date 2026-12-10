@@ -7,6 +7,7 @@ import { BenefitCard } from "@/components/molecules/careers/shared/benefitCard";
 function CareerBenefits({
   benefits,
   image,
+  imageCrop,
   title = "Beneficios",
   description = "Accede a una formación práctica con beneficios que impulsan tu desarrollo profesional.",
   imageAlt = "Actividad profesional en un entorno de trabajo",
@@ -42,7 +43,7 @@ function CareerBenefits({
             className="mt-3 max-w-md font-poppins leading-relaxed"
           />
           <div className="relative mt-6 aspect-4/3 overflow-hidden rounded-xl bg-blue-dark sm:aspect-video md:aspect-auto md:min-h-64 md:flex-1">
-            <Image src={image} alt={imageAlt} fill decoding="async" />
+            <Image src={image} crop={imageCrop} alt={imageAlt} fill decoding="async" />
           </div>
         </ScrollReveal>
         <ul className="grid auto-rows-fr gap-3 sm:gap-4">
